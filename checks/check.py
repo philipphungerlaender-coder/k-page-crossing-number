@@ -171,6 +171,35 @@ def exact(n, k):
     return best[0]
 
 
+def triangle_free(n):
+    """a random graph without triangles"""
+    pairs = list(itertools.combinations(range(1, n + 1), 2))
+    q = random.random()
+    kind = random.randrange(3)
+    if kind == 0:                                                # bipartite, random classes
+        side = [random.random() < 0.5 for _ in range(n + 1)]
+        return {(a, b) for a, b in pairs if side[a] != side[b] and random.random() < q ** 0.2}
+    if kind == 1:                                                # bipartite, alternating classes, edges of bounded length
+        r = random.randint(1, n)
+        return {(a, b) for a, b in pairs if (b - a) % 2 and min(b - a, n - b + a) <= r}
+    random.shuffle(pairs)
+    G, nb = set(), [set() for _ in range(n + 1)]
+    for a, b in pairs:
+        if not nb[a] & nb[b] and random.random() < q ** 0.2:
+            G.add((a, b))
+            nb[a].add(b)
+            nb[b].add(a)
+    return G
+
+
+def distribute(G, n, k):
+    """the edges on k pages: at random or in blocks of consecutive classes of parallel edges"""
+    pages, t, blocks = [set() for _ in range(k)], random.randrange(n), random.random() < 0.6
+    for a, b in G:
+        pages[(a + b + t) % n * k // n if blocks else random.randrange(k)].add((a, b))
+    return pages
+
+
 def main():
     random.seed(2026)
     start = time.time()
@@ -248,6 +277,19 @@ def main():
             assert max(degrees(G, n)) <= 4 * w + 1
             assert degree_bound(n, e, w) <= cr <= degree_bound(n, e, w) + 8 * w ** 3 * (w + 1)
     print("Section 5, ladders with w <= 6: number of edges, degrees, crossings and distance to Theorem 6, no error")
+    G = {(a, b) for a, b in ladder(8, 2) if 1 < b - a < 15}       # the remark on Abrego and Fernandez-Merchant (2019)
+    n, e, r = 16, len(G), 7
+    assert e == 44 and r == -(-2 * (e + 1) // (n - 2)) and crossings(G, n) == 125
+    assert Fraction(r * (3 * r - 5) * (e + 1) - r * (r - 1) ** 2 * (n - 2), 12) == 126
+    w = 40                                                       # for M >= 3 w the number of crossings is a linear function of M
+    few = [crossings_fast(ladder(M, w), 2 * M) for M in (3 * w, 3 * w + 1, 3 * w + 2)]
+    step = w * (4 * w * w - 2 * w - 1)
+    assert few[1] - few[0] == few[2] - few[1] == step
+    M = 5000
+    n, e, cr = 2 * M, (4 * w + 1) * M - 2 * w * (w + 1), few[0] + (M - 3 * w) * step
+    low = Fraction(512 * (e - n) ** 3, 2025 * n * n)
+    assert (n, e, cr, round(low)) == (10000, 801720, 1254375740, 1254757446) and cr < low and 16 * e >= 61 * n
+    print("Section 5, remark: ladders with fewer crossings than stated in the abstract of 2019 (125 < 126 and 1254375740 < 1254757446)")
     for w in range(1, 7):                                        # Proposition 7
         for M in (w, w + 1, 2 * w, 3 * w, 5 * w):
             G = ladder(M, w)
@@ -309,6 +351,52 @@ def main():
         assert gap >= 0
         least = min(gap / (t ** 3 * n), least or gap)
     print(f"Lemma 13 with a small table, random graphs and ladders: 600 graphs, no error, smallest difference {least:.1f} t^3 n")
+
+    least = None
+    for _ in range(4000):                                        # Theorem 14
+        n, k = random.randint(3, 24), random.randint(1, 4)
+        G = triangle_free(n)
+        cr = sum(crossings_fast(page, n) for page in distribute(G, n, k))
+        for m in range(1, (n - 1) // 2 + 1):
+            gap = cr - (comb(m, 2) * len(G) - Fraction(m * (m + 1) * (2 * m + 1) * n, 24) - k * n * comb(m + 1, 3) + 3 * k * comb(m + 2, 4))
+            assert gap >= 0
+            least = min(gap / n, least or gap)
+    print(f"Theorem 14, random drawings of graphs without triangles: 4000 drawings, no error, smallest difference {float(least):.2f} n")
+    for _ in range(60):                                          # the drawing D' in the proof of Theorem 15
+        a, b, k = random.choice([(1, 1, 2), (1, 2, 2), (2, 2, 2), (2, 1, 3), (2, 2, 3), (2, 3, 2), (3, 3, 2), (1, 4, 3)])
+        n, side = a + b, [None] + random.sample([True] * a + [False] * b, a + b)
+        pages = distribute({(i, j) for i, j in itertools.combinations(range(1, n + 1), 2) if side[i] != side[j]}, n, k)
+        copies, last = {}, 0
+        for i in range(1, n + 1):
+            size = b * k if side[i] else a * k
+            copies[i], last = range(last + 1, last + size + 1), last + size
+        assert last == 2 * a * b * k
+        cr = sum(crossings_fast({(x, y) for i, j in page for x in copies[i] for y in copies[j]}, last) for page in pages)
+        common = {True: 0, False: 0}                             # pairs of edges on the same page with a common end in A or B
+        for page in pages:
+            for f, g in itertools.combinations(page, 2):
+                for v in set(f) & set(g):
+                    common[side[v]] += 1
+        old = sum(crossings(page, n) for page in pages)
+        assert common[True] <= a * comb(b, 2) and common[False] <= b * comb(a, 2)
+        assert cr == (a * b * k * k) ** 2 * old + common[True] * comb(b * k, 2) * (a * k) ** 2 + common[False] * comb(a * k, 2) * (b * k) ** 2 + a * b * comb(a * k, 2) * comb(b * k, 2)
+    print("Section 6, drawings of K_{a,b} in which every vertex is replaced by copies: 60 drawings, number of crossings as in the paper")
+    positive, least = 0, None
+    for run in range(4000):                                      # Theorem 15
+        size = (1, 10) if run % 10 else (25, 40)
+        a, b, k = random.randint(*size), random.randint(*size), random.randint(2, 5)
+        n = a + b
+        if random.random() < 0.5:
+            side = [None] + random.sample([True] * a + [False] * b, n)
+        else:                                                    # the classes are spread evenly
+            side = [None] + [i * a // n > (i - 1) * a // n for i in range(1, n + 1)]
+        pages = distribute({(i, j) for i, j in itertools.combinations(range(1, n + 1), 2) if side[i] != side[j]}, n, k)
+        cr = sum(crossings_fast(page, n) for page in pages)
+        low = Fraction((4 * k - 1) * a * a * b * b, 24 * k ** 3) - Fraction(a * b * (n - 1), 4)
+        assert cr >= low
+        if low > 0:
+            positive, least = positive + 1, min(cr / low, least or cr / low)
+    print(f"Theorem 15, random drawings of K_{{a,b}}: 4000 drawings, no error; in {positive} cases the bound is positive, smallest quotient {float(least):.2f}")
 
     for n, k in [(5, 2), (6, 2), (7, 2), (8, 2), (7, 3), (8, 3)]:
         assert exact(n, k) == Z(k, n)

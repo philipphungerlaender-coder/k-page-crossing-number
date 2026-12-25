@@ -24,7 +24,7 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{25 December 2026}
+\date{Version 3, 25 December 2026}
 \begin{document}
 \maketitle
 
@@ -33,7 +33,7 @@
 \[
 Z_k(n)=(n\bmod k)\,F(\lfloor n/k\rfloor+1,n)+(k-(n\bmod k))\,F(\lfloor n/k\rfloor,n),
 \]
-where $F(r,n)=\frac1{24}\,r(r-1)(r-2)(2n-3-r)$. This was conjectured by de Klerk, Pasechnik and Salazar, and it answers a question of Bla\v zek and Koman from 1964. Before, the value was known in general only for $k\le2$ and for $n\le3k$. The proof is elementary. Its core is a sharp inequality for a single page in which the weight of an edge depends only on its length. The same inequality gives a crossing lemma for books: a $k$-page drawing of a graph with $n$ vertices and $e\ge(k+1)n$ edges has at least $e\,(e-(k+1)n)(2e-(k+1)n)\big/\bigl(3(k+1)^2n^2\bigr)$ crossings. We show that the leading constant $2/(3(k+1)^2)$ is best possible up to a factor of at most $1+\frac1{2k}$. For one page, we show that the best constant lies between $0.23$ and $0.25$, which disproves the conjectured value $1/3$, and that it is $1/4$ for graphs that are almost regular. We also disprove a conjecture on the maximum number of edges of outer $k$-planar graphs. All results are proved formally in Lean~4.
+where $F(r,n)=\frac1{24}\,r(r-1)(r-2)(2n-3-r)$. This was conjectured by de Klerk, Pasechnik and Salazar, and it answers a question of Bla\v zek and Koman from 1964. Before, the value was known in general only for $k\le2$ and for $n\le3k$. The proof is elementary. Its core is a sharp inequality for a single page in which the weight of an edge depends only on its length. The same inequality gives a crossing lemma for books: a $k$-page drawing of a graph with $n$ vertices and $e\ge(k+1)n$ edges has at least $e\,(e-(k+1)n)(2e-(k+1)n)\big/\bigl(3(k+1)^2n^2\bigr)$ crossings. We show that the leading constant $2/(3(k+1)^2)$ is best possible up to a factor of at most $1+\frac1{2k}$. For one page, we show that the best constant lies between $0.23$ and $0.25$, which disproves the conjectured value $1/3$, and that it is $1/4$ for graphs that are almost regular. We also disprove a conjecture on the maximum number of edges of outer $k$-planar graphs. For graphs without triangles the constant improves to $2/(3(k+\frac12)^2)$. For the complete bipartite graphs $K_{a,b}$ and $k\ge2$ we get at least $\frac{4k-1}{24k^3}\,a^2b^2-\frac14\,ab(a+b-1)$ crossings. So for large $a$ and $b$, the known drawings of $K_{a,b}$ are optimal up to a factor of at most $\frac{6k}{4k-1}$. All theorems and propositions are proved formally in Lean~4.
 \end{abstract}
 
 \section{Results}
@@ -94,7 +94,7 @@ For all $k\ge1$ and all $B$ there is a graph $G$ with $n$ vertices and $e$ edges
 \]
 \end{proposition}
 
-For $k=1$ we get $c=1/6$ and the upper bound $1/4$. In this case, the lower bound $e^3/(10.41\,n^2)$ for $e\ge\frac{73}{16}n$ was known~\cite{BFKP}, and for $n\ll e$ the constant $1/6$ also follows from a theorem of Pfister~\cite{Pf}, see below. Ábrego and Fern\'andez-Merchant announced an improvement of $1/27$ in~\cite{AF} and conjectured that for $n\ll e\ll n^2$ the best constant is $1/3$, see the entry on the convex crossing number in~\cite{Sch}. Proposition~\ref{ladder} disproves this. We also improve the lower bound.
+For $k=1$ we get $c=1/6$ and the upper bound $1/4$. In this case, the lower bound $e^3/(10.41\,n^2)$ for $e\ge\frac{73}{16}n$ was known~\cite{BFKP}, and for $n\ll e$ the constant $1/6$ also follows from a theorem of Pfister~\cite{Pf}, see below. Ábrego and Fern\'andez-Merchant~\cite{AF} conjectured that for $n\ll e\ll n^2$ the best constant is $1/3$. Proposition~\ref{ladder} disproves this. In the same extended abstract they announced the lower bound $\frac{512}{2025}(e-n)^3/n^2$ for $e\ge\frac{61}{16}n$. Since $\frac{512}{2025}>0.252$, this bound is not compatible with Proposition~\ref{ladder} either, see the remark in Section~\ref{sec:quarter}. We prove the following lower bound.
 
 \begin{theorem}\label{allgraphs}
 Every graph $G$ with $n$ vertices and $e$ edges satisfies
@@ -134,6 +134,12 @@ Let $G$ be a graph with $n$ vertices and $e$ edges, drawn on one page such that 
 \end{proposition}
 
 For $e\ge n$ and $d=\lfloor2e/n\rfloor$ the right-hand side is $\frac23\,e^3/n^2-O(e^2/n)$.
+
+Finally, we consider graphs without triangles in Section~\ref{sec:triangle}. By Mantel's theorem, only few of their edges can be short, and this gives a better bound (Theorem~\ref{triangle}). In the crossing lemma, the constant improves to $2/(3(k+\frac12)^2)$. For complete bipartite graphs we get
+\[
+\nu_k(K_{a,b})\ \ge\ \frac{4k-1}{24k^3}\,a^2b^2-\frac14\,ab(a+b-1)\qquad\text{for all }k\ge2\text{ and }a,b\ge1
+\]
+(Theorem~\ref{bipartite}). De Klerk, Pasechnik and Salazar~\cite{KPS2} found drawings which show that $\nu_k(K_{a,b})\le\frac1{k^2}\binom a2\binom b2$. So for every $k\ge2$ and large $a$ and $b$, their drawings have at most $\frac{6k}{4k-1}\le\frac{12}7$ times the minimum number of crossings. For $k=2$ they are optimal by the proof of the Zarankiewicz conjecture~\cite{OAI}, and for $k=3$ the factor is at most $1.041$ by~\cite{H}. For large $k$, the best known lower bound differed from the upper bound by a factor of about $4.6$. It follows from a bound of Shavali and Zarrabi-Zadeh~\cite{SZ} for drawings in several planes. The factor $\frac{27}4$ was given in~\cite{KPS2}. By Theorem~\ref{bipartite} the factor is at most $\frac32+o(1)$.
 
 \section{One page}\label{sec:one}
 Let $G$ be a graph with the vertices $1,\dots,n$. Draw the edges of $G$ above the spine and the edges of the complement $\co$ below it. This is a $2$-page drawing of $K_n$. For an edge $f=ab$ of $K_n$ with $a<b$ let $L(f)$ be the number of vertices $c$ on the left side of $f$, that is, such that the triangle $a\to b\to c$ is traversed counterclockwise, and let $R(f)=n-2-L(f)$. The orientation of a triangle is determined by its longest edge. So a vertex $c$ outside the interval from $a$ to $b$ lies on the left side of $ab$ if and only if the longest edge of the triangle $abc$ belongs to $G$, and a vertex $c$ between $a$ and $b$ lies on the left side if and only if $ab\notin G$. Therefore
@@ -351,6 +357,14 @@ So $e\ge(k+1)Sn\ge Bn$ if $n$ is large enough. By Lemma~\ref{few},
 Every vertex is adjacent to at most $S+kf$ vertices before it. So $e\le(S+kf)n$, and this is at most $n^2/B$ if $n$ is large enough.
 \end{proof}
 
+\begin{remark}
+We compare the ladders with~\cite{AF}. For drawings on one page in which consecutive vertices of the circle are not adjacent, Conjecture~5 there states that
+\[
+\cre(D)\ \ge\ \tfrac1{12}\,r(3r-5)(e+1)-\tfrac1{12}\,r(r-1)^2(n-2)\qquad\text{for all integers }r\ge3,
+\]
+and Conjecture~6 states the same for $r=\lceil2(e+1)/(n-2)\rceil$. Both are false: if we delete the $16$ edges between consecutive vertices from the ladder with $M=8$ and $w=2$, we get a drawing with $n=16$ vertices, $e=44$ edges and $125$ crossings, but for $r=\lceil\frac{90}{14}\rceil=7$ the right-hand side is $126$. Theorem~1 in~\cite{AF} is the lower bound $\frac{512}{2025}(e-n)^3/n^2$ for $e\ge\frac{61}{16}n$. The ladder with $M=5000$ and $w=40$ has $n=10\,000$ vertices, $e=801\,720$ edges and $1\,254\,375\,740$ crossings, and this is less than $\frac{512}{2025}(e-n)^3/n^2\approx1\,254\,757\,446$. The proof in~\cite{AF} applies an inequality for drawings in which consecutive vertices are not adjacent to random induced subgraphs. This is not possible, because two adjacent vertices can become consecutive when the vertices between them are removed.
+\end{remark}
+
 \begin{proof}[Proof of Proposition~\ref{outer}]
 We take the ladder with $M$ rungs. It has $M+4\sum_{j=1}^w(M-j)=(4w+1)M-2w(w+1)$ edges. We count the edges that cross an edge $f$. First let $f$ connect two vertices on the same side whose rungs differ by $j\le w$. Every edge that crosses $f$ has an end $v$ between the ends of $f$. If $v$ is $i$ rungs away from one end of $f$ and $j-i$ rungs from the other one, then on this side it has at most $w-i$ and $w-j+i$ neighbours beyond the ends of $f$, and it has at most $2w+1$ neighbours on the other side. So $f$ is crossed at most $(j-1)(4w+1-j)\le(w-1)(3w+1)$ times. Now let $f$ connect the two sides, and let its ends be on the rungs $r$ and $r+t$ with $|t|\le w$. For each end of $f$ there are at most $\binom w2$ edges on its side that pass over it, and at most $\binom{w+t}2+\binom{w-t}2$ of the edges between the two sides cross $f$. So $f$ is crossed at most $w(w-1)+w^2+t^2-w\le w(3w-2)$ times.
 \end{proof}
@@ -438,17 +452,68 @@ and $4A^3/(27B^2)=0.2303\dots$
 
 Larger tables give slightly larger constants. Numerical experiments suggest that this method cannot give more than about $0.24$.
 
-\section{Formal proof and further checks}
-All theorems and propositions are proved in Lean~4. The project has about 3\,800 lines, uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of Theorems~\ref{main}, \ref{lemma}, \ref{allgraphs} and~\ref{degree} and Propositions~\ref{ladder}, \ref{outer} and~\ref{layer}, and the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$. The tool \texttt{lake comparator} confirms that the project proves exactly these statements. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Theorem~\ref{one} is \texttt{one\_page} in \file{OnePage.lean}, Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{table\_ordered} in \file{AllGraphs.lean}.
+\section{Graphs without triangles}\label{sec:triangle}
+\begin{theorem}\label{triangle}
+Let $G$ be a graph without triangles, with $n$ vertices and $e$ edges, and let $1\le m\le\frac{n-1}2$. Then for all $k\ge1$
+\[
+\nu_k(G)\ \ge\ \binom m2e-\frac{m(m+1)(2m+1)}{24}\,n-kn\binom{m+1}3+3k\binom{m+2}4 .
+\]
+\end{theorem}
+\begin{proof}
+We place the vertices on a circle in the order of the spine. Let $0\le i\le m-1$. For an edge $f$ of $K_n$, there are $\posn{i-\ell(f)}$ sets of $i+1$ consecutive vertices on the circle that contain the ends of $f$ and all vertices between them, and $\posn{i-o(f)}$ sets that contain the ends of $f$ and all vertices outside. Since $i+1<n$, no set is counted twice, and there are no other sets of $i+1$ consecutive vertices that contain both ends of $f$. By Mantel's theorem, each of the $n$ sets of $i+1$ consecutive vertices contains at most $\frac14(i+1)^2$ edges of $G$. So by~\eqref{layers}
+\[
+\sum_{f\in G}\min\{\ell(f),o(f),i\}\ =\ ie-\sum_{f\in G}\Bigl(\posn{i-\ell(f)}+\posn{i-o(f)}\Bigr)\ \ge\ ie-\tfrac14(i+1)^2n .
+\]
+Summation over $i$ gives $\sum_{f\in G}w_m(f)\ge\binom m2e-\frac1{24}m(m+1)(2m+1)\,n$, and the claim follows from~\eqref{pages}.
+\end{proof}
 
-A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and for random graphs with up to $21$ vertices. It counts the crossings of the drawings in Sections~\ref{upper} and~\ref{sec:quarter} for small parameters, checks~\eqref{table} and~\eqref{line} for the numbers in \file{Table.lean}, tests Theorems~\ref{lemma} and~\ref{degree}, Lemma~\ref{tab} and Proposition~\ref{layer} on random drawings, and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}.
+If $e/(kn)$ is large, then the best choice is $m\approx4e/((2k+1)n)$, and the bound is close to $c'e^3/n^2$ with $c'=2/(3(k+\frac12)^2)$. For complete bipartite graphs the last term is important, too.
+
+\begin{remark}
+If we use Tur\'an's theorem instead of Mantel's theorem, we get in the same way the constant $2/(3(k+1-\frac1r)^2)$ for graphs without a complete subgraph on $r+1$ vertices. In the other direction, the long edges of the drawings in Section~\ref{sec:quarter} show that the constant for bipartite graphs is at most $2/(3k^2)$. To see this, take $n=2M$, $t=n$ and all pairs $a\le M<b$ with $t+if<a+b\le t+(i+1)f$ on page $i$, where $kf\ll n$. These are about $\frac12knf$ edges, and by the argument for Lemma~\ref{few} they have at most $k\cdot\frac n2\cdot\frac16f^3$ crossings. So for bipartite graphs and for graphs without triangles the constant $c'$ is best possible up to a factor of at most $(1+\frac1{2k})^2$.
+\end{remark}
+
+\begin{theorem}\label{bipartite}
+For all integers $k\ge2$ and $a,b\ge1$
+\[
+\nu_k(K_{a,b})\ \ge\ \frac{4k-1}{24k^3}\,a^2b^2-\frac14\,ab(a+b-1).
+\]
+\end{theorem}
+\begin{proof}
+Let $D$ be a $k$-page drawing of $K_{a,b}$, let $A$ and $B$ with $|A|=a$ and $|B|=b$ be the two classes, and let $\mu=ab$. We replace every vertex of $A$ by $bk$ copies and every vertex of $B$ by $ak$ copies. The copies of a vertex are consecutive on the spine, and the edges between the copies of $u$ and the copies of $v$ are drawn on the page of $uv$. This gives a drawing $D'$ of $K_{\mu k,\mu k}$. If two edges of $D'$ cross, then they are copies of two edges of $D$ that cross or have a common end, or they are copies of the same edge.
+\begin{itemize}
+\item Every crossing of $D$ gives $(ak)^2(bk)^2=\mu^2k^4$ crossings of $D'$.
+\item Let $uv$ and $uw$ be two edges of $D$ on the same page. For two copies $u_1,u_2$ of $u$, a copy $v'$ of $v$ and a copy $w'$ of $w$, exactly one of the two pairs $\{u_1v',u_2w'\}$ and $\{u_2v',u_1w'\}$ crosses. So for $u\in A$ we get $\binom{bk}2(ak)^2$ crossings, and for $u\in B$ we get $\binom{ak}2(bk)^2$ crossings. There are at most $a\binom b2$ such pairs of edges with $u\in A$ and at most $b\binom a2$ with $u\in B$.
+\item The copies of an edge of $D$ have $\binom{ak}2\binom{bk}2$ crossings with each other.
+\end{itemize}
+Altogether, $D'$ has at most
+\begin{align*}
+&\mu^2k^4\cre(D)+a\tbinom b2\tbinom{bk}2(ak)^2+b\tbinom a2\tbinom{ak}2(bk)^2+ab\tbinom{ak}2\tbinom{bk}2\\
+&\qquad=\ \mu^2k^4\cre(D)+\tfrac14k^4\mu^3(a+b-1)-\tfrac12k^3\mu^3+\tfrac14k^2\mu^2
+\end{align*}
+crossings. On the other hand, $D'$ is a drawing of a graph without triangles with $2\mu k$ vertices and $\mu^2k^2$ edges. Since $k\ge2$, we can apply Theorem~\ref{triangle} with $m=\mu$. This gives
+\[
+\cre(D')\ \ge\ \tfrac1{24}\bigl((4k-1)k\mu^4-12k^2\mu^3+(8k^2-5k)\mu^2-6k\mu\bigr).
+\]
+We compare the two bounds and obtain
+\begin{align*}
+\mu^2k^4\bigl(\cre(D)+\tfrac14\mu(a+b-1)\bigr)\ &\ge\ \tfrac1{24}\bigl((4k-1)k\mu^4+12k^2(k-1)\mu^3+(2k^2-5k)\mu^2-6k\mu\bigr)\\
+&\ge\ \tfrac1{24}(4k-1)k\mu^4 ,
+\end{align*}
+where the last step uses $k\ge2$ and $\mu\ge1$. The claim follows.
+\end{proof}
+
+\section{Formal proof and further checks}
+All theorems and propositions are proved in Lean~4. The project has about 4\,700 lines, uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of all theorems and propositions. It also contains the statement that Theorem~\ref{one} is sharp for $m$ or $m+1$ consecutive classes of parallel edges, and the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$. The remarks and the asymptotic consequences that are mentioned between the theorems are not part of the formal proof. The tool \texttt{lake comparator} confirms that the project proves exactly the statements in this file. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{table\_ordered} in \file{AllGraphs.lean}.
+
+A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and for random graphs with up to $21$ vertices. It counts the crossings of the drawings in Sections~\ref{upper} and~\ref{sec:quarter} for small parameters, checks~\eqref{table} and~\eqref{line} for the numbers in \file{Table.lean} and the numbers in the remark on~\cite{AF}, tests Theorems~\ref{lemma}, \ref{degree}, \ref{triangle} and~\ref{bipartite}, Lemma~\ref{tab} and Proposition~\ref{layer} on random drawings, checks the number of crossings of $D'$ in Section~\ref{sec:triangle}, and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}.
 
 \section{Questions}
 \begin{enumerate}
 \item Which $k$-page drawings of $K_n$ have $Z_k(n)$ crossings? For $k=2$ the answer is known~\cite{AAFRS1}.
 \item What is the best constant $c_k$ in $\nu_k(G)\ge(c_k-o(1))\,e^3/n^2$ for graphs with $n\ll e\ll n^2$? It lies between $\frac{2}{3(k+1)^2}$ and $\frac{2k+1}{3k(k+1)^2}$, and for $k=1$ between $0.23$ and $0.25$. For $k\ge2$ the upper bound can probably be improved: numerical experiments (\file{checks/short\_edges.cpp}) give about $0.091$ instead of $\frac5{54}\approx0.0926$ for two pages if the page of a short edge $ab$ depends on $a+b$ instead of $b-a$.
 \item Do outer $k$-planar graphs with $n$ vertices have at most $(\frac2{\sqrt3}+o(1))\sqrt k\,n$ edges for $k\to\infty$? A heuristic search (\file{checks/outer\_search.cpp}) for $k=8$, $n\in\{24,30\}$ and $k=21$, $n=36$ found at most one edge more than Proposition~\ref{outer}. A positive answer would imply $c_1=1/4$: delete the edges of a drawing one by one, always an edge with the largest number of crossings. If $e'$ edges are left, this number is at least $(\frac34-o(1))\,e'^2/n^2$, and the sum over all $e'\le e$ is $(\frac14-o(1))\,e^3/n^2$. In the same way, the theorem of Pfister gives $c_1\ge1/6$.
-\item Is there an inequality like Theorem~\ref{one} for complete bipartite graphs? For three pages, the asymptotic value of $\nu_3(K_{m,n})$ for large $m$ and $n$ is not known~\cite{H}.
+\item What is the best constant $\beta_k$ in $\nu_k(K_{a,b})\ge(\beta_k-o(1))\,a^2b^2$ for $a,b\to\infty$? By Theorem~\ref{bipartite} and~\cite{KPS2}, it lies between $\frac{4k-1}{24k^3}$ and $\frac1{4k^2}$. For $k=2$ it is $\frac1{4k^2}=\frac1{16}$~\cite{OAI}, and $\beta_3\ge0.0267$ is close to $\frac1{36}$~\cite{H}. A sharp inequality like Theorem~\ref{one}, with weights that depend on the positions of the two classes, could give the answer.
 \end{enumerate}
 
 \section*{Tool and computational resource disclosure}
@@ -456,14 +521,14 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 
 \paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in an interactive session with code execution. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. For the statements in \file{Challenge.lean} it remains to check that the definitions in this file describe the intended objects. The written proofs in this note have not yet been checked independently by a human.
+\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read the definitions and statements in version~2 of this file, with explanations by the model, and confirmed this. He has compiled version~2 of the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. He has also read the written proofs in Sections~\ref{sec:one} to~\ref{sec:quarter}. New in version~3 are the statements for Theorem~\ref{one} in \file{Challenge.lean}, the remark on~\cite{AF} in Section~\ref{sec:quarter}, and Section~\ref{sec:triangle} with Theorems~\ref{triangle} and~\ref{bipartite}. These parts have not yet been checked by a human.
 
 \paragraph{Software and resources.} Lean~4.37.1 and Python, and SciPy with the solver HiGHS for the linear program, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes less than one minute.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus 1pt}
 \bibitem{AAFRS1} B.~M.~Ábrego, O.~Aichholzer, S.~Fern\'andez-Merchant, P.~Ramos, G.~Salazar, \emph{The 2-page crossing number of $K_n$}, Discrete \& Computational Geometry 49 (2013), 747--777, arXiv:1206.5669.
 \bibitem{AAFRS2} B.~M.~Ábrego, O.~Aichholzer, S.~Fern\'andez-Merchant, P.~Ramos, G.~Salazar, \emph{Shellable drawings and the cylindrical crossing number of $K_n$}, Discrete \& Computational Geometry 52 (2014), 743--753, arXiv:1309.3665.
-\bibitem{AF} B.~M.~Ábrego, S.~Fern\'andez-Merchant, \emph{On the convex crossing number}, abstracts of the Japan Conference on Discrete and Computational Geometry, Graphs, and Games (JCDCG$^3$), Tokyo, 2019, 19--20.
+\bibitem{AF} B.~M.~Ábrego, S.~Fern\'andez-Merchant, \emph{On the convex crossing number}, extended abstract, in: Collection of Abstracts for the 22nd Japan Conference on Discrete and Computational Geometry, Graphs, and Games (JCDCG$^3$ 2019), Tokyo, 2019, 19--20, \url{https://www.csun.edu/~sf70713/publications/2019_JCDCG3_Convex_Crossings.pdf}.
 \bibitem{AKFLS} B.~M.~Ábrego, J.~Kinzel, S.~Fern\'andez-Merchant, E.~Lagoda, Y.~Sapozhnikov, \emph{On book crossing numbers of the complete graph}, SIAM Journal on Discrete Mathematics 38 (2024), 1686--1700, arXiv:1607.00131.
 \bibitem{ADFS} P.~Angelini, G.~Da~Lozzo, H.~F\"orster, T.~Schneck, \emph{2-Layer $k$-planar graphs: density, crossing lemma, relationships, and pathwidth}, arXiv:2008.09329, 2020.
 \bibitem{Ba} M.~Balko, \emph{Proof of the Harary--Hill conjecture: an exposition}, arXiv:2610.34444, 2026.
@@ -471,13 +536,16 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 \bibitem{BFKP} A.~B\"ungener, J.~Franz, M.~Kaufmann, M.~Pfister, \emph{A first view on the density of $5$-planar graphs}, arXiv:2505.24364, 2025.
 \bibitem{DDS} E.~Damiani, O.~D'Antona, P.~Salemi, \emph{An upper bound to the crossing number of the complete graph drawn on the pages of a book}, Journal of Combinatorics, Information \& System Sciences 19 (1994), 75--84.
 \bibitem{KPS} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Improved lower bounds on book crossing numbers of complete graphs}, SIAM Journal on Discrete Mathematics 27 (2013), 619--633, arXiv:1207.5701.
+\bibitem{KPS2} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Book drawings of complete bipartite graphs}, Discrete Applied Mathematics 167 (2014), 80--93, arXiv:1210.2918.
 \bibitem{HKV} B.~Hahn, B.~Klinz, B.~Vogtenhuber, \emph{On the geometric $k$-colored crossing number of $K_n$}, arXiv:2505.18014, 2025.
 \bibitem{H} P.~Hungerländer, \emph{Three-page crossing numbers of complete bipartite graphs}, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25609297}.
 \bibitem{LD} \emph{Leiden Declaration on Artificial Intelligence and Mathematics}, June 2026, arXiv:2609.35334.
 \bibitem{LS} S.~Lepsveridze, O.~Solé-Pi, \emph{On the geodesic midrange crossing constant}, arXiv:2605.16700, 2026.
+\bibitem{OAI} OpenAI, \emph{The crossing number of complete bipartite graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math}.
 \bibitem{Pf} M.~Pfister, \emph{On the maximum number of edges of outer $k$-planar graphs}, arXiv:2505.24490, 2025.
 \bibitem{Sch} M.~Schaefer, \emph{The graph crossing number and its variants: a survey}, Electronic Journal of Combinatorics, Dynamic Survey DS21, ninth edition (2026).
 \bibitem{SSSV} F.~Shahrokhi, O.~S\'ykora, L.~A.~Sz\'ekely, I.~Vr\v to, \emph{The book crossing number of a graph}, Journal of Graph Theory 21 (1996), 413--424.
+\bibitem{SZ} A.~Shavali, H.~Zarrabi-Zadeh, \emph{New bounds on the biplanar and $k$-planar crossing numbers}, arXiv:1911.06403, 2019.
 \bibitem{SSSV2} F.~Shahrokhi, O.~S\'ykora, L.~A.~Sz\'ekely, I.~Vr\v to, \emph{The gap between crossing numbers and convex crossing numbers}, in: Towards a Theory of Geometric Graphs, Contemporary Mathematics 342, American Mathematical Society, 2004, 249--258.
 \end{thebibliography}
 \end{document}

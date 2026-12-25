@@ -2,7 +2,7 @@
 
 [![Lean proofs](https://github.com/philipphungerlaender-coder/k-page-crossing-number/actions/workflows/verify.yml/badge.svg)](https://github.com/philipphungerlaender-coder/k-page-crossing-number/actions/workflows/verify.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25621739.svg)](https://doi.org/10.5281/zenodo.25621739)
 
-**Status: proved.** All theorems below have a complete proof in Lean 4. The proofs use only the three standard axioms of Lean, and `lake comparator` confirms that they show exactly the statements in [`Challenge.lean`](Challenge.lean).
+**Status: proved.** All theorems below have a complete proof in Lean 4. The proofs use only the three standard axioms of Lean, and `lake comparator` confirms that they show exactly the statements in [`Challenge.lean`](Challenge.lean). The remarks and the asymptotic consequences that are mentioned between the theorems of the paper are not part of the formal proof.
 
 In a k-page drawing of a graph, all vertices lie on a line and every edge lies in one of k half-planes bounded by this line. The k-page crossing number ν_k(G), also called book crossing number, is the least number of crossings in such a drawing.
 
@@ -30,7 +30,7 @@ For many edges this is about 2/(3(k + 1)²) · e³/n². The previous constant wa
 
 crossings, where e/n and n²/e are arbitrarily large (Proposition 4).
 
-**One page.** For k = 1 the best constant lies between 0.23 and 0.25. This disproves the conjecture that it is 1/3. The upper bound is Proposition 4, and the lower bound is (Theorem 5)
+**One page.** For k = 1 the best constant lies between 0.23 and 0.25. This disproves the conjecture that it is 1/3. It also shows that a lower bound with the constant 512/2025 ≈ 0.2528, announced in an extended abstract in 2019, is not correct (see the remark in Section 5 of the paper). The upper bound is Proposition 4, and the lower bound is (Theorem 5)
 
 > ν₁(G) ≥ 0.23 · e³/n² − 12288e for every graph G.
 
@@ -52,6 +52,12 @@ edges (Proposition 7). For large k this is about 1.155 · √k · n, before it w
 
 crossings.
 
+**Complete bipartite graphs.** For all k ≥ 2 and all a, b ≥ 1 (Theorem 15),
+
+> ν_k(K_{a,b}) ≥ (4k − 1)/(24k³) · a²b² − ab(a + b − 1)/4.
+
+De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for large a and b these drawings are optimal up to a factor of at most 6k/(4k − 1), which is at most 12/7 for every k and tends to 3/2 for large k. Before, the best factor for large k was about 4.6. (For k = 3, the factor 1.041 is known from the related work below.) The bound follows from an inequality for all graphs without triangles (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
+
 The paper is in [`paper/`](paper/k-page-crossing-number.pdf).
 
 ## Check it yourself
@@ -64,12 +70,13 @@ lake comparator
 
 `lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Both take about one minute. The library does not depend on Mathlib.
 
-To trust the results, it is enough to read `Challenge.lean`: the definitions and ten statements.
+To trust the results, it is enough to read `Challenge.lean`: the definitions and fourteen statements.
 
 | Theorem in Lean | Statement |
 |---|---|
 | `crossing_number`, `exists_crossing_number` | Theorem 1 |
 | `crossing_number_two` | the special case k = 2, where the formula is the number of the Harary–Hill conjecture |
+| `one_page_weights`, `one_page_weights_sharp` | Theorem 2: the inequality for one page, and drawings with equality |
 | `crossing_lemma` | Theorem 3 |
 | `book_constant` | Proposition 4: the constant for k pages is at most (2k + 1)/(3k(k + 1)²) |
 | `one_page_midrange` | Theorem 5: the constant for one page is at least 0.23 |
@@ -77,6 +84,8 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `one_page_degree_sharp` | Theorem 6 is sharp up to a number that depends only on w |
 | `outer_planar_density` | Proposition 7 |
 | `two_layer` | Proposition 8 |
+| `triangle_free` | Theorem 14 |
+| `complete_bipartite` | Theorem 15 |
 
 `checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (a few seconds, Python standard library only). `checks/one_page_table.py` computes the table of numbers for Theorem 5 with a linear program (NumPy and SciPy, about one minute). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer k-planar graphs, and drawings on two pages with slightly fewer crossings.
 
@@ -85,8 +94,9 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 1. Every page is considered separately. The edges of the page are drawn above the line, all other edges of K_n below. For every edge we count the vertices on its left side.
 2. The number of crossings on the page is a sum over all edges that involves the product of the numbers of vertices on the left and on the right side (Lemma 9, `Identity.lean`).
 3. The product is split into levels. For every level there are two inequalities, which follow from two simple rearrangements (Lemma 10, `Levels.lean`).
-4. The result is a sharp lower bound for the crossings on one page, in which the weight of an edge depends only on its length (Theorem 2, `OnePage.lean`). So the sum over the pages does not depend on the drawing.
+4. The result is a sharp lower bound for the crossings on one page, in which the weight of an edge depends only on its length (Theorem 2, `OnePage.lean` and `Weights.lean`). So the sum over the pages does not depend on the drawing.
 5. The matching drawings are those of Damiani, D'Antona and Salemi. The average over all rotations of such a drawing has Z_k(n) crossings (`Upper.lean`).
+6. For graphs without triangles, Mantel's theorem limits the number of short edges, and so the edges have larger weights (`Triangle.lean`). For K_{a,b}, every vertex is replaced by several copies such that the two classes have the same size (`Bipartite.lean`).
 
 ## Related work
 

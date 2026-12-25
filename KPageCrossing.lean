@@ -1,7 +1,10 @@
 import KPageCrossing.Main
+import KPageCrossing.Weights
 import KPageCrossing.Graphs
 import KPageCrossing.Ladder
 import KPageCrossing.Degree
 import KPageCrossing.Outer
 import KPageCrossing.Constant
 import KPageCrossing.Midrange
+import KPageCrossing.Triangle
+import KPageCrossing.Bipartite

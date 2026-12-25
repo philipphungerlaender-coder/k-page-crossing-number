@@ -39,6 +39,13 @@ theorem sum_list {α : Type} (x : α) (F : α → Nat) : ∀ l : List α, (l.map
   | a :: l => by
     rw [List.map_cons, List.sum_cons, sum_list x F l, List.length_cons, sumN_first]
     rfl
+theorem sumFin_val (n : Nat) (F : Nat → Nat) : (sumFin n fun i => F i.val) = sumN n F := by
+  unfold sumFin
+  rcases Nat.eq_zero_or_pos n with h | h
+  · subst h; rfl
+  · rw [sum_list (⟨0, h⟩ : Fin n), List.length_finRange]
+    refine sumN_congr fun i hi => ?_
+    simp [List.getD, hi]
 /-- the vertices in the order of their positions -/
 theorem sorted {n : Nat} (h0 : 0 < n) (pos : Fin n → Nat) (inj : ∀ i j, pos i = pos j → i = j) :
     ∃ s : Nat → Fin n, (∀ F : Fin n → Nat, sumFin n F = sumN n fun i => F (s i)) ∧ ∀ i j, i < n → j < n → (pos (s i) < pos (s j) ↔ i < j) := by

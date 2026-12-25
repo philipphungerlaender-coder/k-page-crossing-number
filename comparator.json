@@ -5,13 +5,17 @@
     "KPageCrossing.crossing_number",
     "KPageCrossing.exists_crossing_number",
     "KPageCrossing.crossing_number_two",
+    "KPageCrossing.one_page_weights",
+    "KPageCrossing.one_page_weights_sharp",
     "KPageCrossing.crossing_lemma",
     "KPageCrossing.book_constant",
     "KPageCrossing.one_page_midrange",
     "KPageCrossing.one_page_degree",
     "KPageCrossing.one_page_degree_sharp",
     "KPageCrossing.outer_planar_density",
-    "KPageCrossing.two_layer"
+    "KPageCrossing.two_layer",
+    "KPageCrossing.triangle_free",
+    "KPageCrossing.complete_bipartite"
   ],
   "permitted_axioms": [
     "propext",

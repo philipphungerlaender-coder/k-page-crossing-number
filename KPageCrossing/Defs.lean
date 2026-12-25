@@ -60,4 +60,13 @@ def GraphDrawing.crossings {n k : Nat} (D : GraphDrawing n k) : Nat :=
 def GraphDrawing.edgeCrossings {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat :=
   sumFin n fun a => sumFin n fun b =>
     if (D.pos u < D.pos a ∧ D.pos a < D.pos v) ∧ (D.pos b < D.pos u ∨ D.pos v < D.pos b) ∧ D.page u v ≠ none ∧ D.page a b = D.page u v then 1 else 0
+
+/-- number of vertices between `u` and `v` on the spine, for `u` before `v` -/
+def GraphDrawing.between {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat :=
+  sumFin n fun a => if D.pos u < D.pos a ∧ D.pos a < D.pos v then 1 else 0
+
+/-- The sum of the weights `w_m(f)` of all edges `f`. An edge with `l` vertices between its ends and `o = n - 2 - l` vertices outside has the weight `∑ i < m, min (min l o) i`. -/
+def GraphDrawing.weight {n k : Nat} (D : GraphDrawing n k) (m : Nat) : Nat :=
+  sumFin n fun u => sumFin n fun v =>
+    if D.pos u < D.pos v ∧ D.page u v ≠ none then sumFin m fun i => min (min (D.between u v) (n - 2 - D.between u v)) i.val else 0
 end KPageCrossing

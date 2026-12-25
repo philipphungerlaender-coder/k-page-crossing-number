@@ -9,11 +9,15 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
 
 * `crossing_number`: for the complete graph `K_n`, the least possible number of crossings is the number `Z_k(n)` that de Klerk, Pasechnik and Salazar
   conjectured in 2012 (arXiv:1207.5701, Conjecture 7).
+* `one_page_weights`: the inequality for a single page on which the proofs are based. `one_page_weights_sharp`: drawings with equality.
 * `crossing_lemma`: a lower bound for the number of crossings in a `k`-page drawing of any graph.
 * `book_constant`: the constant in such a bound cannot be larger than `(2 k + 1) / (3 k (k + 1)²)`, that is, `1 + 1 / (2 k)` times the constant in `crossing_lemma`. For one page this number is `1 / 4`.
 * `one_page_midrange`: for one page, the constant is at least `0.23`. So the best constant for one page lies between `0.23` and `0.25`.
 * `one_page_degree`, `one_page_degree_sharp`: for one page and graphs with maximum degree at most `4 w + 1`, a lower bound that is sharp up to a number
   that depends only on `w`. For graphs that are almost regular it gives the constant `1 / 4`.
+* `triangle_free`: a better lower bound for `k`-page drawings of graphs without triangles.
+* `complete_bipartite`: a lower bound for the `k`-page crossing number of the complete bipartite graph `K_{a,b}`. For large `a` and `b` it is `(4 k - 1) / (6 k)` times the
+  number of crossings in the drawings of de Klerk, Pasechnik and Salazar (arXiv:1210.2918).
 -/
 namespace KPageCrossing
 
@@ -75,6 +79,15 @@ def GraphDrawing.edgeCrossings {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) 
   sumFin n fun a => sumFin n fun b =>
     if (D.pos u < D.pos a ∧ D.pos a < D.pos v) ∧ (D.pos b < D.pos u ∨ D.pos v < D.pos b) ∧ D.page u v ≠ none ∧ D.page a b = D.page u v then 1 else 0
 
+/-- number of vertices between `u` and `v` on the spine, for `u` before `v` -/
+def GraphDrawing.between {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat :=
+  sumFin n fun a => if D.pos u < D.pos a ∧ D.pos a < D.pos v then 1 else 0
+
+/-- The sum of the weights `w_m(f)` of all edges `f`. An edge with `l` vertices between its ends and `o = n - 2 - l` vertices outside has the weight `∑ i < m, min (min l o) i`. -/
+def GraphDrawing.weight {n k : Nat} (D : GraphDrawing n k) (m : Nat) : Nat :=
+  sumFin n fun u => sumFin n fun v =>
+    if D.pos u < D.pos v ∧ D.page u v ≠ none then sumFin m fun i => min (min (D.between u v) (n - 2 - D.between u v)) i.val else 0
+
 /-! ## Statements -/
 
 /-- The `k`-page crossing number of the complete graph `K_n` is `Z_k(n)`, for all `k ≥ 1` and all `n`. -/
@@ -85,6 +98,16 @@ theorem exists_crossing_number (n k : Nat) (hk : 1 ≤ k) : ∃ c, IsCrossingNum
 
 /-- For two pages the formula is the number `Z(n)` of the Harary–Hill conjecture. This case was proved by Ábrego, Aichholzer, Fernández-Merchant, Ramos and Salazar. -/
 theorem crossing_number_two (n c : Nat) : IsCrossingNumber n 2 c ↔ 4 * c = n / 2 * ((n - 1) / 2) * ((n - 2) / 2) * ((n - 3) / 2) := sorry
+
+/-- One page: for `1 ≤ m ≤ (n - 1) / 2` a drawing on one page has at least `∑ w_m(f) - n (m + 1) m (m - 1) / 6 + (m + 2) (m + 1) m (m - 1) / 8` crossings,
+where the sum is over all edges `f`. The weight `w_m(f)` depends only on the number of vertices between the ends of `f`. -/
+theorem one_page_weights {n m : Nat} (D : GraphDrawing n 1) (h1 : 1 ≤ m) (h2 : 2 * m + 1 ≤ n) :
+    24 * D.weight m + 3 * ((m + 2) * (m + 1) * m * (m - 1)) ≤ 24 * D.crossings + 4 * n * ((m + 1) * m * (m - 1)) := sorry
+
+/-- The bound in `one_page_weights` is sharp: there is equality if the graph consists of `m` or `m + 1` consecutive classes of parallel edges. -/
+theorem one_page_weights_sharp {n m r t : Nat} (h1 : 1 ≤ m) (h2 : 2 * m + 1 ≤ n) (hr : r = m ∨ r = m + 1) (D : GraphDrawing n 1) (hpos : ∀ i, D.pos i = i.val)
+    (h : ∀ i j, i ≠ j → (D.page i j ≠ none ↔ (i.val + j.val + t) % n < r)) :
+    24 * D.weight m + 3 * ((m + 2) * (m + 1) * m * (m - 1)) = 24 * D.crossings + 4 * n * ((m + 1) * m * (m - 1)) := sorry
 
 /-- A crossing lemma for `k` pages: a drawing with `n` vertices and `e ≥ (k + 1) n` edges has at least `e (e - (k + 1) n) (2 e - (k + 1) n) / (3 (k + 1)² n²)` crossings. -/
 theorem crossing_lemma {n k : Nat} (hk : 1 ≤ k) (D : GraphDrawing n k) (h : (k + 1) * n ≤ D.edges) :
@@ -115,5 +138,16 @@ theorem outer_planar_density (w M : Nat) : ∃ D : GraphDrawing (2 * M) 1, M * (
 `d² e / 2 - d (d + 1) (2 d + 1) n / 12` crossings, for every `d`. This covers two-layer drawings of bipartite graphs. -/
 theorem two_layer {n : Nat} (d : Nat) (D : GraphDrawing n 1) (h : ∀ a b c, D.pos a < D.pos b → D.pos b < D.pos c → D.page a b = none ∨ D.page b c = none) :
     6 * (d * d) * D.edges ≤ 12 * D.crossings + d * (d + 1) * (2 * d + 1) * n := sorry
+
+/-- A drawing on `k` pages of a graph without triangles with `n` vertices and `e` edges has at least
+`m (m - 1) e / 2 - m (m + 1) (2 m + 1) n / 24 - k n (m + 1) m (m - 1) / 6 + k (m + 2) (m + 1) m (m - 1) / 8` crossings, for every `m` with `1 ≤ m ≤ (n - 1) / 2`. -/
+theorem triangle_free {n k m : Nat} (D : GraphDrawing n k) (h : ∀ u v w, u ≠ v → v ≠ w → u ≠ w → D.page u v = none ∨ D.page v w = none ∨ D.page u w = none)
+    (h1 : 1 ≤ m) (h2 : 2 * m + 1 ≤ n) : 12 * (m * (m - 1)) * D.edges + 3 * k * ((m + 2) * (m + 1) * m * (m - 1)) ≤
+      24 * D.crossings + n * (m * (m + 1) * (2 * m + 1)) + 4 * k * n * ((m + 1) * m * (m - 1)) := sorry
+
+/-- A drawing on `k ≥ 2` pages of the complete bipartite graph `K_{a,b}` has at least `(4 k - 1) a² b² / (24 k³) - a b (a + b - 1) / 4` crossings.
+The hypothesis says that two vertices are adjacent if and only if exactly one of them is among the first `a` vertices (these are the classes, not the positions on the spine). -/
+theorem complete_bipartite {a b k : Nat} (hk : 2 ≤ k) (D : GraphDrawing (a + b) k) (h : ∀ i j, D.page i j ≠ none ↔ ¬ (i.val < a ↔ j.val < a)) :
+    (4 * k - 1) * (a * b * (a * b)) ≤ 6 * (k * k * k) * (4 * D.crossings + a * b * (a + b - 1)) := sorry
 
 end KPageCrossing
