@@ -12,7 +12,7 @@ In a k-page drawing of a graph, all vertices lie on a line and every edge lies i
 
 > ν_k(K_n) = Z_k(n) = (n mod k) · F(⌊n/k⌋ + 1, n) + (k − n mod k) · F(⌊n/k⌋, n), where F(r, n) = r(r − 1)(r − 2)(2n − 3 − r)/24.
 
-This was conjectured by de Klerk, Pasechnik and Salazar ([arXiv:1207.5701](https://arxiv.org/abs/1207.5701), Conjecture 7). It answers a question of Blažek and Koman from 1964. Before, the value was known for k = 1 and k = 2, for n ≤ 3k, and for some small n by computation.
+This was conjectured by de Klerk, Pasechnik and Salazar ([arXiv:1207.5701](https://arxiv.org/abs/1207.5701), Conjecture 7), and implicitly already by Blažek and Koman in 1964. Before, the value was known for k = 1 and k = 2, for n ≤ 3k, and for some small n by computation.
 
 | n | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -24,13 +24,13 @@ This was conjectured by de Klerk, Pasechnik and Salazar ([arXiv:1207.5701](https
 
 > ν_k(G) ≥ e (e − (k + 1)n)(2e − (k + 1)n) / (3(k + 1)²n²).
 
-For many edges this is about 2/(3(k + 1)²) · e³/n². The previous constant was 1/(37k²). The new constant is best possible up to a factor of at most 1 + 1/(2k): there are drawings on k pages with at most
+For many edges this is about 2/(3(k + 1)²) · e³/n². Before, the constant 1/(6k²) followed from a bound of Pfister for one page ([arXiv:2505.24490](https://arxiv.org/abs/2505.24490)), so the new constant is larger by the factor 4k²/(k + 1)². The new constant is best possible up to a factor of at most 1 + 1/(2k): there are drawings on k pages with at most
 
 > (2k + 1)/(3k(k + 1)²) · e³/n²
 
 crossings, where e/n and n²/e are arbitrarily large (Proposition 4).
 
-**One page.** For k = 1 the best constant lies between 0.23 and 0.25. This disproves the conjecture that it is 1/3. It also shows that a lower bound with the constant 512/2025 ≈ 0.2528, announced in an extended abstract in 2019, is not correct (see the remark in Section 5 of the paper). The upper bound is Proposition 4, and the lower bound is (Theorem 5)
+**One page.** For k = 1 the best constant lies between 0.23 and 0.25, below the conjectured value 1/3. So a lower bound with the constant 512/2025 ≈ 0.2528, announced in an extended abstract in 2019, does not hold as stated (see the remark in Section 5 of the paper). The upper bound is Proposition 4, and the lower bound is (Theorem 5)
 
 > ν₁(G) ≥ 0.23 · e³/n² − 12288e for every graph G.
 
@@ -40,11 +40,11 @@ For graphs whose maximum degree is close to the average degree 2e/n, the best co
 
 and this bound is sharp up to a number that depends only on w.
 
-**Outer k-planar graphs.** A graph is outer k-planar if it has a drawing on one page in which every edge is crossed at most k times. For every w ≥ 1 there are outer w(3w − 2)-planar graphs with
+**Outer k-planar graphs.** A graph is outer k-planar if it has a drawing on one page in which every edge is crossed at most k times (here k is not a number of pages). For every w ≥ 1 there are outer w(3w − 2)-planar graphs with
 
 > (4w + 1)n/2 − 2w(w + 1)
 
-edges (Proposition 7). For large k this is about 1.155 · √k · n, before it was √k · n. For k = 8 these are 9n/2 − 12 edges. This disproves a conjecture of Ábrego et al. ([arXiv:1607.00131](https://arxiv.org/abs/1607.00131), Conjecture 14), by which the maximum would be 13n/3 + O(1).
+edges (Proposition 7). For large k this is about 1.155 · √k · n, before it was √k · n. For k = 8 these are 9n/2 − 12 edges, more than the maximum of 13n/3 + O(1) conjectured by Ábrego et al. ([arXiv:1607.00131](https://arxiv.org/abs/1607.00131), Conjecture 14). For k = 5, Büngener, Franz, Kaufmann and Pfister had already found graphs with more edges than conjectured ([arXiv:2505.24364](https://arxiv.org/abs/2505.24364), Theorem 2).
 
 **Two layers.** For two-layer drawings of bipartite graphs the best constant is 2/3. This was proved by Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)). Proposition 8 gives a short proof with an explicit bound: for every integer d ≥ 0 there are at least
 
@@ -56,7 +56,7 @@ crossings.
 
 > ν_k(K_{a,b}) ≥ (4k − 1)/(24k³) · a²b² − ab(a + b − 1)/4.
 
-De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for large a and b these drawings are optimal up to a factor of at most 6k/(4k − 1), which is at most 12/7 for every k and tends to 3/2 for large k. Before, the best factor for large k was about 4.6. (For k = 3, the factor 1.041 is known from the related work below.) The bound follows from an inequality for all graphs without triangles (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
+De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 12/7 for every k and tends to 3/2 for large k. Before, the best factor for large k was about 4.1, from a bound of Büngener and Pfister for drawings in several planes ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)). (For k = 3, the factor 1.041 is known from the related work below.) The bound follows from an inequality for all graphs without triangles (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
 
 The paper is in [`paper/`](paper/k-page-crossing-number.pdf).
 
