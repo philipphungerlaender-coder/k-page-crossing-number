@@ -7,6 +7,7 @@
     "KPageCrossing.crossing_number_two",
     "KPageCrossing.crossing_lemma",
     "KPageCrossing.book_constant",
+    "KPageCrossing.one_page_midrange",
     "KPageCrossing.one_page_degree",
     "KPageCrossing.one_page_degree_sharp",
     "KPageCrossing.outer_planar_density",

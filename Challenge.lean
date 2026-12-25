@@ -11,6 +11,7 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
   conjectured in 2012 (arXiv:1207.5701, Conjecture 7).
 * `crossing_lemma`: a lower bound for the number of crossings in a `k`-page drawing of any graph.
 * `book_constant`: the constant in such a bound cannot be larger than `(2 k + 1) / (3 k (k + 1)²)`, that is, `1 + 1 / (2 k)` times the constant in `crossing_lemma`. For one page this number is `1 / 4`.
+* `one_page_midrange`: for one page, the constant is at least `0.23`. So the best constant for one page lies between `0.23` and `0.25`.
 * `one_page_degree`, `one_page_degree_sharp`: for one page and graphs with maximum degree at most `4 w + 1`, a lower bound that is sharp up to a number
   that depends only on `w`. For graphs that are almost regular it gives the constant `1 / 4`.
 -/
@@ -90,9 +91,12 @@ theorem crossing_lemma {n k : Nat} (hk : 1 ≤ k) (D : GraphDrawing n k) (h : (k
     D.edges * (D.edges - (k + 1) * n) * (2 * D.edges - (k + 1) * n) ≤ 3 * (((k + 1) * n) * ((k + 1) * n)) * D.crossings := sorry
 
 /-- The constant in the crossing lemma for `k` pages is at most `(2 k + 1) / (3 k (k + 1)²)`: there are drawings on `k` pages with `n` vertices, `e` edges and at most
-`(2 k + 1) e³ / (3 k (k + 1)² n²)` crossings, where `e / n` and `n² / e` are arbitrarily large. The constant in `crossing_lemma` is `2 / (3 (k + 1)²)`. For one page the two numbers are `1 / 4` and `1 / 6`. -/
+`(2 k + 1) e³ / (3 k (k + 1)² n²)` crossings, where `e / n` and `n² / e` are arbitrarily large. The constant in `crossing_lemma` is `2 / (3 (k + 1)²)`. For one page the two numbers are `1 / 4` and `1 / 6`, see also `one_page_midrange`. -/
 theorem book_constant (k B : Nat) (hk : 1 ≤ k) : ∃ (n : Nat) (D : GraphDrawing n k), 0 < n ∧ B * n ≤ D.edges ∧ B * D.edges ≤ n * n ∧
     3 * k * ((k + 1) * (k + 1)) * (n * n) * D.crossings ≤ (2 * k + 1) * (D.edges * D.edges * D.edges) := sorry
+
+/-- Every drawing on one page of a graph with `n` vertices and `e` edges has at least `0.23 e³ / n² - 12288 e` crossings. -/
+theorem one_page_midrange {n : Nat} (D : GraphDrawing n 1) : 23 * (D.edges * D.edges * D.edges) ≤ 100 * (n * n) * (D.crossings + 12288 * D.edges) := sorry
 
 /-- Every drawing on one page of a graph with `n ≥ w` vertices, `e` edges and maximum degree at most `4 w + 1` has at least
 `4 w² e - w (12 w² + 6 w + 1) n / 2 + w (w + 1) (2 w + 1)² / 4` crossings. -/

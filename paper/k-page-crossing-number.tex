@@ -33,7 +33,7 @@
 \[
 Z_k(n)=(n\bmod k)\,F(\lfloor n/k\rfloor+1,n)+(k-(n\bmod k))\,F(\lfloor n/k\rfloor,n),
 \]
-where $F(r,n)=\frac1{24}\,r(r-1)(r-2)(2n-3-r)$. This was conjectured by de Klerk, Pasechnik and Salazar, and it answers a question of Bla\v zek and Koman from 1964. Before, the value was known in general only for $k\le2$ and for $n\le3k$. The proof is elementary. Its core is a sharp inequality for a single page in which the weight of an edge depends only on its length. The same inequality gives a crossing lemma for books: a $k$-page drawing of a graph with $n$ vertices and $e\ge(k+1)n$ edges has at least $e\,(e-(k+1)n)(2e-(k+1)n)\big/\bigl(3(k+1)^2n^2\bigr)$ crossings. We show that the leading constant $2/(3(k+1)^2)$ is best possible up to a factor of at most $1+\frac1{2k}$. For one page, the best constant is at most $1/4$, which disproves the conjectured value $1/3$, and $1/4$ is the right constant for graphs that are almost regular. The same graphs disprove a conjecture on the maximum number of edges of outer $k$-planar graphs. All results are proved formally in Lean~4.
+where $F(r,n)=\frac1{24}\,r(r-1)(r-2)(2n-3-r)$. This was conjectured by de Klerk, Pasechnik and Salazar, and it answers a question of Bla\v zek and Koman from 1964. Before, the value was known in general only for $k\le2$ and for $n\le3k$. The proof is elementary. Its core is a sharp inequality for a single page in which the weight of an edge depends only on its length. The same inequality gives a crossing lemma for books: a $k$-page drawing of a graph with $n$ vertices and $e\ge(k+1)n$ edges has at least $e\,(e-(k+1)n)(2e-(k+1)n)\big/\bigl(3(k+1)^2n^2\bigr)$ crossings. We show that the leading constant $2/(3(k+1)^2)$ is best possible up to a factor of at most $1+\frac1{2k}$. For one page, we show that the best constant lies between $0.23$ and $0.25$, which disproves the conjectured value $1/3$, and that it is $1/4$ for graphs that are almost regular. We also disprove a conjecture on the maximum number of edges of outer $k$-planar graphs. All results are proved formally in Lean~4.
 \end{abstract}
 
 \section{Results}
@@ -94,7 +94,16 @@ For all $k\ge1$ and all $B$ there is a graph $G$ with $n$ vertices and $e$ edges
 \]
 \end{proposition}
 
-For $k=1$ we get $c=1/6$ and the upper bound $1/4$. In this case, the lower bound $e^3/(10.41\,n^2)$ for $e\ge\frac{73}{16}n$ was known~\cite{BFKP}, and for $n\ll e$ the constant $1/6$ also follows from a theorem of Pfister~\cite{Pf}, see below. Ábrego and Fern\'andez-Merchant announced an improvement of $1/27$ in~\cite{AF} and conjectured that for $n\ll e\ll n^2$ the best constant is $1/3$, see the entry on the convex crossing number in~\cite{Sch}. Proposition~\ref{ladder} disproves this.
+For $k=1$ we get $c=1/6$ and the upper bound $1/4$. In this case, the lower bound $e^3/(10.41\,n^2)$ for $e\ge\frac{73}{16}n$ was known~\cite{BFKP}, and for $n\ll e$ the constant $1/6$ also follows from a theorem of Pfister~\cite{Pf}, see below. Ábrego and Fern\'andez-Merchant announced an improvement of $1/27$ in~\cite{AF} and conjectured that for $n\ll e\ll n^2$ the best constant is $1/3$, see the entry on the convex crossing number in~\cite{Sch}. Proposition~\ref{ladder} disproves this. We also improve the lower bound.
+
+\begin{theorem}\label{allgraphs}
+Every graph $G$ with $n$ vertices and $e$ edges satisfies
+\[
+\nu_1(G)\ \ge\ 0.23\cdot\frac{e^3}{n^2}-12288\,e .
+\]
+\end{theorem}
+
+So for one page and $n\ll e\ll n^2$, the best constant lies between $0.23$ and $0.25$. The proof is short, but it uses a table of numbers that was found by linear programming, see Section~\ref{sec:quarter}.
 
 The degrees of the graphs in Proposition~\ref{ladder} are almost constant. For one page and such graphs, $1/4$ is the right constant.
 
@@ -389,15 +398,55 @@ With $\sum_{j=1}^w\tau_j=w^2$ and $\sum_{j=1}^wj\,\tau_j=\frac16w(w+1)(2w+1)$, s
 \]
 \end{proof}
 
-\section{Formal proof and further checks}
-All theorems and propositions are proved in Lean~4. The project has about 3\,400 lines, uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of Theorems~\ref{main}, \ref{lemma} and~\ref{degree} and Propositions~\ref{ladder}, \ref{outer} and~\ref{layer}, and the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$. The tool \texttt{lake comparator} confirms that the project proves exactly these statements. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Theorem~\ref{one} is \texttt{one\_page} in \file{OnePage.lean}, Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, and the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}.
+\paragraph{All graphs.} In the last proof, the sum over the edges and the sum over the pairs with a small distance are bounded by sums over the vertices. We now do the same with general functions, which we take from a table. Let $J\ge1$, and let $h_i$ and $v_{m,i}$ with $i\ge0$ and $1\le m\le J$ be real numbers such that $v_{m,0}\le v_{m,1}\le v_{m,2}\le\cdots$ for every $m$ and
+\begin{equation}\label{table}
+h_i+h_k\le ik,\qquad v_{m,i}+v_{m,k}\le ik,\qquad h_i+h_k+v_{m,i}+v_{m,k}\le ik\qquad\text{for all }i,k\ge0 .
+\end{equation}
+For $c\ge0$ let $g(c)=\sum_{i<c}h_i+\sum_{m=1}^Jv_{m,\posn{c-m}}$, and let $\alpha,\beta$ be real numbers with
+\begin{equation}\label{line}
+g(c)\ \ge\ \alpha c-\beta\qquad\text{for all integers }c\ge0 .
+\end{equation}
 
-A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and for random graphs with up to $21$ vertices. It counts the crossings of the drawings in Sections~\ref{upper} and~\ref{sec:quarter} for small parameters, tests Theorems~\ref{lemma} and~\ref{degree} and Proposition~\ref{layer} on random drawings, and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}.
+\begin{lemma}\label{tab}
+Under these conditions, every graph $G$ with $n$ vertices and $e$ edges that is drawn on one page satisfies $\cre(G)\ge2\alpha t^2e-2\beta t^3n$ for every integer $t\ge1$.
+\end{lemma}
+\begin{proof}
+For integers $x\ge0$ let $h(x)=t^2h_i$ with $i=\lfloor\frac xt\rfloor$. For $1\le j\le Jt$ and integers $\xi$ let $v_j(\xi)=t^2v_{m,i}$ with $m=\lceil\frac jt\rceil$ and $i=\lfloor\frac1t\,\posn\xi\rfloor$. Consider two vertices $a$ and $b=a+j$ with $j\ge1$, and let $x=x(ab)$ and $y=y(ab)$. As before, $x\ge p_a-j$ and $y\ge q_b-j$. Moreover, $xy\ge t^2\lfloor\frac xt\rfloor\lfloor\frac yt\rfloor$. Since $v_{m,i}$ is non-decreasing in $i$, \eqref{table} gives
+\[
+xy\ \ge\ [ab\in G]\,\bigl(h(x)+h(y)\bigr)+[j\le Jt]\,\bigl(v_j(p_a-j)+v_j(q_b-j)\bigr) .
+\]
+We add these inequalities over all pairs $a<b$ and use~\eqref{xy}. For fixed $a$, the numbers $x(ab)$ with $ab\in G$ are $0,1,\dots,p_a-1$. If $a+j>n$, then $p_a<j$ and $v_j(p_a-j)=t^2v_{m,0}\le0$. So we can include these terms, and the sum over $j$ runs over all $j\le Jt$ for every $a$. The same holds for every $b$. With $\Psi(p)=\sum_{i<p}h(i)+\sum_{j=1}^{Jt}v_j(p-j)$ we obtain
+\[
+\cre(G)\ \ge\ \sum_v\bigl(\Psi(p_v)+\Psi(q_v)\bigr) .
+\]
+Let $p=ct+r$ with $0\le r<t$. For the first $r$ integers $j$ with $(m-1)t<j\le mt$, the number $p-j$ lies between $(c-m+1)\,t$ and $(c-m+2)\,t-1$, and for the other $t-r$ integers it lies between $(c-m)\,t$ and $(c-m+1)\,t-1$. Hence
+\[
+\Psi(p)\ =\ t^2\bigl((t-r)\,g(c)+r\,g(c+1)\bigr)\ \ge\ t^2(\alpha p-\beta t)
+\]
+by~\eqref{line}. Since $\sum_vp_v=\sum_vq_v=e$, the claim follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{allgraphs}]
+The file \file{Table.lean} of the formal proof contains integers that satisfy~\eqref{table} and~\eqref{line} with $J=46$, $\alpha=6144$ and $\beta=546231$. More precisely, it contains the numbers $h_i+6144$ and $v_{m,i}-v_{m,0}$ for $i\le330$. For $i\ge330$ the sequences are constant, and there are only three different sequences $v_m$, for $m\le14$, for $15\le m\le28$ and for $m\ge29$, with $v_{m,0}=-22024$, $-7475$ and $-2581$. The numbers were found by solving a linear program and rounding the solution. All conditions are checked in integers.
+
+Let $A=2\alpha=12288$ and $B=2\beta=1092462$. By Lemma~\ref{tab}, $\cre(G)\ge At^2e-Bt^3n$ for all integers $t\ge0$. Let $s=\frac{2Ae}{3Bn}$ and $t=\lfloor s\rfloor$. Then $At^2e-Bt^3n=\frac12Bn\,t^2(3s-2t)$. With $\delta=s-t<1$ we have $s^3-t^2(3s-2t)=3t\delta^2+\delta^3\le3s$. Therefore
+\[
+\cre(G)\ \ge\ \tfrac12Bn\,(s^3-3s)\ =\ \frac{4A^3}{27B^2}\cdot\frac{e^3}{n^2}-Ae ,
+\]
+and $4A^3/(27B^2)=0.2303\dots$
+\end{proof}
+
+Larger tables give slightly larger constants. Numerical experiments suggest that this method cannot give more than about $0.24$.
+
+\section{Formal proof and further checks}
+All theorems and propositions are proved in Lean~4. The project has about 3\,800 lines, uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of Theorems~\ref{main}, \ref{lemma}, \ref{allgraphs} and~\ref{degree} and Propositions~\ref{ladder}, \ref{outer} and~\ref{layer}, and the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$. The tool \texttt{lake comparator} confirms that the project proves exactly these statements. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Theorem~\ref{one} is \texttt{one\_page} in \file{OnePage.lean}, Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{table\_ordered} in \file{AllGraphs.lean}.
+
+A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and for random graphs with up to $21$ vertices. It counts the crossings of the drawings in Sections~\ref{upper} and~\ref{sec:quarter} for small parameters, checks~\eqref{table} and~\eqref{line} for the numbers in \file{Table.lean}, tests Theorems~\ref{lemma} and~\ref{degree}, Lemma~\ref{tab} and Proposition~\ref{layer} on random drawings, and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}.
 
 \section{Questions}
 \begin{enumerate}
 \item Which $k$-page drawings of $K_n$ have $Z_k(n)$ crossings? For $k=2$ the answer is known~\cite{AAFRS1}.
-\item What is the best constant $c_k$ in $\nu_k(G)\ge(c_k-o(1))\,e^3/n^2$ for graphs with $n\ll e\ll n^2$? It lies between $\frac{2}{3(k+1)^2}$ and $\frac{2k+1}{3k(k+1)^2}$, for $k=1$ between $\frac16$ and $\frac14$. For $k\ge2$ the upper bound can probably be improved: numerical experiments (\file{checks/short\_edges.cpp}) give about $0.091$ instead of $\frac5{54}\approx0.0926$ for two pages if the page of a short edge $ab$ depends on $a+b$ instead of $b-a$.
+\item What is the best constant $c_k$ in $\nu_k(G)\ge(c_k-o(1))\,e^3/n^2$ for graphs with $n\ll e\ll n^2$? It lies between $\frac{2}{3(k+1)^2}$ and $\frac{2k+1}{3k(k+1)^2}$, and for $k=1$ between $0.23$ and $0.25$. For $k\ge2$ the upper bound can probably be improved: numerical experiments (\file{checks/short\_edges.cpp}) give about $0.091$ instead of $\frac5{54}\approx0.0926$ for two pages if the page of a short edge $ab$ depends on $a+b$ instead of $b-a$.
 \item Do outer $k$-planar graphs with $n$ vertices have at most $(\frac2{\sqrt3}+o(1))\sqrt k\,n$ edges for $k\to\infty$? A heuristic search (\file{checks/outer\_search.cpp}) for $k=8$, $n\in\{24,30\}$ and $k=21$, $n=36$ found at most one edge more than Proposition~\ref{outer}. A positive answer would imply $c_1=1/4$: delete the edges of a drawing one by one, always an edge with the largest number of crossings. If $e'$ edges are left, this number is at least $(\frac34-o(1))\,e'^2/n^2$, and the sum over all $e'\le e$ is $(\frac14-o(1))\,e^3/n^2$. In the same way, the theorem of Pfister gives $c_1\ge1/6$.
 \item Is there an inequality like Theorem~\ref{one} for complete bipartite graphs? For three pages, the asymptotic value of $\nu_3(K_{m,n})$ for large $m$ and $n$ is not known~\cite{H}.
 \end{enumerate}
@@ -409,7 +458,7 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 
 \paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. For the statements in \file{Challenge.lean} it remains to check that the definitions in this file describe the intended objects. The written proofs in this note have not yet been checked independently by a human.
 
-\paragraph{Software and resources.} Lean~4.37.1 and Python, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes less than one minute.
+\paragraph{Software and resources.} Lean~4.37.1 and Python, and SciPy with the solver HiGHS for the linear program, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes less than one minute.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus 1pt}
 \bibitem{AAFRS1} B.~M.~Ábrego, O.~Aichholzer, S.~Fern\'andez-Merchant, P.~Ramos, G.~Salazar, \emph{The 2-page crossing number of $K_n$}, Discrete \& Computational Geometry 49 (2013), 747--777, arXiv:1206.5669.

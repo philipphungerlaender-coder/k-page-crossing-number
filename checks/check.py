@@ -5,9 +5,11 @@ The numbering of theorems, lemmas and equations is that of the paper. The progra
 """
 import itertools
 import random
+import re
 import time
 from fractions import Fraction
 from math import comb
+from pathlib import Path
 
 
 def F(r, n):
@@ -53,16 +55,16 @@ def check_page(G, n):
     assert all(L[f] == x[f] + y[f] + z[f] for f in K)                                              # (2)
     R = {f: n - 2 - L[f] for f in K}
     cr = crossings(G, n)
-    assert 2 * cr == sum(ell[f] * o[f] for f in K) + sum(ell[f] * o[f] for f in G) - sum(L[f] * R[f] for f in K)   # Lemma 8
+    assert 2 * cr == sum(ell[f] * o[f] for f in K) + sum(ell[f] * o[f] for f in G) - sum(L[f] * R[f] for f in K)   # Lemma 9
     for a in range(1, n):                                                                          # (R)
         assert sorted(x[a, b] + z[a, b] for b in range(a + 1, n + 1)) == list(range(n - a))
     for b in range(2, n + 1):                                                                      # (C)
         assert sorted(y[a, b] + z[a, b] for a in range(1, b)) == list(range(b - 1))
     for i in range(n + 2):
         SL = sum(plus(i - L[f]) for f in K)
-        assert sum(plus(i - ell[f]) for f in K) <= SL + sum(min(ell[f], i) for f in G)              # Lemma 9 (a)
+        assert sum(plus(i - ell[f]) for f in K) <= SL + sum(min(ell[f], i) for f in G)              # Lemma 10 (a)
         if i <= n - 2:
-            assert sum(plus(i - o[f]) for f in K) + sum(plus(i - o[f]) for f in K if f not in G) <= SL   # Lemma 9 (b)
+            assert sum(plus(i - o[f]) for f in K) + sum(plus(i - o[f]) for f in K if f not in G) <= SL   # Lemma 10 (b)
         if 2 * i <= n - 2:                                                                         # (7)
             A = sum(min(L[f], R[f], i) for f in K)
             B = sum(min(ell[f], o[f], i) for f in K)
@@ -109,7 +111,7 @@ def degrees(edges, n):
 
 
 def degree_bound(n, e, w):
-    """right-hand side of Theorem 5"""
+    """right-hand side of Theorem 6"""
     return 4 * w * w * e - Fraction(w * (12 * w * w + 6 * w + 1) * n, 2) + Fraction(w * (w + 1) * (2 * w + 1) ** 2, 4)
 
 
@@ -123,6 +125,29 @@ def crossings_fast(edges, n):
         for a in range(2, b):
             before[b][a] = before[b][a - 1] + ((a - 1, b) in edges)
     return sum(before[c][b] * behind[b][c] for b in range(1, n + 1) for c in range(b + 1, n + 1))
+
+
+def read_table():
+    """the numbers in KPageCrossing/Table.lean"""
+    text = (Path(__file__).resolve().parent.parent / "KPageCrossing" / "Table.lean").read_text(encoding="utf-8")
+    return {name: [int(x) for x in body.split(",")] for name, body in re.findall(r"def (\w+) : List Nat := \[([^\]]*)\]", text)}
+
+
+def table_ok(h, v, alpha, beta):
+    """conditions (15) and (16) for integers h[i] and v[m][i] that are constant behind the last entry"""
+    K, J = len(h) - 1, len(v)
+    assert all(len(u) == K + 1 and all(s <= t for s, t in zip(u, u[1:])) for u in v)
+    different = [v[m] for m in range(J) if m == 0 or v[m] is not v[m - 1]]
+    for i in range(K + 1):
+        for k in range(i, K + 1):
+            assert h[i] + h[k] <= i * k
+            for u in different:
+                assert u[i] + u[k] <= i * k and h[i] + h[k] + u[i] + u[k] <= i * k
+    total = 0
+    for c in range(K + J + 1):
+        assert total + sum(v[m][min(max(c - m - 1, 0), K)] for m in range(J)) >= alpha * c - beta
+        total += h[min(c, K)]
+    assert h[K] >= alpha                                         # so the last condition holds for all larger c, too
 
 
 def exact(n, k):
@@ -197,7 +222,7 @@ def main():
     assert crossings_fast(G, 12) == crossings(G, 12)
     count = 0
     for k, S, n in [(1, 1, 40), (1, 3, 100), (2, 1, 60), (2, 2, 150), (2, 3, 200), (3, 1, 120), (3, 2, 200), (4, 1, 160), (5, 1, 200)]:
-        for t in (n, n - k * S, n // 2):                         # Lemma 11 and Proposition 4
+        for t in (n, n - k * S, n // 2):                         # Lemma 12 and Proposition 4
             pages = book(n, k, S, t)
             cr, e = sum(crossings_fast(G, n) for G in pages), sum(map(len, pages))
             most = n * (Fraction(S * (S - 1) * (2 * S - 1), 6 * k) + Fraction((k - 1) * S * (S - 1), 2 * k) + Fraction(S * (S - 1) * (2 * S + 1), 2) + Fraction(k * S * (4 * S * S - 1), 6))
@@ -211,7 +236,7 @@ def main():
     assert count >= 5
     small = book(16, 3, 1, 14)
     assert [crossings_fast(G, 16) for G in small] == [crossings(G, 16) for G in small]
-    print("Lemma 11 and Proposition 4: drawings with k <= 5 pages, no error")
+    print("Lemma 12 and Proposition 4: drawings with k <= 5 pages, no error")
     for w in range(1, 7):                                        # ladders
         for M in range(w, 2 * w * (w + 1) + 3):
             G, n = ladder(M, w), 2 * M
@@ -222,20 +247,20 @@ def main():
                 assert e >= 4 * w * M and 4 * n * n * cr <= e ** 3
             assert max(degrees(G, n)) <= 4 * w + 1
             assert degree_bound(n, e, w) <= cr <= degree_bound(n, e, w) + 8 * w ** 3 * (w + 1)
-    print("Section 5, ladders with w <= 6: number of edges, degrees, crossings and distance to Theorem 5, no error")
-    for w in range(1, 7):                                        # Proposition 6
+    print("Section 5, ladders with w <= 6: number of edges, degrees, crossings and distance to Theorem 6, no error")
+    for w in range(1, 7):                                        # Proposition 7
         for M in (w, w + 1, 2 * w, 3 * w, 5 * w):
             G = ladder(M, w)
             most = max(sum(crosses(f, g) for g in G) for f in G)
             assert most <= w * (3 * w - 2) and (M < 5 * w or most == w * (3 * w - 2))
-    print("Proposition 6: ladders with w <= 6, every edge is crossed at most w(3w - 2) times")
+    print("Proposition 7: ladders with w <= 6, every edge is crossed at most w(3w - 2) times")
 
     for d in range(8):                                           # inequality (12)
         for x in range(20):
             for y in range(20):
                 T = plus(x + y - d) ** 2 - plus(x - d) ** 2 - plus(y - d) ** 2
                 assert 2 * x * y >= T >= 0 and 2 * x * y >= d * d - plus(d - x) ** 2 - plus(d - y) ** 2 + T
-    for _ in range(3000):                                        # Theorem 5
+    for _ in range(3000):                                        # Theorem 6
         w = random.randint(1, 4)
         n = random.randint(w, 30)
         pairs = list(itertools.combinations(range(1, n + 1), 2))
@@ -250,13 +275,40 @@ def main():
                 deg[a] += 1
                 deg[b] += 1
         assert crossings_fast(G, n) >= degree_bound(n, len(G), w)
-    print("Theorem 5, random graphs with maximum degree 4w + 1: 3000 graphs, no error")
-    for _ in range(3000):                                        # Proposition 7
+    print("Theorem 6, random graphs with maximum degree 4w + 1: 3000 graphs, no error")
+    for _ in range(3000):                                        # Proposition 8
         n, q = random.randint(2, 24), random.random()
         side = [random.random() < 0.5 for _ in range(n + 1)] if random.random() < 0.5 else [a <= n // 2 for a in range(n + 1)]
         G = {(a, b) for a, b in itertools.combinations(range(1, n + 1), 2) if side[a] and not side[b] and random.random() < q}
         assert all(12 * crossings_fast(G, n) >= 6 * d * d * len(G) - d * (d + 1) * (2 * d + 1) * n for d in range(n + 1))
-    print("Proposition 7, random graphs without vertices that have neighbours on both sides: 3000 graphs, no error")
+    print("Proposition 8, random graphs without vertices that have neighbours on both sides: 3000 graphs, no error")
+
+    T = read_table()                                             # Theorem 5
+    h = [x - 6144 for x in T["tabH"]]
+    v1, v2, v3 = ([x - v0 for x in T[name]] for name, v0 in (("tabV1", 22024), ("tabV2", 7475), ("tabV3", 2581)))
+    table_ok(h, [v1] * 14 + [v2] * 14 + [v3] * 18, 6144, 546231)
+    A, B = 2 * 6144, 2 * 546231
+    assert 400 * A ** 3 >= 23 * 27 * B * B
+    print(f"Theorem 5, conditions (15) and (16) for the {4 * len(h)} numbers in Table.lean: no error, constant {4 * A ** 3 / (27 * B * B):.4f}")
+    h = [x - 24 for x in [0, 17, 24, 28, 31, 34, 36, 38, 39, 40, 41, 42, 43, 44, 45, 43, 45, 47, 44, 45, 46, 47, 48]]
+    v = [x - 39 for x in [0, 5, 16, 24, 32, 39, 44, 49, 53, 57, 60, 63, 65, 67, 68, 72, 72, 72, 77, 77, 77, 77, 77]]
+    table_ok(h, [v, v], 24, 162)                                 # a small table, for Lemma 13
+    least = None
+    for run in range(600):
+        t, n = random.randint(1, 3), random.randint(2, 60)
+        if run % 3 == 0:
+            M, w = random.randint(8, 60), 4 * t
+            G, n = ladder(M, w), 2 * M
+        elif run % 3 == 1:
+            r = random.randint(1, n)
+            G = {f for f in itertools.combinations(range(1, n + 1), 2) if min(f[1] - f[0], n - f[1] + f[0]) <= r and random.random() < 0.95}
+        else:
+            q = random.random()
+            G = {f for f in itertools.combinations(range(1, n + 1), 2) if random.random() < q}
+        gap = crossings_fast(G, n) - (48 * t * t * len(G) - 324 * t ** 3 * n)
+        assert gap >= 0
+        least = min(gap / (t ** 3 * n), least or gap)
+    print(f"Lemma 13 with a small table, random graphs and ladders: 600 graphs, no error, smallest difference {least:.1f} t^3 n")
 
     for n, k in [(5, 2), (6, 2), (7, 2), (8, 2), (7, 3), (8, 3)]:
         assert exact(n, k) == Z(k, n)
