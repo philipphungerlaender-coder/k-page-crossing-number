@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite the paper."
+title: "The k-page crossing number of the complete graph"
+type: article
+authors:
+  - family-names: Hungerländer
+    given-names: Philipp
+    orcid: "https://orcid.org/0000-0002-9596-1298"
+    affiliation: "University of Klagenfurt; Anexia Holding GmbH"
+date-released: 2026-12-25
+version: "1"
+license: CC-BY-4.0
+keywords:
+  - book crossing number
+  - k-page crossing number
+  - complete graph
+  - crossing lemma
+  - convex crossing number
+  - Lean 4
+  - formal proof

@@ -1,0 +1,13 @@
+name = "KPageCrossing"
+version = "1.0.0"
+defaultTargets = ["KPageCrossing"]
+description = "Formal proof of the formula for the k-page crossing number of the complete graph"
+keywords = ["combinatorics", "graph theory", "crossing number", "book drawing"]
+license = "Apache-2.0"
+
+[[lean_lib]]
+name = "KPageCrossing"
+
+# statements without proofs, see comparator.json
+[[lean_lib]]
+name = "Challenge"
