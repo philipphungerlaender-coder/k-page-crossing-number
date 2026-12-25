@@ -46,7 +46,7 @@ and this bound is sharp up to a number that depends only on w.
 
 edges (Proposition 7). For large k this is about 1.155 · √k · n, before it was √k · n. For k = 8 these are 9n/2 − 12 edges, more than the maximum of 13n/3 + O(1) conjectured by Ábrego et al. ([arXiv:1607.00131](https://arxiv.org/abs/1607.00131), Conjecture 14). For k = 5, Büngener, Franz, Kaufmann and Pfister had already found graphs with more edges than conjectured ([arXiv:2505.24364](https://arxiv.org/abs/2505.24364), Theorem 2).
 
-**Two layers.** For two-layer drawings of bipartite graphs the best constant is 2/3. This was proved by Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)). Proposition 8 gives a short proof with an explicit bound: for every integer d ≥ 0 there are at least
+**Two layers.** For two-layer drawings of bipartite graphs the best constant is 2/3. This was proved by Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)). Their proof gives a bound that depends on the sizes of the two classes and on the degrees. In terms of n and e alone, Proposition 8 gives a short proof with a smaller error term: for every integer d ≥ 0 there are at least
 
 > d²e/2 − d(d + 1)(2d + 1)n/12
 
@@ -56,7 +56,7 @@ crossings.
 
 > ν_k(K_{a,b}) ≥ (4k − 1)/(24k³) · a²b² − ab(a + b − 1)/4.
 
-De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 12/7 for every k and tends to 3/2 for large k. Before, the best factor for large k was about 4.1, from a bound of Büngener and Pfister for drawings in several planes ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)). (For k = 3, the factor 1.041 is known from the related work below.) The bound follows from an inequality for all graphs without triangles (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
+De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 12/7 for every k and tends to 3/2 for large k. Before, the best factor for large k was about 4.1, from a bound of Büngener and Pfister for drawings in several planes ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)). (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture, and for k = 3 the factor 1.041 is known from the related work below.) The bound follows from an inequality for all graphs without triangles (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
 
 The paper is in [`paper/`](paper/k-page-crossing-number.pdf).
 
@@ -68,7 +68,7 @@ With [elan](https://github.com/leanprover/elan) installed, run in this folder:
 lake comparator
 ```
 
-`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Both take about one minute. The library does not depend on Mathlib.
+`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. It takes about one minute, `lake comparator` about one and a half minutes. The library does not depend on Mathlib.
 
 To trust the results, it is enough to read `Challenge.lean`: the definitions and fourteen statements.
 
@@ -87,7 +87,7 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `triangle_free` | Theorem 14 |
 | `complete_bipartite` | Theorem 15 |
 
-`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (a few seconds, Python standard library only). `checks/one_page_table.py` computes the table of numbers for Theorem 5 with a linear program (NumPy and SciPy, about one minute). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer k-planar graphs, and drawings on two pages with slightly fewer crossings.
+`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/one_page_table.py` computes the table of numbers for Theorem 5 with a linear program (NumPy and SciPy, about one minute). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer k-planar graphs, and drawings on two pages with slightly fewer crossings.
 
 ## How the proof works
 
