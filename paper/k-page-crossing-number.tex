@@ -24,7 +24,7 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{Version 5, 25 December 2026}
+\date{Version 6, 25 December 2026}
 \begin{document}
 \maketitle
 
@@ -46,7 +46,7 @@ Z_k(n)&=(n\bmod k)\,F\bigl(\lfloor\tfrac nk\rfloor+1,n\bigr)+\bigl(k-(n\bmod k)\
 F(r,n)&=\tfrac1{24}\,r(r-1)(r-2)(2n-3-r).
 \end{aligned}
 \end{equation}
-They conjectured that this is best possible \cite[Conjecture~7]{KPS}. We prove this conjecture.
+They conjectured that this is best possible \cite[Conjecture~7 in the arXiv version]{KPS}. We prove this conjecture.
 
 \begin{theorem}\label{main}
 $\nu_k(K_n)=Z_k(n)$ for all positive integers $k$ and $n$.
@@ -522,7 +522,7 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 
 \paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in several interactive sessions with code execution, including separate sessions for checking, one of them with Claude Fable~5.2. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. He has also read the written proofs in Sections~\ref{sec:one} to~\ref{sec:triangle}.
+\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. He has also read the whole paper, including all written proofs. The author assumes responsibility for all content.
 
 \paragraph{Software and resources.} Lean~4.37.1 and Python, and SciPy with the solver HiGHS for the linear program, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes about one minute.
 
