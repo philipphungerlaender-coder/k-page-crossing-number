@@ -8,3 +8,6 @@ import KPageCrossing.Constant
 import KPageCrossing.Midrange
 import KPageCrossing.Triangle
 import KPageCrossing.Bipartite
+import KPageCrossing.SumFormula
+import KPageCrossing.Optimal
+import KPageCrossing.Many

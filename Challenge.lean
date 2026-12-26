@@ -9,6 +9,9 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
 
 * `crossing_number`: for the complete graph `K_n`, the least possible number of crossings is the number `Z_k(n)` that de Klerk, Pasechnik and Salazar
   conjectured in 2012 (arXiv:1207.5701, Conjecture 7).
+* `crossing_number_sum`: the same number as a sum.
+* `optimal_drawings`, `optimal_drawings_split`, `parallel_edges_iff`: which drawings of `K_n` have the least possible number of crossings. If `k` divides `n`, the optimal drawing is unique up to symmetry,
+  otherwise the edges of one class of parallel edges can be divided arbitrarily between two pages.
 * `one_page_weights`: the inequality for a single page on which the proofs are based. `one_page_weights_sharp`: drawings with equality.
 * `crossing_lemma`: a lower bound for the number of crossings in a `k`-page drawing of any graph.
 * `book_constant`: the constant in such a bound cannot be larger than `(2 k + 1) / (3 k (k + 1)²)`, that is, `1 + 1 / (2 k)` times the constant in `crossing_lemma`. For one page this number is `1 / 4`.
@@ -98,6 +101,30 @@ theorem exists_crossing_number (n k : Nat) (hk : 1 ≤ k) : ∃ c, IsCrossingNum
 
 /-- For two pages the formula is the number `Z(n)` of the Harary–Hill conjecture. This case was proved by Ábrego, Aichholzer, Fernández-Merchant, Ramos and Salazar. -/
 theorem crossing_number_two (n c : Nat) : IsCrossingNumber n 2 c ↔ 4 * c = n / 2 * ((n - 1) / 2) * ((n - 2) / 2) * ((n - 3) / 2) := sorry
+
+/-- The same number as a sum: `2 c = ∑ (j - 1) (n - 1 - j) (n - k j)`, where `j` runs from `1` to `⌊n / k⌋`. In the summand below, `j = i + 1`. -/
+theorem crossing_number_sum (n k c : Nat) (hk : 1 ≤ k) :
+    IsCrossingNumber n k c ↔ 2 * c = sumFin (n / k) fun i => i.val * (n - 2 - i.val) * (n - k * (i.val + 1)) := sorry
+
+/-- Optimal drawings, `k` divides `n`: let `k ≥ 2` be a divisor of `n` with `n ≥ 3 k`, and let `r i` be the number of vertices before the vertex `i` on the spine. A drawing of `K_n` on `k` pages has the least possible number of crossings
+if and only if, up to edges between consecutive vertices on the circle, every page consists of `n / k` consecutive classes of parallel edges: there are a rotation `t` and a permutation `π` of the pages
+such that the edge between `i` and `j` lies on the page `π p`, where `p` is the integer part of `((r i + r j + t) mod n) / (n / k)`. -/
+theorem optimal_drawings {n k : Nat} (hk : 2 ≤ k) (hd : k ∣ n) (hn : 3 * k ≤ n) (D : BookDrawing n k) (r : Fin n → Fin n) (hr : ∀ i j, D.pos i < D.pos j ↔ r i < r j) :
+    IsCrossingNumber n k (crossings D) ↔ ∃ (t : Nat) (π : Fin k → Fin k), (∀ p q, π p = π q → p = q) ∧
+      ∀ i j p, (r i).val + 2 ≤ (r j).val → (r j).val + 2 ≤ (r i).val + n → ((r i).val + (r j).val + t) % n / (n / k) = p.val → D.page i j = π p := sorry
+
+/-- Optimal drawings, `k` does not divide `n`: then the edges of one class of parallel edges can be divided arbitrarily between two pages: every edge outside the class `c` lies on the page `π` of its class,
+every edge of the class `c` lies on one of the pages `p` and `q`, and all these drawings of `K_n` have the least possible number of crossings. -/
+theorem optimal_drawings_split {n k : Nat} (hk : 1 ≤ k) (hn : k < n) (hd : ¬ k ∣ n) :
+    ∃ (c : Nat) (p q : Fin k) (π : Nat → Fin k), c < n ∧ p ≠ q ∧ ∀ D : BookDrawing n k, (∀ i, D.pos i = i.val) →
+      (∀ i j, i ≠ j → (i.val + j.val) % n ≠ c → D.page i j = π ((i.val + j.val) % n)) → (∀ i j, i ≠ j → (i.val + j.val) % n = c → D.page i j = p ∨ D.page i j = q) →
+      IsCrossingNumber n k (crossings D) := sorry
+
+/-- For `n > 2 k`, except for `n = 5` and `k = 2`: `k` divides `n` if and only if in every drawing of `K_n` on `k` pages with the least possible number of crossings, parallel edges lie on the same page.
+Edges between consecutive vertices on the circle are not considered. -/
+theorem parallel_edges_iff {n k : Nat} (hk : 1 ≤ k) (hn : 2 * k < n) (h5 : ¬ (n = 5 ∧ k = 2)) :
+    k ∣ n ↔ ∀ D : BookDrawing n k, (∀ i, D.pos i = i.val) → IsCrossingNumber n k (crossings D) →
+      ∀ i j i' j' : Fin n, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → i'.val + 2 ≤ j'.val → j'.val + 2 ≤ i'.val + n → (i.val + j.val) % n = (i'.val + j'.val) % n → D.page i j = D.page i' j' := sorry
 
 /-- One page: for `1 ≤ m ≤ (n - 1) / 2` a drawing on one page has at least `∑ w_m(f) - n (m + 1) m (m - 1) / 6 + (m + 2) (m + 1) m (m - 1) / 8` crossings,
 where the sum is over all edges `f`. The weight `w_m(f)` depends only on the number of vertices between the ends of `f`. -/

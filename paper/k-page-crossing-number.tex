@@ -5,6 +5,7 @@
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{tikz}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={The k-page crossing number of the complete graph},pdfauthor={Philipp Hungerländer}}
 \newtheorem{theorem}{Theorem}
@@ -24,22 +25,27 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{Version 6, 25 December 2026}
+\date{Version 7, 26 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent In a $k$-page drawing of a graph, all vertices lie on a line and every edge lies in one of $k$ half-planes bounded by this line. We determine the minimum number $\nu_k(K_n)$ of crossings in a $k$-page drawing of the complete graph for all $k$ and $n$: it equals
+\noindent In a $k$-page drawing of a graph, all vertices lie on a line and every edge lies in one of $k$ half-planes bounded by this line. We determine the minimum number $\nu_k(K_n)$ of crossings in such a drawing of the complete graph: for all $k$ and $n$,
 \[
-Z_k(n)=(n\bmod k)\,F(\lfloor n/k\rfloor+1,n)+(k-(n\bmod k))\,F(\lfloor n/k\rfloor,n),
+\nu_k(K_n)=\tfrac12\sum_{j=1}^{\lfloor n/k\rfloor}(j-1)(n-1-j)(n-kj).
 \]
-where $F(r,n)=\frac1{24}\,r(r-1)(r-2)(2n-3-r)$. This was conjectured by de Klerk, Pasechnik and Salazar, and implicitly already by Bla\v zek and Koman in 1964. Before, the value was known in general only for $k\le2$ and for $n\le3k$. The proof is elementary. Its core is a sharp inequality for a single page in which the weight of an edge depends only on its length. The same inequality gives a crossing lemma for books: a $k$-page drawing of a graph with $n$ vertices and $e\ge(k+1)n$ edges has at least $e\,(e-(k+1)n)(2e-(k+1)n)\big/\bigl(3(k+1)^2n^2\bigr)$ crossings. We show that the leading constant $2/(3(k+1)^2)$ is best possible up to a factor of at most $1+\frac1{2k}$. For one page and $n\ll e\ll n^2$, we show that the best leading constant lies between $0.23$ and $0.25$, below the conjectured value $1/3$, and that it is $1/4$ for graphs that are almost regular. We also give outer $k$-planar graphs with $(\frac2{\sqrt3}-o(1))\sqrt k\,n$ edges, where before about $\sqrt k\,n$ were known for large $k$. For graphs without triangles the leading constant improves to $2/(3(k+\frac12)^2)$. For the complete bipartite graphs $K_{a,b}$ and $k\ge2$ we get at least $\frac{4k-1}{24k^3}\,a^2b^2-\frac14\,ab(a+b-1)$ crossings. So for $a,b\to\infty$, the known drawings of $K_{a,b}$ are optimal up to a factor of at most $\frac{6k}{4k-1}+o(1)$. For $k=2$ and $k=3$ better bounds are known; for large $k$, the best factor known before was about $4.1$. All theorems and propositions are proved formally in Lean~4.
+This value was conjectured by de Klerk, Pasechnik and Salazar, and implicitly already by Bla\v zek and Koman in 1964. Before, it was known in general only for $k\le2$ and for $n\le3k$. The proof is short and elementary, and it treats one page at a time. We prove a sharp lower bound for the number of crossings on a single page in which the weight of an edge depends only on the number of vertices between its ends. Therefore the total weight is the same for every drawing of $K_n$, and the bounds for the $k$ pages add up to the exact value. The same inequality gives a crossing lemma for $k$-page drawings of arbitrary graphs. Its leading constant is best possible up to a factor of at most $1+\frac1{2k}$. For one page we show that the best constant lies between $0.23$ and $0.25$, below the conjectured value $1/3$. For complete bipartite graphs and $k\ge4$ we show that the known drawings are asymptotically optimal up to a factor of at most $\frac85$. For $n>2k$, we also show that the optimal drawing of $K_n$ is unique up to symmetry if and only if $k$ divides $n$, except for $n=5$ and $k=2$. All theorems and propositions are proved formally in Lean~4.
+
+\smallskip\noindent\textbf{Keywords.} book crossing number, $k$-page drawing, complete graph, crossing lemma, convex drawing, formal proof
+
+\noindent\textbf{MSC 2020.} 05C10, 05C62 (primary); 05C35, 68R10, 68V20 (secondary)
 \end{abstract}
 
-\section{Results}
-In a $k$-page book drawing of a graph, the vertices lie on a line (the spine) and every edge lies in one of $k$ half-planes (the pages) bounded by it. Two edges cross exactly if they lie on the same page and their endpoints are distinct and alternate along the spine. The $k$-page crossing number $\nu_k(G)$, also called book crossing number, is the minimum number of crossings over all $k$-page drawings of $G$.
+\section{Introduction}
+\subsection{The complete graph}
+Book crossing numbers are studied in graph drawing and because of their applications in the design of integrated circuits, see~\cite{AKFLS} for references. In a \emph{$k$-page book drawing} of a graph, the vertices lie on a line (the \emph{spine}) and every edge lies in one of $k$ half-planes (the \emph{pages}) bounded by it. Two edges cross if and only if they lie on the same page and their four endpoints are distinct and alternate along the spine. The \emph{$k$-page crossing number} $\nu_k(G)$, also called book crossing number, is the minimum number of crossings over all $k$-page drawings of $G$.
 
-In 1964, Bla\v zek and Koman~\cite{BK} described $k$-page drawings of $K_n$ with few crossings and asked for $\nu_k(K_n)$, implicitly conjecturing that their drawings are optimal~\cite{AKFLS}. Detailed descriptions for all $k$ are due to Damiani, D'Antona and Salemi~\cite{DDS} and to Shahrokhi, S\'ykora, Sz\'ekely and Vr\v to~\cite{SSSV}. De Klerk, Pasechnik and Salazar~\cite{KPS} counted the crossings in the drawings of~\cite{DDS} and obtained $\nu_k(K_n)\le Z_k(n)$ with
+In 1964, Bla\v zek and Koman~\cite{BK} described $k$-page drawings of $K_n$ with few crossings and asked for the value of $\nu_k(K_n)$. As explained in~\cite{AKFLS}, they implicitly conjectured that their drawings are optimal. Detailed descriptions for all $k$ are due to Damiani, D'Antona and Salemi~\cite{DDS} and to Shahrokhi, S\'ykora, Sz\'ekely and Vr\v to~\cite{SSSV}. De Klerk, Pasechnik and Salazar~\cite{KPS} counted the crossings in the drawings of~\cite{DDS} and obtained $\nu_k(K_n)\le Z_k(n)$ with
 \begin{equation}\label{Z}
 \begin{aligned}
 Z_k(n)&=(n\bmod k)\,F\bigl(\lfloor\tfrac nk\rfloor+1,n\bigr)+\bigl(k-(n\bmod k)\bigr)\,F\bigl(\lfloor\tfrac nk\rfloor,n\bigr),\\
@@ -52,14 +58,62 @@ They conjectured that this is best possible \cite[Conjecture~7 in the arXiv vers
 $\nu_k(K_n)=Z_k(n)$ for all positive integers $k$ and $n$.
 \end{theorem}
 
-The theorem was known for $k=1$, where $Z_1(n)=\binom n4$, and for $k=2$, where $Z_2(n)=\frac14\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor\lfloor\frac{n-2}2\rfloor\lfloor\frac{n-3}2\rfloor$ is the number of the Harary--Hill conjecture~\cite{AAFRS1,AAFRS2}. (For arbitrary drawings of $K_n$, this conjecture was proved recently by OpenAI~\cite{OAI2}; see~\cite{Ba,Sa} for expositions.) The theorem was also known for $n\le3k$~\cite{AKFLS}, and for $k=3$, $n\le15$ and $k=4$, $n\le13$ by computation, together with a counting argument for $k=3$ and $n=15$~\cite{KPS}. The survey~\cite{Sch} (edition of July 2026) lists no further cases, and we are not aware of any. For fixed $k$ and $n\to\infty$, Theorem~\ref{main} gives $\nu_k(K_n)=\bigl(\frac2{k^2}-\frac1{k^3}+O(\frac1n)\bigr)\binom n4$.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.55]
+\foreach \p/\s in {0/0,1/3,2/6}{
+ \begin{scope}[xshift=\p*3cm]
+  \foreach \v in {1,...,9}{\coordinate (v\v) at ({90-40*(\v-1)}:1);}
+  \foreach \a in {1,...,8}{
+   \pgfmathtruncatemacro{\aa}{\a+1}
+   \foreach \b in {\aa,...,9}{
+    \pgfmathtruncatemacro{\c}{mod(\a+\b,9)}
+    \pgfmathtruncatemacro{\d}{\c-\s}
+    \ifnum\d>-1\ifnum\d<3 \draw[line width=.55pt] (v\a)--(v\b);\fi\fi
+   }}
+  \foreach \v in {1,...,9}{\fill (v\v) circle (1.1pt); \node[font=\scriptsize] at ({90-40*(\v-1)}:1.17) {\v};}
+ \end{scope}}
+\end{tikzpicture}
+\caption{The three pages of a drawing of $K_9$ with $Z_3(9)=9$ crossings. The vertices are placed on a circle. Each page consists of three consecutive classes of parallel segments and has $F(3,9)=3$ crossings.}\label{fig}
+\end{figure}
+
+The formula has a simple meaning. We place the vertices on a circle instead of a line, as the corners of a regular $n$-gon, and draw the edges as straight segments. This does not change which edges of a page cross. Now the edges fall into $n$ classes of parallel segments. We divide these classes into $k$ blocks of consecutive classes whose sizes differ by at most one, and draw every block on a page of its own, see Figure~\ref{fig}. This gives a drawing with $Z_k(n)$ crossings (Section~\ref{upper}). The number $F(r,n)$ counts the crossings on a page with $r$ consecutive classes, on average over the $n$ possible positions of the block (Lemma~\ref{strip}). As a sum, the formula is shorter, see Section~\ref{lower}:
+\[
+Z_k(n)=\tfrac12\sum_{j=1}^{\lfloor n/k\rfloor}(j-1)(n-1-j)(n-kj).
+\]
+Table~\ref{tabvalues} shows some values. For $n\ge4$ we have $\nu_k(K_n)=0$ if and only if $n\le2k$. This is the theorem of Bernhart and Kainen~\cite{BeK} that $K_n$ has book thickness $\lceil\frac n2\rceil$.
+
+Theorem~\ref{main} gives the number of crossings but not the drawings. In Section~\ref{sec:optimal} we show that for $n>2k$ the optimal drawing is unique up to symmetry if and only if $k$ divides $n$, except for $n=5$ and $k=2$ (Theorem~\ref{optimal}). For $k=2$ this was known~\cite{AAFRS1}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{c|rrrrrrrrrrrrr}
+$n$&8&9&10&11&12&13&14&15&16&17&18&19&20\\\hline
+$k=2$&18&36&60&100&150&225&315&441&588&784&1008&1296&1620\\
+$k=3$&5&9&20&34&51&83&121&165&\textbf{235}&\textbf{315}&\textbf{405}&\textbf{535}&\textbf{680}\\
+$k=4$&0&3&7&12&18&34&\textbf{53}&\textbf{75}&\textbf{100}&\textbf{146}&\textbf{198}&\textbf{256}&\textbf{320}\\
+$k=5$&0&0&0&4&9&15&22&30&\textbf{51}&\textbf{75}&\textbf{102}&\textbf{132}&\textbf{165}\\
+$k=6$&0&0&0&0&0&5&11&18&26&35&45&\textbf{71}&\textbf{100}
+\end{tabular}
+\caption{The crossing numbers $\nu_k(K_n)=Z_k(n)$ for small $n$ and $k$. The values in bold were not known before.}\label{tabvalues}
+\end{table}
+
+Theorem~\ref{main} was known for $k=1$, where $Z_1(n)=\binom n4$, for $k=2$~\cite{AAFRS1,AAFRS2} and for $n\le3k$~\cite{AKFLS}. It was also known for $k=3$, $n\le15$ and $k=4$, $n\le13$ by computation, together with a counting argument for $k=3$ and $n=15$~\cite{KPS}. The survey~\cite{Sch} (edition of July 2026) lists no further cases, and we are not aware of any. For fixed $k$ and $n\to\infty$, Theorem~\ref{main} gives $\nu_k(K_n)=\bigl(\frac2{k^2}-\frac1{k^3}+O(\frac1n)\bigr)\binom n4$.
+
+For $k=2$ the formula gives $Z_2(n)=\frac14\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor\lfloor\frac{n-2}2\rfloor\lfloor\frac{n-3}2\rfloor$. This is the number in the Harary--Hill conjecture, which says that every drawing of $K_n$ in the plane has at least $Z_2(n)$ crossings. This conjecture was proved recently by OpenAI~\cite{OAI2}; see~\cite{Ba,Sa} for expositions. The two pages of a $2$-page drawing form a plane, so the case $k=2$ of Theorem~\ref{main} also follows from this result. For $k\ge3$ there is no such implication, because a drawing on three or more pages is not a drawing in the plane.
 
 Equivalently, $Z_k(n)$ is the minimum number of monochromatic crossings if $K_n$ is drawn with straight edges and with its vertices in convex position, and the edges are coloured with $k$ colours. Other point sets allow fewer monochromatic crossings, at least for $2\le k\le10$ and large $n$~\cite{HKV}.
 
+\subsection{One page at a time}
 The proof looks at one page at a time. Let $G$ be a graph with the vertices $1,\dots,n$ in this order on the spine. We draw all its edges on one page and write $\cre(G)$ for the number of crossings. For $a<b$, the edge $f=ab$ has $\ell(f)=b-a-1$ vertices between its endpoints and $o(f)=n-2-\ell(f)$ vertices outside. For an integer $m\ge1$ let
 \[
 w_m(f)=\sum_{i=0}^{m-1}\min\{\ell(f),o(f),i\}.
 \]
+Long edges have a larger weight than short ones. More precisely, let $\lambda=\min\{\ell(f),o(f)\}$. If the vertices are placed on a circle, this is the number of vertices on the shorter side of $f$, and
+\[
+w_m(f)=\binom m2-\binom{m-\lambda}2\ \text{ for }\lambda<m,\qquad w_m(f)=\binom m2\ \text{ for }\lambda\ge m .
+\]
+For $m=4$ and $\lambda=0,1,2,3,4,\dots$, for example, the weights are $0,3,5,6,6,\dots$
 
 \begin{theorem}[One page]\label{one}
 Let $1\le m\le\frac{n-1}2$. Every graph $G$ with the vertices $1,\dots,n$ satisfies
@@ -70,8 +124,11 @@ Let $1\le m\le\frac{n-1}2$. Every graph $G$ with the vertices $1,\dots,n$ satisf
 
 For $m=2$ this is a well-known fact: if the vertices are placed on a circle and $G$ contains $d$ diagonals of the resulting $n$-gon, then $\cre(G)\ge d-(n-3)$, since at most $n-3$ diagonals are pairwise non-crossing.
 
-The weight of an edge depends only on its length. So if we add these inequalities over the $k$ pages of a drawing of $K_n$, the right-hand side does not depend on the drawing, and the right choice of $m$ gives the lower bound in Theorem~\ref{main}. Equality holds in Theorem~\ref{one} if $G$ consists of $m$ or $m+1$ consecutive classes of parallel edges, see Section~\ref{upper}.
+The weight of an edge depends only on the number of vertices between its ends, not on the other edges of the page. So if we add these inequalities over the $k$ pages of a drawing of $K_n$, the right-hand side does not depend on the drawing, and the right choice of $m$ gives the lower bound in Theorem~\ref{main}. Equality holds in Theorem~\ref{one} if $G$ consists of $m$ or $m+1$ consecutive classes of parallel segments, see Section~\ref{upper}.
 
+For $k=2$ we get a short proof of the theorem $\nu_2(K_n)=Z_2(n)$ of \'Abrego et al.~\cite{AAFRS1}. We use their way of counting crossings, see Section~\ref{sec:one}.
+
+\subsection{A crossing lemma for books}
 The same argument works for other graphs.
 
 \begin{theorem}[Crossing lemma for books]\label{lemma}
@@ -81,12 +138,11 @@ Let $G$ be a graph with $n$ vertices and $e\ge(k+1)n$ edges. Then
 \]
 \end{theorem}
 
-If $e/(kn)$ is large, the bound is close to $c\,e^3/n^2$ with $c=2/(3(k+1)^2)$. Shahrokhi, S\'ykora, Sz\'ekely and Vr\v to proved
-\[
-\nu_k(G)\ge\frac{e^3}{37k^2n^2}-\frac{27kn}{37}\ \text{ in \cite{SSSV}}\qquad\text{and}\qquad\nu_1(G)\ge\frac{e^3}{27n^2}\ \text{ for }e\ge3n\text{ in \cite{SSSV2}.}
-\]
-For $n\ll e$, a theorem of Pfister~\cite{Pf} gives the constant $1/6$ for one page, see Section~\ref{sec:questions}. Since $\sum_pe_p^3\ge e^3/k^2$ for the numbers $e_p$ of edges on the pages, this gives $(\frac16-o(1))\,e^3/(k^2n^2)$ for $k$ pages. So Theorem~\ref{lemma} improves the constant by the factor $4k^2/(k+1)^2$, which lies between $\frac{16}9$ and $4$ for $k\ge2$.
-The following drawings show that the best constant is at most $(1+\frac1{2k})\,c$. In particular, $c$ is asymptotically best possible for $k\to\infty$.
+This is a version for books of the crossing lemma of Ajtai, Chv\'atal, Newborn and Szemer\'edi~\cite{ACNS} and Leighton~\cite{Lei}. In the usual form of this lemma, it says that $\nu_k(G)\ge\frac{e^3}{4(k+1)^2n^2}$ for $e\ge2(k+1)n$. If $e/(kn)$ is large, the bound in Theorem~\ref{lemma} is close to $c\,e^3/n^2$ with $c=2/(3(k+1)^2)$.
+
+Shahrokhi, S\'ykora, Sz\'ekely and Vr\v to~\cite{SSSV} proved that $\nu_k(G)\ge\frac{e^3}{37k^2n^2}-\frac{27kn}{37}$. For one page and large $e/n$, the constant $\frac16$ follows from a theorem of Pfister~\cite{Pf}, see Question~3 in Section~\ref{sec:questions}. Since $\sum_pe_p^3\ge e^3/k^2$ for the numbers $e_p$ of edges on the pages, this gives $(\frac16-o(1))\,e^3/(k^2n^2)$ for $k$ pages. The constant $c$ in Theorem~\ref{lemma} is larger by the factor $4k^2/(k+1)^2$, which lies between $\frac{16}9$ and $4$ for $k\ge2$. For $k=1$ the two constants agree.
+
+We now compare $c$ with the best possible constant. We write $n\ll e\ll n^2$ if $e/n$ and $n^2/e$ tend to infinity. Let $c_k$ be the largest number such that $\nu_k(G)\ge(c_k-o(1))\,e^3/n^2$ for all graphs with $n\ll e\ll n^2$. For drawings in the plane, the corresponding number is known as the \emph{midrange crossing constant}~\cite{PST}. By Theorem~\ref{lemma} we have $c_k\ge c$, and the following drawings show that $c_k$ is not much larger.
 
 \begin{proposition}\label{ladder}
 For all $k\ge1$ and all $B>0$ there is a graph $G$ with $n$ vertices and $e$ edges such that $Bn\le e\le n^2/B$ and
@@ -95,7 +151,28 @@ For all $k\ge1$ and all $B>0$ there is a graph $G$ with $n$ vertices and $e$ edg
 \]
 \end{proposition}
 
-For $k=1$ we get $c=1/6$ and the upper bound $1/4$. In this case, the lower bound $e^3/(10.41\,n^2)$ for $e\ge\frac{73}{16}n$ was known~\cite{BFKP}, which is better than Theorem~\ref{lemma} for $e\le6.33n$. For $n\ll e$ the constant $1/6$ also follows from the theorem of Pfister mentioned above. Ábrego and Fern\'andez-Merchant~\cite{AF} gave drawings with about $e^3/(3n^2)$ crossings and conjectured that $1/3$ is the best constant for $n\ll e\ll n^2$. The drawings in Proposition~\ref{ladder} have at most $e^3/(4n^2)$ crossings, so the best constant is smaller than conjectured. In the same extended abstract they also announced a lower bound with the constant $\frac{512}{2025}\approx0.2528$ for $e\ge\frac{61}{16}n$. Since this constant is slightly larger than $1/4$, the bound does not hold as stated, see the remark in Section~\ref{sec:quarter}. We prove the following lower bound.
+Together we obtain
+\[
+\frac2{3(k+1)^2}\ \le\ c_k\ \le\ \Bigl(1+\frac1{2k}\Bigr)\frac2{3(k+1)^2} .
+\]
+In particular, the constant in Theorem~\ref{lemma} is asymptotically best possible for $k\to\infty$.
+
+\subsection{The best constant for one page}
+Table~\ref{tabone} shows what is known about $c_1$. Theorem~\ref{lemma} gives $c_1\ge\frac16$. As mentioned above, this also follows from the theorem of Pfister, but Theorem~\ref{lemma} is explicit and holds for all $e\ge2n$. For $\frac{73}{16}n\le e\le6.33n$ the bound in~\cite{BFKP} is better. \'Abrego and Fern\'andez-Merchant~\cite{AF} gave drawings with about $e^3/(3n^2)$ crossings and conjectured that $c_1=\frac13$. By Proposition~\ref{ladder} we have $c_1\le\frac14$, so $c_1$ is smaller than conjectured. In the same extended abstract they also announced a lower bound with the constant $\frac{512}{2025}\approx0.2528$ for $e\ge\frac{61}{16}n$. Since this constant is slightly larger than $\frac14$, the bound does not hold as stated, see the remark in Section~\ref{sec:few}. We prove the following lower bound.
+
+\begin{table}[t]
+\centering\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+bound&source&remarks\\\hline
+$c_1\ge\frac1{27}\approx0.037$&\cite{SSSV2}&$\nu_1(G)\ge\frac1{27}\,e^3/n^2$ for all $e\ge3n$\\
+$c_1\ge\frac1{10.41}\approx0.096$&\cite{BFKP}&$\nu_1(G)\ge\frac1{10.41}\,e^3/n^2$ for all $e\ge\frac{73}{16}n$\\
+$c_1\ge\frac16\approx0.167$&follows from~\cite{Pf}&explicit for all $e\ge2n$ in Theorem~\ref{lemma}\\
+$c_1\ge0.23$&Theorem~\ref{allgraphs}&\\\hline
+$c_1\le\frac13$&\cite{AF}&conjectured there to be the exact value\\
+$c_1\le\frac14$&Proposition~\ref{ladder}&exact value for almost regular graphs (Theorem~\ref{degree})
+\end{tabular}
+\caption{Bounds for the best constant $c_1$ for drawings on one page.}\label{tabone}
+\end{table}
 
 \begin{theorem}\label{allgraphs}
 Every graph $G$ with $n$ vertices and $e$ edges satisfies
@@ -104,9 +181,9 @@ Every graph $G$ with $n$ vertices and $e$ edges satisfies
 \]
 \end{theorem}
 
-So for one page and $n\ll e\ll n^2$, the best constant lies between $0.23$ and $0.25$. The bound in Theorem~\ref{allgraphs} is positive only for $e>231n$, and it is better than Theorem~\ref{lemma} only for $e>436n$. The proof is short, but it uses a table of numbers that was found by linear programming, see Section~\ref{sec:quarter}.
+So we know that $0.23\le c_1\le0.25$. The bound in Theorem~\ref{allgraphs} is positive only for $e>231n$, and it is better than Theorem~\ref{lemma} only for $e>436n$. The proof is short, but it uses a table of numbers that was found by linear programming, see Section~\ref{sec:all}. The number $12288$ comes from this table.
 
-The degrees of the graphs in Proposition~\ref{ladder} are almost constant. For one page and such graphs, $1/4$ is the right constant.
+The graphs in Proposition~\ref{ladder} are almost regular. For almost regular graphs on one page, $\frac14$ is the right constant.
 
 \begin{theorem}\label{degree}
 Let $w\ge1$, and let $G$ be a graph with $n\ge w$ vertices, $e$ edges and maximum degree at most $4w+1$. Then
@@ -115,20 +192,21 @@ Let $w\ge1$, and let $G$ be a graph with $n\ge w$ vertices, $e$ edges and maximu
 \]
 \end{theorem}
 
-For every $w$ and infinitely many $n$ there are graphs for which the two sides differ by less than $8w^3(w+1)$, see Section~\ref{sec:quarter}. If $n\ll e\ll n^2$ and the maximum degree is $(2+o(1))\,e/n$, then we can choose $w=(1+o(1))\,e/(2n)$, and Theorem~\ref{degree} gives $\nu_1(G)\ge(\frac14-o(1))\,e^3/n^2$.
+For every $w$ and infinitely many $n$ there are graphs for which the two sides differ by less than $8w^3(w+1)$, see Section~\ref{sec:regular}. If $n\ll e\ll n^2$ and the maximum degree is $(2+o(1))\,e/n$, then we can choose $w=(1+o(1))\,e/(2n)$, and Theorem~\ref{degree} gives $\nu_1(G)\ge(\frac14-o(1))\,e^3/n^2$.
 
-For $k=1$, the graphs of Proposition~\ref{ladder} also have many edges compared with the number of crossings on a single edge. A graph is \emph{outer $k$-planar} if it has a drawing on one page in which every edge is crossed at most $k$ times. Here $k$ is not a number of pages.
+\subsection{Outer planar and two-layer drawings}
+For $k=1$, the graphs of Proposition~\ref{ladder} also have many edges compared with the largest number of crossings on a single edge. A graph is \emph{outer $q$-planar} if it has a drawing on one page in which every edge is crossed at most $q$ times. Such graphs were studied systematically in~\cite{CKLLW}. (In the literature the letter $k$ is used instead of $q$. Here $k$ is always the number of pages.)
 
 \begin{proposition}\label{outer}
 Let $w\ge1$ and $M\ge w$. There is an outer $w(3w-2)$-planar graph with $n=2M$ vertices and $\frac12(4w+1)\,n-2w(w+1)$ edges.
 \end{proposition}
 
-So for large $k$ there are outer $k$-planar graphs with $(\frac2{\sqrt3}-o(1))\sqrt k\,n$ edges, where $\frac2{\sqrt3}\approx1.155$. The best upper bound is $(\sqrt2+o(1))\sqrt k\,n$ by Pfister~\cite{Pf}. For large $k$, the best graphs known before had about $\sqrt k\,n$ edges. They are obtained by gluing together complete graphs along edges, after deleting some of their diagonals~\cite{AKFLS}. For $k\le4$ this is optimal up to an additive constant, and Ábrego et al.\ conjectured the same for all $k$ \cite[Conjecture~14 in the arXiv version]{AKFLS}. For $k=5$ this would mean that the maximum is $\frac{18}5n+O(1)$, but Büngener, Franz, Kaufmann and Pfister found outer $5$-planar graphs with $3.7n-6.4$ edges for infinitely many $n$ \cite[Theorem~2]{BFKP}. According to~\cite{Pf}, the authors of~\cite{AKFLS} do not believe that their construction is optimal for $k\ge7$. For $k=8$, Proposition~\ref{outer} with $w=2$ gives $\frac92n-12$ edges instead of $\frac{13}3n+O(1)$.
+So for large $q$ there are outer $q$-planar graphs with $(\frac2{\sqrt3}-o(1))\sqrt q\,n$ edges, where $\frac2{\sqrt3}\approx1.155$. For large $q$, the best graphs known before had about $\sqrt q\,n$ edges~\cite{AKFLS}, and the best upper bound is $(\sqrt2+o(1))\sqrt q\,n$ by Pfister~\cite{Pf}. For $q=8$ we get more edges than conjectured in~\cite{AKFLS}, see Section~\ref{sec:outer}.
 
-For two-layer drawings the best constant is known. In such a drawing of a bipartite graph the two colour classes lie on two parallel lines, and all edges are straight. Lepsveridze and Solé-Pi~\cite{LS} proved that the best constant is $2/3$, where the upper bound is due to Angelini, Da~Lozzo, F\"orster and Schneck~\cite{ADFS}. They also point out that the constant for convex drawings, that is, for one page, was not known. Their proof shows that a two-layer drawing with classes of sizes $a$ and $b$ has at least $\frac{e^3}{6ab}-\frac14\sum_v\deg(v)^2+\frac e4$ crossings \cite[Theorem~6.3 in version~2]{LS}. In terms of $n$ and $e\ge n$ alone, this gives $\frac23\,e^3/n^2-O(e^{5/2}/n^{3/2})$. Our method gives a short proof with the error term $O(e^2/n)$. If the classes have very different sizes, however, their bound is much better. If we put the vertices of the first line on the spine from left to right, and then those of the second line from right to left, we get a drawing on one page with the same crossings, in which no vertex has neighbours on both sides.
+In a \emph{two-layer drawing} of a bipartite graph the two colour classes lie on two parallel lines, and all edges are straight. If we put the vertices of the first line on the spine from left to right, and then those of the second line from right to left, we get a drawing on one page with the same crossings, in which no vertex has neighbours on both sides. For two-layer drawings the best constant is $\frac23$. This was proved by Lepsveridze and Solé-Pi~\cite{LS}; the upper bound is due to Angelini, Da~Lozzo, F\"orster and Schneck~\cite{ADFS}. Our method gives a short proof of the lower bound. In terms of $n$ and $e$ alone, its error term is smaller than the one in~\cite{LS}, see Section~\ref{sec:regular}.
 
 \begin{proposition}\label{layer}
-Let $G$ be a graph with $n$ vertices and $e$ edges, drawn on one page such that no vertex has neighbours both before and behind it. Then for every integer $d\ge0$
+Let $G$ be a graph with $n$ vertices and $e$ edges, drawn on one page such that no vertex has neighbours on both sides of it. Then for every integer $d\ge0$
 \[
 \cre(G)\ \ge\ \tfrac12\,d^2e-\tfrac1{12}\,d(d+1)(2d+1)\,n .
 \]
@@ -136,29 +214,70 @@ Let $G$ be a graph with $n$ vertices and $e$ edges, drawn on one page such that 
 
 For $e\ge n$ and $d=\lfloor2e/n\rfloor$ the right-hand side is $\frac23\,e^3/n^2-O(e^2/n)$.
 
-Finally, we consider graphs without triangles in Section~\ref{sec:triangle}. By Mantel's theorem, only few of their edges can be short, and this gives a better bound (Theorem~\ref{triangle}). In the crossing lemma, the constant improves to $2/(3(k+\frac12)^2)$. For complete bipartite graphs we get
+\subsection{Triangle-free and complete bipartite graphs}
+By Mantel's theorem, only few edges of a triangle-free graph can be short, and this gives a better bound than Theorem~\ref{lemma} (Theorem~\ref{triangle}). In the crossing lemma, the constant improves to $2/(3(k+\frac12)^2)$. For complete bipartite graphs we get
 \[
 \nu_k(K_{a,b})\ \ge\ \frac{4k-1}{24k^3}\,a^2b^2-\frac14\,ab(a+b-1)\qquad\text{for all }k\ge2\text{ and }a,b\ge1
 \]
-(Theorem~\ref{bipartite}). De Klerk, Pasechnik and Salazar~\cite{KPS2} found drawings which show that $\nu_k(K_{a,b})\le\frac1{k^2}\binom a2\binom b2$. So for every $k\ge2$ and $a,b\to\infty$, their drawings have at most $\frac{6k}{4k-1}+o(1)$ times the minimum number of crossings, and $\frac{6k}{4k-1}\le\frac{12}7$. For $k=2$ they are optimal by the proof of the Zarankiewicz conjecture~\cite{OAI}, and for $k=3$ the factor is at most $1.041$ by~\cite{H}. For large $k$, the best lower bound that follows from earlier results differed from the upper bound by a factor of about $4.1$. It follows from a bound of Büngener and Pfister~\cite{BP} for drawings in several planes, because two pages of a book drawing can be drawn in one plane. They obtained this bound by the method of Shavali and Zarrabi-Zadeh~\cite{SZ}, with a better bound for one plane. The factor $\frac{27}4$ was given in~\cite{KPS2}. By Theorem~\ref{bipartite} the factor is at most $\frac32+o(1)$.
+(Theorem~\ref{bipartite}). De Klerk, Pasechnik and Salazar~\cite{KPS2} found drawings which show that $\nu_k(K_{a,b})\le\frac1{k^2}\binom a2\binom b2$. Hence for every $k\ge2$ and $a,b\to\infty$, their drawings have at most $\frac{6k}{4k-1}+o(1)$ times the minimum number of crossings. For $k=2$ they are optimal by the proof of the Zarankiewicz conjecture~\cite{OAI}, and for $k=3$ the factor is at most $1.011$ by~\cite{H}. For $k\ge4$ we have $\frac{6k}{4k-1}\le\frac85$, and for large $k$ the factor is close to $\frac32$. The bounds in \cite[(3) and~(4)]{KPS2} give the factor $\frac{27}4$. For large $k$, the best lower bound that follows from earlier results gives a factor of about $4.1$. It follows from a bound of B\"ungener and Pfister~\cite{BP} for drawings in several planes, because two pages of a book drawing can be drawn in one plane. They obtained this bound by the method of Shavali and Zarrabi-Zadeh~\cite{SZ}, with a better bound for one plane.
+
+\subsection{How to read this paper}
+Sections~\ref{sec:one} to~\ref{upper} contain the complete proof of Theorem~\ref{main} and also prove Theorems~\ref{one} and~\ref{lemma}. Section~\ref{sec:quarter} contains the proofs of Theorems~\ref{allgraphs} and~\ref{degree} and of the three propositions. It uses only the numbers $x(ab)$ and $y(ab)$ from~\eqref{L} and can be read on its own. Section~\ref{sec:triangle} applies Theorem~\ref{one} to triangle-free graphs and to complete bipartite graphs. Section~\ref{sec:optimal} is about the optimal drawings of $K_n$ and uses only Sections~\ref{sec:one} to~\ref{upper}. Section~\ref{sec:formal} describes the formal proof, and Section~\ref{sec:questions} contains some questions.
 
 \section{One page}\label{sec:one}
-Let $G$ be a graph with the vertices $1,\dots,n$. Draw the edges of $G$ above the spine and the edges of the complement $\co$ below it. This is a $2$-page drawing of $K_n$. For an edge $f=ab$ of $K_n$ with $a<b$ let $L(f)$ be the number of vertices $c$ on the left side of $f$, that is, such that the triangle $a\to b\to c$ is traversed counterclockwise, and let $R(f)=n-2-L(f)$. The orientation of a triangle is determined by its longest edge. So a vertex $c$ outside the interval from $a$ to $b$ lies on the left side of $ab$ if and only if the longest edge of the triangle $abc$ belongs to $G$, and a vertex $c$ between $a$ and $b$ lies on the left side if and only if $ab\notin G$. Therefore
+\paragraph{Idea of the proof.} Theorem~\ref{one} is about a single page $G$. We draw the missing edges, that is, the edges of the complement $\co$, below the spine. This gives a $2$-page drawing of $K_n$, and for such drawings there is a well-known tool: for every edge $f$, count the number $L(f)$ of vertices on its left side and the number $R(f)$ of vertices on its right side. This way of counting crossings goes back to~\cite{AF05,LVWW} for point sets in the plane, and \'Abrego et al.~\cite{AAFRS1} extended it to $2$-page drawings. The sum of all products $L(f)R(f)$ determines $\cre(G)+\cre(\co)$. The difference $\cre(G)-\cre(\co)$ is, up to a constant, a sum over the edges of $G$ alone. Together this gives a formula for $\cre(G)$ (Lemma~\ref{identity}), and it remains to bound $\sum_fL(f)R(f)$ from above. For this we cut the products into levels $i=0,\dots,n-2$. Lemma~\ref{levels} tells us two things about the contribution of a level to $2\cre(G)$: it is never negative, and for $i\le\frac{n-2}2$ it is at least $\sum_{f\in G}\min\{\ell(f),o(f),i\}$ minus a number that depends only on $n$ and $i$. We use the second fact for the $m$ lowest and, by symmetry, the $m$ highest levels, and the first fact for all others. This gives Theorem~\ref{one}, and it explains the weights $w_m(f)$.
+
+\paragraph{The left side of an edge.} Let $G$ be a graph with the vertices $1,\dots,n$. Draw the edges of $G$ above the spine and the edges of the complement $\co$ below it. For an edge $f=ab$ of $K_n$ with $a<b$ let $L(f)$ be the number of vertices $c$ on the left side of $f$, that is, such that the triangle $a\to b\to c$ is traversed counterclockwise, and let $R(f)=n-2-L(f)$. The orientation of a triangle is determined by its longest edge, the one between its first and its last vertex on the spine: if we visit the vertices from left to right, then we go around the triangle counterclockwise if this edge lies above the spine, and clockwise if it lies below. So a vertex $c$ outside the interval from $a$ to $b$ lies on the left side of $ab$ if and only if the longest edge of the triangle $abc$ belongs to $G$, and a vertex $c$ between $a$ and $b$ lies on the left side if and only if $ab\notin G$, see Figure~\ref{figleft}. For a statement $S$ let $[S]=1$ if $S$ is true and $[S]=0$ otherwise. Then
 \begin{equation}\label{L}
 L(ab)=\underbrace{\#\{c>b:ac\in G\}}_{x(ab)}+\underbrace{\#\{c<a:cb\in G\}}_{y(ab)}+\underbrace{[ab\notin G]\;\ell(ab)}_{z(ab)} .
 \end{equation}
-If we replace $G$ by $\co$, then $L$ and $R$ change places. Sums over $f$ without further condition run over all edges of $K_n$, and $\posn t=\max\{t,0\}$.
+If we replace $G$ by $\co$, then $L$ and $R$ are interchanged. Sums over $f$ without further condition run over all edges of $K_n$, and $\posn t=\max\{t,0\}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.85,
+  v/.style={circle,draw,inner sep=1.4pt,fill=white},l/.style={circle,draw,inner sep=1.4pt,fill=black},e/.style={rectangle,draw,inner sep=1.8pt,fill=gray!50}]
+\newcommand{\arc}[4][]{\draw[#1] (#2,0) arc[start angle=180,end angle=#4,radius={(#3-#2)/2}];}
+\begin{scope}
+ \draw[gray!60] (.5,0)--(7.5,0);
+ \arc[very thick]{3}{5}{0}
+ \arc{2}{5}{0}\arc{3}{6}{0}\arc[dashed]{1}{5}{360}\arc[dashed]{3}{7}{360}
+ \foreach \i/\s in {1/v,2/l,4/v,6/l,7/v}{\node[\s] at (\i,0) {};}
+ \node[e,label={[label distance=1pt]below left:$a$}] at (3,0) {};\node[e,label={[label distance=1pt]below right:$b$}] at (5,0) {};
+ \node at (4,-2.65) {$ab\in G$: $L(ab)=1+1+0=2$};
+\end{scope}
+\begin{scope}[xshift=8.6cm]
+ \draw[gray!60] (.5,0)--(7.5,0);
+ \arc[very thick,dashed]{3}{5}{360}
+ \arc{2}{5}{0}\arc{3}{6}{0}\arc[dashed]{1}{5}{360}\arc[dashed]{3}{7}{360}
+ \foreach \i/\s in {1/v,2/l,4/l,6/l,7/v}{\node[\s] at (\i,0) {};}
+ \node[e,label={[label distance=1pt]above left:$a$}] at (3,0) {};\node[e,label={[label distance=1pt]above right:$b$}] at (5,0) {};
+ \node at (4,-2.65) {$ab\notin G$: $L(ab)=1+1+1=3$};
+\end{scope}
+\end{tikzpicture}
+\caption{The left side of an edge $ab$. Edges of $G$ are drawn above the spine, the other edges below it (dashed). The black vertices lie on the left side of $ab$, the white ones on the right side. Only the edges that decide about the side of a vertex are shown.}\label{figleft}
+\end{figure}
 
 \begin{lemma}\label{identity}
 $\displaystyle 2\cre(G)=\sum_f\ell(f)\,o(f)+\sum_{f\in G}\ell(f)\,o(f)-\sum_fL(f)\,R(f)$.
 \end{lemma}
 \begin{proof}
-The last sum counts the pairs of an edge $f$ and two further vertices on different sides of $f$. Consider four vertices $a<b<c<d$ and let $p=[ac\in G]$, $q=[bd\in G]$, $t=[ad\in G]$. The longest edges of the triangles $abc$, $abd$, $acd$, $bcd$ are $ac$, $ad$, $ad$, $bd$. So $ab$ separates $c$ and $d$ if $p\ne t$, $ac$ separates $b$ and $d$ if $p=t$, $bc$ separates $a$ and $d$ if $p\ne q$, $bd$ separates $a$ and $c$ if $q=t$, $cd$ separates $a$ and $b$ if $q\ne t$, and $ad$ does not separate $b$ and $c$. These are $2+[p\ne q]=3-[p=q]$ pairs. Hence
+The last sum counts the pairs of an edge $f$ and two further vertices on different sides of $f$. Consider four vertices $a<b<c<d$. The longest edges of the triangles $abc$, $abd$, $acd$, $bcd$ are $ac$, $ad$, $ad$, $bd$. So the pages of the edges $ac$, $bd$ and $ad$ determine which of the six edges separate the two other vertices. We write $e\sim f$ if the edges $e$ and $f$ lie on the same page, and $e\not\sim f$ otherwise.
+\begin{center}
+\begin{tabular}{l|cccccc}
+edge&$ab$&$ac$&$bc$&$bd$&$cd$&$ad$\\\hline
+the two other vertices&$c,d$&$b,d$&$a,d$&$a,c$&$a,b$&$b,c$\\
+are separated if&$ac\not\sim ad$&$ac\sim ad$&$ac\not\sim bd$&$bd\sim ad$&$bd\not\sim ad$&never
+\end{tabular}
+\end{center}
+Hence exactly one of $ab$ and $ac$ separates the two other vertices, and so does exactly one of $bd$ and $cd$. Together with $bc$ these are two edges if $ac$ and $bd$ lie on the same page, that is, if they cross, and three edges otherwise. Therefore
 \[
 \sum_fL(f)R(f)=3\tbinom n4-\cre(G)-\cre(\co).
 \]
 An edge $f$ belongs to $\ell(f)\,o(f)$ of the $\binom n4$ pairs $\{ac,bd\}$ with $a<b<c<d$. So $\sum_f\ell(f)o(f)=2\binom n4$, and $\sum_{f\in G}\ell(f)o(f)$ counts the pairs in $G$ twice, the mixed pairs once and the pairs in $\co$ not at all, that is, $\sum_{f\in G}\ell(f)o(f)=\binom n4+\cre(G)-\cre(\co)$. The claim follows.
 \end{proof}
+
+The next lemma compares the numbers $L(f)$ with $\ell(f)$ and $o(f)$, which do not depend on $G$. Fix a level $i$. Part~(b), applied to $G$ and to $\co$, will give the bound for the low levels. Parts~(a) and~(b) together will show that no level contributes a negative amount.
 
 \begin{lemma}\label{levels}
 For all integers $i\ge0$,
@@ -168,32 +287,38 @@ For all integers $i\ge0$,
 \end{align*}
 \end{lemma}
 \begin{proof}
-We use the numbers $x,y,z$ from~\eqref{L} and two observations.
+We use the numbers $x,y,z$ from~\eqref{L} and write them in triangular arrays with rows $a$ and columns $b$. For $n=5$ and $G=\{13,14,24,25\}$, for example, we get
+\[
+x+z:\quad\begin{array}{c|cccc}&2&3&4&5\\\hline 1&2&1&0&3\\2&&2&1&0\\3&&&0&1\\4&&&&0\end{array}
+\qquad\qquad
+y+z:\quad\begin{array}{c|cccc}&2&3&4&5\\\hline 1&0&0&0&3\\2&&1&1&0\\3&&&2&2\\4&&&&1\end{array}
+\]
+Every row on the left and every column on the right contains the numbers $0,1,2,\dots$ in some order. This is true for every $G$:
 \begin{enumerate}
-\item[(R)] For fixed $a$, the numbers $x(ab)+z(ab)$ with $b=a+1,\dots,n$ are $0,1,\dots,n-a-1$ in some order.
-\item[(C)] For fixed $b$, the numbers $y(ab)+z(ab)$ with $a=1,\dots,b-1$ are $0,1,\dots,b-2$ in some order.
+\item[(R)] \emph{Rows.} For fixed $a$, the numbers $x(ab)+z(ab)$ with $b=a+1,\dots,n$ are $0,1,\dots,n-a-1$ in some order.
+\item[(C)] \emph{Columns.} For fixed $b$, the numbers $y(ab)+z(ab)$ with $a=1,\dots,b-1$ are $0,1,\dots,b-2$ in some order.
 \end{enumerate}
-To see (R), let $p$ be the number of $c>a$ with $ac\in G$. The $p$ edges $ab\in G$ give the values $0,\dots,p-1$. For $ab\notin G$ the value is $x(ab)+\ell(ab)$, and this is $p$ plus the number of $c$ between $a$ and $b$ with $ac\notin G$. So these edges give the values $p,\dots,n-a-1$. (C) is the mirror image of (R).
+To see (R), let $p$ be the number of neighbours of $a$ in $G$ after $a$. The $p$ edges $ab\in G$ give the values $0,\dots,p-1$. For $ab\notin G$ the value is $x(ab)+\ell(ab)$, and this is $p$ plus the number of $c$ between $a$ and $b$ with $ac\notin G$. So these edges give the values $p,\dots,n-a-1$. (C) is the mirror image of (R).
 
-\emph{Proof of} (a). For $s\in\mathbb Z$ and $y\ge0$ we have $\posn{s}\le\posn{s-y}+\min\{y,\posn s\}$. With $s=i-x(f)-z(f)$ and~(R) we obtain
+\emph{Proof of} (a). For $s\in\mathbb Z$ and $y\ge0$ we have $\posn{s}=\posn{s-y}+\min\{y,\posn s\}$. We put $s=i-x(f)-z(f)$ and use~(R) and $\posn{i-x(f)-z(f)}\le\posn{i-z(f)}$. This gives
 \[
 \sum_f\posn{i-\ell(f)}=\sum_f\posn{i-x(f)-z(f)}\le\sum_f\posn{i-L(f)}+\sum_f\min\bigl\{y(f),\posn{i-z(f)}\bigr\}.
 \]
 So it suffices to show that for every $b$
 \begin{equation}\label{col}
-\sum_{a<b}\min\bigl\{y(ab),\posn{i-z(ab)}\bigr\}\ \le\sum_{a<b,\ ab\in G}\min\{\ell(ab),i\}.
+\sum_{a<b}\min\bigl\{y(ab),\posn{i-z(ab)}\bigr\}\ =\sum_{a<b,\ ab\in G}\min\{\ell(ab),i\}.
 \end{equation}
-We build up the set $\{1,\dots,b-1\}$ from right to left, starting with the empty set. If a new first vertex $a_0$ is added, its own summand on the left-hand side is $0$. If $a_0b\notin G$, then nothing else changes. If $a_0b\in G$, then $y(ab)$ increases by $1$ for all vertices $a$ present before. The summand of $ab$ increases, by $1$, only if $y(ab)+z(ab)<i$ held before. By (C), applied to the $\ell(a_0b)$ vertices present before, this happens $\min\{\ell(a_0b),i\}$ times. The right-hand side increases by the same number.
+(In the example above, both sides are $2$ for $b=5$ and $i=2$.) We build up the set $\{1,\dots,b-1\}$ from right to left, starting with the empty set. When we add a new first vertex $a_0$, its own summand on the left-hand side is $0$, because $y(a_0b)=0$. If $a_0b\notin G$, then nothing else changes. If $a_0b\in G$, then $y(ab)$ increases by $1$ for all vertices $a$ present before. The summand of $ab$ increases, by $1$, if and only if $y(ab)+z(ab)<i$ held before. By (C), applied to the $\ell(a_0b)$ vertices present before, this happens $\min\{\ell(a_0b),i\}$ times. The right-hand side increases by the same number.
 
-\emph{Proof of} (b). For $f=ab$ let $a'=a-1$ and $b'=n-b$ be the numbers of vertices before $a$ and behind $b$. Then $x(f)\le b'$, $y(f)\le a'$ and $o(f)=a'+b'$. For fixed $a$, by (R) the numbers $x(ab)+z(ab)$ are a rearrangement of $0,\dots,n-a-1$, and so are the numbers $b'$. For fixed $b$ the same holds for $y(ab)+z(ab)$ and $a'$ by~(C). Hence
+\emph{Proof of} (b). For $f=ab$ there are $a-1$ vertices before $a$ and $n-b$ vertices after $b$. So $x(f)\le n-b$, $y(f)\le a-1$ and $o(f)=(a-1)+(n-b)$. For fixed $a$, by (R) the numbers $x(ab)+z(ab)$ are a rearrangement of $0,\dots,n-a-1$, and so are the numbers $n-b$. For fixed $b$ the same holds for $y(ab)+z(ab)$ and $a-1$ by~(C). With
 \[
-\sum_f\posn{i-a'-x(f)-z(f)}=\sum_f\posn{i-o(f)}=\sum_f\posn{i-b'-y(f)-z(f)} .
+u(f)=(a-1)+x(f)+z(f)\qquad\text{and}\qquad v(f)=(n-b)+y(f)+z(f)
 \]
-So (b) follows by summation if we show for every $f$ that
+this gives $\sum_f\posn{i-u(f)}=\sum_f\posn{i-o(f)}=\sum_f\posn{i-v(f)}$. So (b) follows by summation if we show for every $f$ that
 \begin{equation}\label{convex}
-\posn{i-(a'+x+z)}+\posn{i-(b'+y+z)}\ \le\ \posn{i-L(f)}+[f\in G]\,\posn{i-o(f)} .
+\posn{i-u(f)}+\posn{i-v(f)}\ \le\ \posn{i-L(f)}+[f\in G]\,\posn{i-o(f)} .
 \end{equation}
-The numbers $a'+x+z$ and $b'+y+z$ lie between $x+y+z=L(f)$ and $a'+b'+z$, and both pairs have the same sum. Since $t\mapsto\posn{i-t}$ is convex, the left-hand side of~\eqref{convex} is at most $\posn{i-L(f)}+\posn{i-(a'+b'+z)}$. If $f\in G$, then $z=0$ and $a'+b'+z=o(f)$. If $f\notin G$, then $a'+b'+z=n-2\ge i$, and the last term is $0$.
+The numbers $u(f)$ and $v(f)$ lie between $x(f)+y(f)+z(f)=L(f)$ and $o(f)+z(f)$, and both pairs have the same sum. Since $t\mapsto\posn{i-t}$ is convex, the left-hand side of~\eqref{convex} is at most $\posn{i-L(f)}+\posn{i-o(f)-z(f)}$. If $f\in G$, then $z(f)=0$, and this is the right-hand side of~\eqref{convex}. If $f\notin G$, then $o(f)+z(f)=n-2\ge i$, and the last term is $0$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{one}]
@@ -219,6 +344,26 @@ P_i+Q_i+\sum_{f\in G}\posn{i-o(f)}\ \le\ \sum_f\posn{i-L(f)}+\sum_f\posn{i-R(f)}
 \]
 and $\min\{\ell(f),i\}-\posn{i-o(f)}=\min\{\ell(f),o(f),i\}$ since $\ell(f)+o(f)=N\ge2i$. For the second inequality add Lemma~\ref{levels}(b) for $G$ and for $\co$. This gives $3Q_i\le\sum_f\posn{i-L(f)}+\sum_f\posn{i-R(f)}$.
 
+In words: level $i$ contributes $B_{i^*}+Y_{i^*}-A_{i^*}$ to $2\cre(G)$. By the first inequality in~\eqref{two} this is never negative. By the second one it is at least $Y_{i^*}-(P_{i^*}-2Q_{i^*})$, where $P_i-2Q_i$ depends only on $n$ and $i$. This is the better bound for the low levels only, see Figure~\ref{figlevels}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.55]
+\foreach \i/\h in {1/1,2/2,3/2,4/2,5/2,6/1}{\foreach \j in {1,...,\h}{\draw[fill=gray!20] (\i,\j-1) rectangle ++(1,1);}}
+\draw (0,0)--(8,0);
+\foreach \i in {0,...,7}{\node[below] at (\i+.5,0) {\small$\i$};}
+\node[left] at (0,-.5) {\small level $i$};
+\end{tikzpicture}
+\qquad
+\raisebox{5pt}{\small\begin{tabular}{l|cccccccc}
+level $i$&0&1&2&3&4&5&6&7\\\hline
+contribution to $2\cre(G)$&0&3&0&0&0&0&3&0\\
+first inequality: $\ge$&0&0&0&0&0&0&0&0\\
+second inequality: $\ge$&0&3&0&$-6$&$-6$&0&3&0
+\end{tabular}}
+\caption{Levels for $n=9$. Left: the product $2\cdot5=10$ as a sum over the levels $0,\dots,7$. Right: the first page of Figure~\ref{fig}, which has $3$ crossings, and the two bounds from~\eqref{two}.}\label{figlevels}
+\end{figure}
+
 Since $2m\le N+1$, there are exactly $2m$ indices $i$ in~\eqref{sum} with $i^*<m$, two for each value $i^*\in\{0,\dots,m-1\}$. For these indices we use the second inequality in~\eqref{two}, for all others the first one. We obtain
 \[
 \cre(G)\ \ge\ \sum_{i=0}^{m-1}(Y_i-P_i+2Q_i).
@@ -230,13 +375,17 @@ There are $j+1$ edges $f$ with $o(f)=j$ and $n-1-j$ edges with $\ell(f)=j$. So $
 \end{proof}
 
 \begin{remark}
-In terms of $k$-edges, the inequality $\sum_f\posn{i-L(f)}+\sum_f\posn{i-R(f)}\ge3\binom{i+2}3$ is the lower bound for the number of $(\le\le k)$-edges, which is the main step in the proof of $\nu_2(K_n)=Z_2(n)$ in~\cite{AAFRS1,AAFRS2}. Lemma~\ref{levels}(b) gives a short proof of it for $2$-page drawings.
+An edge $f$ of a $2$-page drawing of $K_n$ is called a \emph{$j$-edge} if $\min\{L(f),R(f)\}=j$. For $i\le\frac{n-2}2$, the left-hand side of
+\[
+\sum_f\posn{i-L(f)}+\sum_f\posn{i-R(f)}\ \ge\ 3\binom{i+2}3
+\]
+counts every $j$-edge with $j<i$ exactly $i-j$ times. This inequality is the main step in the proof of $\nu_2(K_n)=Z_2(n)$ in~\cite{AAFRS1,AAFRS2}, where the left-hand side is called the number of $(\le\le k)$-edges, with $k=i-1$. Lemma~\ref{levels}(b), applied to $G$ and to $\co$, proves it in a few lines.
 \end{remark}
 
 \section{Lower bounds for \texorpdfstring{$k$}{k} pages}\label{lower}
-Consider a $k$-page drawing $D$ of a graph $H$ with $n$ vertices, and let $1\le m\le\frac{n-1}2$. We apply Theorem~\ref{one} to every page and add the inequalities. The number of crossings satisfies
+Consider a $k$-page drawing $D$ of a graph $G$ with $n$ vertices, and let $1\le m\le\frac{n-1}2$. For every page, the edges on this page form a graph with the same $n$ vertices. We apply Theorem~\ref{one} to these $k$ graphs and add the inequalities. The number of crossings satisfies
 \begin{equation}\label{pages}
-\cre(D)\ \ge\ \sum_{f\in H}w_m(f)-kn\binom{m+1}3+3k\binom{m+2}4 .
+\cre(D)\ \ge\ \sum_{f\in G}w_m(f)-kn\binom{m+1}3+3k\binom{m+2}4 .
 \end{equation}
 Since $B_i=i\binom n2-P_i-Q_i=i\binom n2-n\binom{i+1}2$ for $i<m$, the sum of the weights of all edges of $K_n$ is
 \begin{equation}\label{all}
@@ -244,76 +393,68 @@ Since $B_i=i\binom n2-P_i-Q_i=i\binom n2-n\binom{i+1}2$ for $i<m$, the sum of th
 \end{equation}
 
 \begin{proof}[Proof of Theorem~\ref{main}, lower bound]
-For $k=1$, all $\binom n4$ pairs of edges cross, and $Z_1(n)=F(n,n)=\binom n4$. Let $k\ge2$ and $m=\lfloor\frac{n-1}k\rfloor$. If $m=0$, then $n\le k$ and $Z_k(n)=0$. Otherwise $1\le m\le\frac{n-1}2$, and \eqref{pages} and~\eqref{all} give
+For $k=1$, every set of four vertices gives exactly one crossing, and $Z_1(n)=F(n,n)=\binom n4$. Let $k\ge2$ and $m=\lfloor\frac{n-1}k\rfloor$. If $m=0$, then $n\le k$ and $Z_k(n)=0$. Otherwise $1\le m\le\frac{n-1}2$, and \eqref{pages} and~\eqref{all} give
 \[
 \nu_k(K_n)\ \ge\ \binom m2\binom n2-(k+1)\,n\binom{m+1}3+3k\binom{m+2}4 .
 \]
-Write $n=km+s$ with $1\le s\le k$. Then $Z_k(n)=s\,F(m+1,n)+(k-s)\,F(m,n)$. This is~\eqref{Z} for $s<k$, and for $s=k$ it holds since then $n\bmod k=0$ and $\lfloor\frac nk\rfloor=m+1$. If we substitute $s=n-km$, a direct calculation shows that this number and the lower bound are both equal to
+The right-hand side is a sum over the levels $i=0,\dots,m-1$. With $i=j-1$, its summands are
 \[
-\tfrac{1}{24}\,m(m-1)\bigl(6n(n-1)-4(k+1)(m+1)n+3k(m+1)(m+2)\bigr).\qedhere
+(j-1)\binom n2-(k+1)\,n\binom j2+3k\binom{j+1}3=\tfrac12\,(j-1)(n-1-j)(n-kj)\qquad\text{for }j=1,\dots,m .
 \]
+They are positive for $1<j<\frac nk$ and not positive for $\frac nk\le j\le n-1$, and this is the reason for our choice of $m$. A summand with $kj=n$ would be $0$, so
+\[
+\nu_k(K_n)\ \ge\ \tfrac12\sum_{j=1}^{\lfloor n/k\rfloor}(j-1)(n-1-j)(n-kj) .
+\]
+It remains to show that this sum is $Z_k(n)$. For $0\le r\le n$ we have
+\begin{equation*}
+F(r,n)=\tfrac12\sum_{j=1}^r(r-j)(j-1)(n-1-j) ,
+\end{equation*}
+since both sides vanish for $r=0$, and for both sides the difference between the values for $r+1$ and for $r$ is $\frac12\sum_{j=1}^r(j-1)(n-1-j)=\frac1{12}\,r(r-1)(3n-5-2r)$. Let $r_1,\dots,r_k$ be $n\bmod k$ numbers $\lfloor\frac nk\rfloor+1$ and $k-(n\bmod k)$ numbers $\lfloor\frac nk\rfloor$. Then $Z_k(n)=\sum_pF(r_p,n)$ and $\sum_pr_p=n$. For every integer $j\ge1$, the sum $\sum_p\posn{r_p-j}$ is $n-kj$ if $j\le\frac nk$, and $0$ if $j>\frac nk$. Hence $Z_k(n)$ is the sum above.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{lemma}]
-Since $w_m(f)\le\binom m2$ for every edge $f$ of $K_n$, equation~\eqref{all} gives $\sum_{f\in G}w_m(f)\ge e\binom m2-n\binom{m+1}3$. Let $M=(k+1)n$. By~\eqref{pages}, every $k$-page drawing $D$ of $G$ satisfies, for $1\le m\le\frac{n-1}2$,
+Since $w_m(f)\le\binom m2$ for every edge $f$ of $K_n$, equation~\eqref{all} gives $\sum_{f\in G}w_m(f)\ge e\binom m2-n\binom{m+1}3$. By~\eqref{pages}, every $k$-page drawing $D$ of $G$ satisfies, for $1\le m\le\frac{n-1}2$,
 \[
-\cre(D)\ \ge\ e\binom m2-M\binom{m+1}3=\tfrac1{12}\,m(m-1)\bigl(6e-2(m+1)M\bigr).
+\cre(D)\ \ge\ e\binom m2-(k+1)\,n\binom{m+1}3=\tfrac1{12}\,m(m-1)\bigl(6e-2(m+1)(k+1)n\bigr).
 \]
-Let $x=2e/M\ge2$ and $m=\lfloor x\rfloor$. Since $2e\le n(n-1)$, we have $1\le m\le\frac{n-1}{k+1}\le\frac{n-1}2$. The bound is $\frac M{12}\,m(m-1)(3x-2m-2)$, and
+Let $x=\frac{2e}{(k+1)n}\ge2$ and $m=\lfloor x\rfloor$. Since $2e\le n(n-1)$, we have $1\le m\le\frac{n-1}{k+1}\le\frac{n-1}2$. The bound is $\frac{(k+1)n}{12}\,m(m-1)(3x-2m-2)$, and
 \[
 m(m-1)(3x-2m-2)-x(x-1)(x-2)=(x-m)(m+1-x)(x+2m-2)\ \ge\ 0 .
 \]
-So $\cre(D)\ge\frac M{12}\,x(x-1)(x-2)$, and this is the claim.
+Hence $\cre(D)\ge\frac{(k+1)n}{12}\,x(x-1)(x-2)$, and this is the claim.
 \end{proof}
 
 \section{Drawings}\label{upper}
-The upper bound $\nu_k(K_n)\le Z_k(n)$ is known~\cite{DDS,KPS}. We include a short proof. Say that the edge $ab$ belongs to class $(a+b)\bmod n$. If the vertices are placed on a circle instead of a line, the $n$ classes are the classes of parallel edges of the regular $n$-gon. Divide the $n$ classes into $k$ intervals of consecutive classes, where $n\bmod k$ intervals have $\lfloor\frac nk\rfloor+1$ classes and the others have $\lfloor\frac nk\rfloor$ classes, and draw the edges with classes in the $p$-th interval on page~$p$, see Figure~\ref{fig}. By rotating the intervals we obtain $n$ such drawings.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[scale=1.55]
-\foreach \p/\s in {0/0,1/3,2/6}{
- \begin{scope}[xshift=\p*3cm]
-  \foreach \v in {1,...,9}{\coordinate (v\v) at ({90-40*(\v-1)}:1);}
-  \foreach \a in {1,...,8}{
-   \pgfmathtruncatemacro{\aa}{\a+1}
-   \foreach \b in {\aa,...,9}{
-    \pgfmathtruncatemacro{\c}{mod(\a+\b,9)}
-    \pgfmathtruncatemacro{\d}{\c-\s}
-    \ifnum\d>-1\ifnum\d<3 \draw[line width=.55pt] (v\a)--(v\b);\fi\fi
-   }}
-  \foreach \v in {1,...,9}{\fill (v\v) circle (1.1pt); \node[font=\scriptsize] at ({90-40*(\v-1)}:1.17) {\v};}
- \end{scope}}
-\end{tikzpicture}
-\caption{The three pages of a drawing of $K_9$ with $Z_3(9)=9$ crossings, in the circular model. Each page consists of three consecutive classes of parallel edges and has $F(3,9)=3$ crossings.}\label{fig}
-\end{figure}
+The upper bound $\nu_k(K_n)\le Z_k(n)$ is known~\cite{DDS,KPS}. We include a short proof. Say that the edge $ab$ belongs to class $(a+b)\bmod n$. If the vertices are placed on a circle as the corners of a regular $n$-gon, the $n$ classes are the classes of parallel segments. Divide the $n$ classes into $k$ intervals of consecutive classes, where $n\bmod k$ intervals have $\lfloor\frac nk\rfloor+1$ classes and the others have $\lfloor\frac nk\rfloor$ classes, and draw the edges with classes in the $p$-th interval on page~$p$, see Figure~\ref{fig}. Shifting all intervals by the same number of classes gives $n$ such drawings.
 
 \begin{lemma}\label{strip}
-Let $0\le r\le n$. On average over the $n$ rotations of an interval of $r$ consecutive classes, the graph formed by the edges in these classes has $F(r,n)$ crossings.
+Let $0\le r\le n$. On average over the $n$ positions of an interval of $r$ consecutive classes, the graph formed by the edges in these classes has $F(r,n)$ crossings.
 \end{lemma}
 \begin{proof}
-Let $a<b<c<d$. The classes of $ac$ and $bd$ differ by $\delta=(b-a)+(d-c)\in\{1,\dots,n-1\}$. Both lie in the interval for $\posn{r-\delta}+\posn{r-n+\delta}$ of the $n$ rotations. There are $(\delta-1)\binom{n-\delta}2$ quadruples with a given value of $\delta$, since there are $\delta-1$ choices for $b-a$, and then $1\le a<c-(b-a)\le n-\delta$. By exchanging $\delta$ and $n-\delta$ in one part of the sum, we get
+Let $a<b<c<d$. The classes of $ac$ and $bd$ differ by $\delta=(b-a)+(d-c)\in\{1,\dots,n-1\}$. Both lie in the interval for $\posn{r-\delta}+\posn{r-n+\delta}$ of the $n$ positions. There are $(\delta-1)\binom{n-\delta}2$ quadruples with a given value of $\delta$: such a quadruple is determined by $b-a$, $a$ and $c-(b-a)$, there are $\delta-1$ choices for $b-a$, and then $1\le a<c-(b-a)\le n-\delta$. By exchanging $\delta$ and $n-\delta$ in one part of the sum, we get
 \[
 \sum_{\delta=1}^{n-1}\Bigl(\posn{r-\delta}+\posn{r-n+\delta}\Bigr)(\delta-1)\tbinom{n-\delta}2=\sum_{\delta=1}^{r}(r-\delta)\Bigl((\delta-1)\tbinom{n-\delta}2+(n-\delta-1)\tbinom\delta2\Bigr)
 \]
-crossings in total. The last factor is $\frac n2(\delta-1)(n-\delta-1)$, and $\sum_{\delta=1}^r(r-\delta)(\delta-1)(n-\delta-1)=2F(r,n)$.
+crossings in total. The last factor is $\frac n2(\delta-1)(n-\delta-1)$, and by the formula for $F(r,n)$ in Section~\ref{lower} we have $\sum_{\delta=1}^r(r-\delta)(\delta-1)(n-\delta-1)=2F(r,n)$.
 \end{proof}
 
-So the $n$ drawings have $Z_k(n)$ crossings on average, and $\nu_k(K_n)\le Z_k(n)$. This completes the proof of Theorem~\ref{main}. Since no drawing has fewer than $Z_k(n)$ crossings, every one of the $n$ drawings has exactly $Z_k(n)$ crossings.
+So the $n$ drawings have $Z_k(n)$ crossings on average, and $\nu_k(K_n)\le Z_k(n)$. This completes the proof of Theorem~\ref{main}. Since no drawing has fewer than $Z_k(n)$ crossings, every one of the $n$ drawings has exactly $Z_k(n)$ crossings. In Section~\ref{sec:optimal} we will see for which $n$ and $k$ there are other drawings with $Z_k(n)$ crossings.
 
-In the same way we see that Theorem~\ref{one} is sharp. Let $G$ consist of $r\in\{m,m+1\}$ consecutive classes. By~\eqref{all}, the average over all rotations of the right-hand side in Theorem~\ref{one} is
+In the same way we see that Theorem~\ref{one} is sharp. Let $G$ consist of $r\in\{m,m+1\}$ consecutive classes. By~\eqref{all}, the average over all positions of the right-hand side in Theorem~\ref{one} is
 \[
 \frac rn\Bigl(\binom m2\binom n2-n\binom{m+1}3\Bigr)-n\binom{m+1}3+3\binom{m+2}4 ,
 \]
-and this equals $F(r,n)$ for $r=m$ and for $r=m+1$. So there is equality for every rotation.
+and this equals $F(r,n)$ for $r=m$ and for $r=m+1$. So there is equality for every position.
 
 \section{The constants in the crossing lemma}\label{sec:quarter}
-Let $G$ be a graph with the vertices $1,\dots,n$, drawn on one page. As in~\eqref{L}, for $a<b$ let $x(ab)$ be the number of neighbours of $a$ behind $b$ and $y(ab)$ the number of neighbours of $b$ before $a$. Two edges $a'b$ and $ab'$ with $a'<a<b<b'$ cross, and every crossing has this form, so
+\subsection{Drawings with few crossings}\label{sec:few}
+Let $G$ be a graph with the vertices $1,\dots,n$, drawn on one page. As in~\eqref{L}, for $a<b$ let $x(ab)$ be the number of neighbours of $a$ after $b$ and $y(ab)$ the number of neighbours of $b$ before $a$. Two edges $a'b$ and $ab'$ with $a'<a<b<b'$ cross, and every crossing has this form, so
 \begin{equation}\label{xy}
 \cre(G)=\sum_{a<b}x(ab)\,y(ab).
 \end{equation}
+For graphs with few edges, this formula is more convenient than Lemma~\ref{identity}.
 
-\paragraph{Drawings with few crossings.} Let $k,S\ge1$ and $\sigma=2S+1$, and let $t$ be an integer. We define a drawing $D$ on the pages $0,\dots,k-1$ with the vertices $1,\dots,n$ in this order on the spine. Two vertices $a<b$ with $b-a\le S$ are joined by a \emph{short} edge on the page $(b-a)\bmod k$. Two vertices $a<b$ with $b-a>S$ are joined by a \emph{long} edge on page $i$ if $t+i\sigma<a+b\le t+(i+1)\sigma$ with $0\le i<k$. There are no other edges. So the long edges of a page belong to $\sigma$ consecutive classes of parallel edges, and the short edges are distributed evenly over the pages.
+The drawings for Proposition~\ref{ladder} contain two kinds of edges. Every page gets a block of consecutive classes of parallel segments, as in Section~\ref{upper}, but now most of the classes are not used. In addition, all pairs of vertices with a small distance on the spine are joined, and these short edges are distributed evenly over the pages. The precise definition is as follows. Let $k,S\ge1$ and $\sigma=2S+1$, and let $t$ be an integer. We define a drawing $D$ on the pages $0,\dots,k-1$ with the vertices $1,\dots,n$ in this order on the spine. Two vertices $a<b$ with $b-a\le S$ are joined by a \emph{short} edge on the page $(b-a)\bmod k$. Two vertices $a<b$ with $b-a>S$ are joined by a \emph{long} edge on page $i$ if $t+i\sigma<a+b\le t+(i+1)\sigma$ with $0\le i<k$. There are no other edges. So the long edges of page $i$ belong to $\sigma$ consecutive classes, and $t$ describes the position of the blocks.
 
 For $k=1$, $n=2M$, $S=w$ and $t=2M-w$ this is a \emph{ladder} with $M$ rungs: the vertices $a$ and $2M+1-a$ are the ends of rung $a$, for $1\le a\le M$, and two vertices are adjacent if and only if their rungs differ by at most $w$, see Figure~\ref{figladder}.
 
@@ -330,7 +471,7 @@ For $k=1$, $n=2M$, $S=w$ and $t=2M-w$ this is a \emph{ladder} with $M$ rungs: th
     \ifnum\a<\b \draw[line width=.45pt] (o\a)--(o\b); \draw[line width=.45pt] (u\a)--(u\b);\fi\fi}}
 \foreach \a in {1,...,11}{\fill (o\a) circle (1.6pt); \fill (u\a) circle (1.6pt);}
 \end{tikzpicture}
-\caption{The ladder with $M=11$ rungs and $w=2$, in the circular model.}\label{figladder}
+\caption{The ladder with $M=11$ rungs and $w=2$. The vertices are placed on a closed curve.}\label{figladder}
 \end{figure}
 
 \begin{lemma}\label{few}
@@ -341,9 +482,9 @@ n\Bigl(\frac{S(S-1)(2S-1)}{6k}+\frac{(k-1)S(S-1)}{2k}+\frac{S(S-1)(2S+1)}2+\frac
 crossings, and this is at most $\frac{(2k+1)(k+1)}{3k}\,nS^3$.
 \end{lemma}
 \begin{proof}
-Consider two vertices $a<b$ with $b-a=j$ and a page $i$. Let $m_i$ be the number of $r\in\{j+1,\dots,S\}$ with $r\equiv i\pmod k$. On page $i$, at most $m_i$ short edges connect $a$ with vertices behind $b$, and at most $m_i$ short edges connect $b$ with vertices before $a$. Write $a+b=t+i\sigma+r$. If $1\le r\le\sigma$, then at most $\sigma-r$ long edges of page $i$ connect $a$ with vertices behind $b$, and at most $r-1$ connect $b$ with vertices before $a$. Otherwise one of these two numbers is $0$, and the other one is at most $\sigma$. So the pair $a,b$ contributes at most $m_i^2+\sigma m_i$ to the sum~\eqref{xy} for page $i$, plus $(r-1)(\sigma-r)$ if $1\le r\le\sigma$.
+Consider two vertices $a<b$ with $b-a=j$ and a page $i$. Let $m_i$ be the number of $u\in\{j+1,\dots,S\}$ with $u\equiv i\pmod k$. On page $i$, at most $m_i$ short edges connect $a$ with vertices after $b$, and at most $m_i$ short edges connect $b$ with vertices before $a$. Write $a+b=t+i\sigma+r$. If $1\le r\le\sigma$, then at most $\sigma-r$ long edges of page $i$ connect $a$ with vertices after $b$, and at most $r-1$ connect $b$ with vertices before $a$. Otherwise one of these two numbers is $0$, and the other one is at most $\sigma$. So the pair $a,b$ contributes at most $m_i^2+\sigma m_i$ to the sum~\eqref{xy} for page $i$, plus $(r-1)(\sigma-r)$ if $1\le r\le\sigma$.
 
-We have $\sum_im_i=\posn{S-j}$ and $m_i\le\frac1k(S-j+k-1)$ for $j\le S$. So for $j\le S$ the first parts for all pages add up to at most $\frac1k(S-j)^2+\frac{k-1}k(S-j)+\sigma(S-j)$, and for $j\ge S$ they vanish. There are at most $n$ pairs $a<b$ with a given distance, and at most $\frac n2$ pairs with a given sum. Since $\sum_{r=1}^\sigma(r-1)(\sigma-r)=\frac16\sigma(\sigma-1)(\sigma-2)=\frac13S(4S^2-1)$, summation gives the bound~\eqref{count}. The coefficients of $S^3$, $S^2$ and $S$ in the bracket are $\frac{(2k+1)(k+1)}{3k}$, $-\frac1k$ and $-\frac{k^2+6k-4}{6k}$. This proves the second claim.
+We have $\sum_im_i=\posn{S-j}$ and $m_i\le\frac1k(S-j+k-1)$ for $j\le S$. Hence for $j\le S$ the sum of the terms $m_i^2+\sigma m_i$ over all pages is at most $\frac1k(S-j)^2+\frac{k-1}k(S-j)+\sigma(S-j)$, and for $j\ge S$ it is $0$. There are at most $n$ pairs $a<b$ with a given distance, and at most $\frac n2$ pairs with a given sum. Since $\sum_{r=1}^\sigma(r-1)(\sigma-r)=\frac16\sigma(\sigma-1)(\sigma-2)=\frac13S(4S^2-1)$, summation gives the bound~\eqref{count}. The coefficients of $S^3$, $S^2$ and $S$ in the bracket are $\frac{(2k+1)(k+1)}{3k}$, $-\frac1k$ and $-\frac{k^2+6k-4}{6k}$. This proves the second claim.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{ladder}]
@@ -358,21 +499,29 @@ So $e\ge(k+1)Sn\ge Bn$ if $n$ is large enough. By Lemma~\ref{few},
 Every vertex is adjacent to at most $S+k\sigma$ vertices before it. So $e\le(S+k\sigma)n$, and this is at most $n^2/B$ if $n$ is large enough.
 \end{proof}
 
-\begin{remark}
-We compare the ladders with~\cite{AF}. For drawings on one page in which consecutive vertices of the circle are not adjacent, Conjecture~5 there states that
+\begin{remark}[on the extended abstract~\cite{AF}]
+The ladders show that two conjectures and a lower bound in~\cite{AF} do not hold as stated. The conjectures are about drawings on one page in which consecutive vertices of the circle are not adjacent. They state that
 \[
-\cre(D)\ \ge\ \tfrac1{12}\,r(3r-5)(e+1)-\tfrac1{12}\,r(r-1)^2(n-2)\qquad\text{for all integers }r\ge3,
+\cre(D)\ \ge\ \tfrac1{12}\,r(3r-5)(e+1)-\tfrac1{12}\,r(r-1)^2(n-2)
 \]
-and Conjecture~6 states the same for $r=\lceil2(e+1)/(n-2)\rceil$. For $r\in\{3,4,5\}$ this inequality is Theorem~3 in~\cite{AF}. For $r=7$ it does not always hold. If we delete the $16$ edges between consecutive vertices from the ladder with $M=8$ and $w=2$, we get a drawing with $n=16$ vertices, $e=44$ edges and $125$ crossings, but the right-hand side for $r=7$ is $126$. Since $\lceil2(e+1)/(n-2)\rceil=\lceil\frac{90}{14}\rceil=7$, the same example applies to Conjecture~6. Theorem~1 in~\cite{AF} is the lower bound $\frac{512}{2025}(e-n)^3/n^2$ for $e\ge\frac{61}{16}n$. The ladder with $M=5000$ and $w=40$ has $n=10\,000$ vertices, $e=801\,720$ edges and $1\,254\,375\,740$ crossings, which is less than $\frac{512}{2025}(e-n)^3/n^2\approx1\,254\,757\,446$. The proof in~\cite{AF} gives this bound only up to an error term $o(e^3/n^2)$, so this example only shows that the bound does not hold as stated. Since $\frac{512}{2025}>\frac14$, Proposition~\ref{ladder} shows that it does not hold with such an error term either. The proof of Theorem~1 in~\cite{AF} applies Theorem~3 there to a random induced subgraph. Theorem~3 assumes that consecutive vertices are not adjacent, and a random induced subgraph need not have this property: two adjacent vertices become consecutive if all vertices between them are removed.
+for all integers $r\ge3$ \cite[Conjecture~5]{AF}, and in particular for $r=\lceil2(e+1)/(n-2)\rceil$ \cite[Conjecture~6]{AF}. For $r\in\{3,4,5\}$ this is \cite[Theorem~3]{AF}. For $r=7$ it does not always hold: if we delete the $16$ edges between consecutive vertices from the ladder with $M=8$ and $w=2$, we get a drawing with $n=16$, $e=44$, $\lceil2(e+1)/(n-2)\rceil=7$ and $125$ crossings, but the right-hand side for $r=7$ is $126$.
+
+The lower bound in \cite[Theorem~1]{AF} is $\frac{512}{2025}(e-n)^3/n^2$ for $e\ge\frac{61}{16}n$. The ladder with $M=5000$ and $w=40$ has $n=10\,000$ vertices, $e=801\,720$ edges and $1\,254\,375\,740$ crossings, which is less than $\frac{512}{2025}(e-n)^3/n^2\approx1\,254\,757\,446$. The proof in~\cite{AF} gives the bound only up to an error term $o(e^3/n^2)$. With such an error term it does not hold either, since $\frac{512}{2025}>\frac14\ge c_1$. The proof applies \cite[Theorem~3]{AF} to a random induced subgraph. This theorem assumes that consecutive vertices are not adjacent, and a random induced subgraph need not have this property: two adjacent vertices become consecutive if all vertices between them are removed.
 \end{remark}
+
+\subsection{Outer planar graphs}\label{sec:outer}
+We first compare Proposition~\ref{outer} with earlier results. The best graphs known before are obtained by gluing together complete graphs along edges, after deleting some of their diagonals~\cite{AKFLS}. For $q\le4$ this is optimal up to an additive constant, and \'Abrego et al.\ conjectured the same for all $q$ \cite[Conjecture~14 in version~3 on arXiv]{AKFLS}. For $q=5$ this would mean that the maximum number of edges is $\frac{18}5n+O(1)$, but B\"ungener, Franz, Kaufmann and Pfister found outer $5$-planar graphs with $3.7n-6.4$ edges for infinitely many $n$ \cite[Theorem~2]{BFKP}. Pfister~\cite{Pf} reports that the authors of~\cite{AKFLS} do not believe that their construction is optimal for $q\ge7$. For $q=8$, Proposition~\ref{outer} with $w=2$ gives $\frac92n-12$ edges instead of $\frac{13}3n+O(1)$.
 
 \begin{proof}[Proof of Proposition~\ref{outer}]
 We take the ladder with $M$ rungs. It has $M+4\sum_{j=1}^w(M-j)=(4w+1)M-2w(w+1)$ edges. We count the edges that cross an edge $f$. First let $f$ connect two vertices on the same side whose rungs differ by $j\le w$. Every edge that crosses $f$ has an end $v$ between the ends of $f$. If $v$ is $i$ rungs away from one end of $f$ and $j-i$ rungs from the other one, then on this side it has at most $w-i$ and $w-j+i$ neighbours beyond the ends of $f$, and it has at most $2w+1$ neighbours on the other side. So $f$ is crossed at most $(j-1)(4w+1-j)\le(w-1)(3w+1)$ times. Now let $f$ connect the two sides, and let its ends be on the rungs $r$ and $r+t$ with $|t|\le w$. For each end of $f$ there are at most $\binom w2$ edges on its side that pass over it, and at most $\binom{w+t}2+\binom{w-t}2$ of the edges between the two sides cross $f$. So $f$ is crossed at most $w(w-1)+w^2+t^2-w\le w(3w-2)$ times.
 \end{proof}
 
-The maximum degree of a ladder is at most $4w+1$, and by~\eqref{count} it has at most $Mw(4w^2-2w-1)$ crossings. So its number of crossings exceeds the bound in Theorem~\ref{degree} by at most $8w^3(w+1)-\frac14w(w+1)(2w+1)^2$. This number does not depend on $M$.
+\subsection{Two-layer drawings and almost regular graphs}\label{sec:regular}
+Lepsveridze and Solé-Pi~\cite{LS} proved that a two-layer drawing with classes of sizes $a$ and $b$ has at least $\frac{e^3}{6ab}-\frac14\sum_v\deg(v)^2+\frac e4$ crossings \cite[Theorem~6.3 in version~2]{LS}. In terms of $n$ and $e\ge n$ alone, this gives $\frac23\,e^3/n^2-O(e^{5/2}/n^{3/2})$, while the error term in Proposition~\ref{layer} is $O(e^2/n)$. If the classes have very different sizes, however, their bound is much better. They also point out that the constant for convex drawings, that is, for one page, was not known.
 
-For the lower bounds we fix an integer $d\ge0$. For integers $x,y\ge0$ let
+For the lower bounds in this and the next section we use~\eqref{xy}, so we need lower bounds for products $xy$. We look for bounds of the form $\varphi(x)+\varphi(y)$, because such sums can be computed vertex by vertex: for a fixed vertex $a$, the numbers $x(ab)$ with $ab\in G$ are $0,1,2,\dots$ in some order. The simplest bound of this form is $2xy\ge d^2-(\posn{d-x})^2-(\posn{d-y})^2$, and it gives Proposition~\ref{layer}. For large $x+y$ it is weak, and the function $T$ below is a lower bound for the loss. Since $2xy\ge T(x,y)$ for all $x$ and $y$, we can use $T$ also for pairs $ab$ that are not edges, and this gives Theorem~\ref{degree}.
+
+We fix an integer $d\ge0$. For integers $x,y\ge0$ let
 \[
 T(x,y)=\bigl(\posn{x+y-d}\bigr)^2-\bigl(\posn{x-d}\bigr)^2-\bigl(\posn{y-d}\bigr)^2 .
 \]
@@ -382,7 +531,7 @@ Since $t\mapsto(\posn{t-d})^2$ is convex and vanishes for $t\le d$, the function
 \end{equation}
 The second inequality holds since $2xy=d^2-(d-x)^2-(d-y)^2+(x+y-d)^2$. The first one is clear if $T(x,y)=0$. If $x,y\le d\le x+y$, then $T(x,y)=(x+y-d)^2\le\min\{x,y\}^2\le xy$. If $x\ge d\ge y$, then $T(x,y)=2(x-d)y+y^2\le2xy$, and similarly for $y\ge d\ge x$. If $x,y\ge d$, then $T(x,y)=2xy-d^2$.
 
-Let $p_v$ and $q_v$ be the numbers of neighbours of $v$ behind and before $v$. For fixed $a$, the numbers $x(ab)$ with $ab\in G$ are $0,1,\dots,p_a-1$, and for fixed $b$, the numbers $y(ab)$ with $ab\in G$ are $0,1,\dots,q_b-1$.
+Let $p_v$ and $q_v$ be the numbers of neighbours of $v$ after and before $v$. For fixed $a$, the numbers $x(ab)$ with $ab\in G$ are $0,1,\dots,p_a-1$, and for fixed $b$, the numbers $y(ab)$ with $ab\in G$ are $0,1,\dots,q_b-1$.
 
 \begin{proof}[Proof of Proposition~\ref{layer}]
 We add the second inequality in~\eqref{point} with $T(x,y)\ge0$ over the edges of $G$ and use~\eqref{xy}. The squares belonging to a vertex $v$ add up to at most $\sum_{i=0}^{d}(d-i)^2=\frac16d(d+1)(2d+1)$, since $p_v=0$ or $q_v=0$. So $2\cre(G)\ge d^2e-\frac n6d(d+1)(2d+1)$.
@@ -403,7 +552,7 @@ In the same way, the terms for a fixed $b$ add up to at most $\sum_{i=0}^{q_b-1}
 \begin{equation}\label{almost}
 2\cre(G)\ \ge\ d^2e-\tfrac n3\,d(d+1)(2d+1)+\sum_{j=1}^w\sum_{a=1}^{n-j}\bigl(\posn{p_a+q_{a+j}-2j-d}\bigr)^2 .
 \end{equation}
-Let $\tau_j=2w+1-2j$. We estimate the squares by $(\posn t)^2\ge2\tau_jt-\tau_j^2$. The last $j$ vertices have together at most $\binom j2$ neighbours behind them, so $\sum_{a\le n-j}p_a\ge e-\binom j2$, and similarly $\sum_{b>j}q_b\ge e-\binom j2$. So the inner sum in~\eqref{almost} is at least
+Let $\tau_j=2w+1-2j$. We estimate the squares by $(\posn t)^2\ge2\tau_jt-\tau_j^2$. The last $j$ vertices have together at most $\binom j2$ neighbours after them, so $\sum_{a\le n-j}p_a\ge e-\binom j2$, and similarly $\sum_{b>j}q_b\ge e-\binom j2$. So the inner sum in~\eqref{almost} is at least
 \[
 2\tau_j\bigl(2e-j(j-1)\bigr)-(n-j)\,\tau_j\bigl(4j+2d+\tau_j\bigr)=4\tau_je-n\,\tau_j(6w+1+2j)+(6w+3)\,j\,\tau_j .
 \]
@@ -413,9 +562,12 @@ With $\sum_{j=1}^w\tau_j=w^2$ and $\sum_{j=1}^wj\,\tau_j=\frac16w(w+1)(2w+1)$, s
 \]
 \end{proof}
 
-\paragraph{All graphs.} In the last proof, the sum over the edges and the sum over the pairs with a small distance are bounded by sums over the vertices. We now do the same with general functions, which we take from a table. Let $J\ge1$, and let $h_i$ and $v_{m,i}$ with $i\ge0$ and $1\le m\le J$ be real numbers such that $v_{m,0}\le v_{m,1}\le v_{m,2}\le\cdots$ for every $m$ and
+The maximum degree of a ladder is at most $4w+1$, and by~\eqref{count} it has at most $Mw(4w^2-2w-1)$ crossings. So its number of crossings exceeds the bound in Theorem~\ref{degree} by at most $8w^3(w+1)-\frac14w(w+1)(2w+1)^2$. This number does not depend on $M$.
+
+\subsection{All graphs}\label{sec:all}
+In the last proof, the sum over the edges and the sum over the pairs with a small distance are bounded by sums over the vertices, and we chose the functions of one variable by hand. Now a linear program chooses them. The unknowns are the values $h_i$ (for edges) and $v_{m,i}$ (for pairs whose distance is about $m$ units). The conditions~\eqref{table} say that the resulting bounds for $xy$ are correct, and~\eqref{line} collects the terms that belong to one vertex. Let $J\ge1$, and let $h_i$ and $v_{m,i}$ with $i\ge0$ and $1\le m\le J$ be real numbers such that $v_{m,0}\le v_{m,1}\le v_{m,2}\le\cdots$ for every $m$ and
 \begin{equation}\label{table}
-h_i+h_k\le ik,\qquad v_{m,i}+v_{m,k}\le ik,\qquad h_i+h_k+v_{m,i}+v_{m,k}\le ik\qquad\text{for all }i,k\ge0 .
+h_i+h_{i'}\le ii',\qquad v_{m,i}+v_{m,i'}\le ii',\qquad h_i+h_{i'}+v_{m,i}+v_{m,i'}\le ii'\qquad\text{for all }i,i'\ge0 .
 \end{equation}
 For $c\ge0$ let $g(c)=\sum_{i<c}h_i+\sum_{m=1}^Jv_{m,\posn{c-m}}$, and let $\alpha,\beta$ be real numbers with
 \begin{equation}\label{line}
@@ -442,7 +594,7 @@ by~\eqref{line}. Since $\sum_vp_v=\sum_vq_v=e$, the claim follows.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{allgraphs}]
-The file \file{Table.lean} of the formal proof contains integers that satisfy~\eqref{table} and~\eqref{line} with $J=46$, $\alpha=6144$ and $\beta=546231$. More precisely, it contains the numbers $h_i+6144$ and $v_{m,i}-v_{m,0}$ for $i\le330$. For $i\ge330$ the sequences are constant, and there are only three different sequences $v_m$, for $m\le14$, for $15\le m\le28$ and for $m\ge29$, with $v_{m,0}=-22024$, $-7475$ and $-2581$. The numbers were found by solving a linear program and rounding the solution. All conditions are checked in integers.
+The file \file{Table.lean} of the formal proof (Section~\ref{sec:formal}), which is also an ancillary file of the arXiv version of this paper, contains integers that satisfy~\eqref{table} and~\eqref{line} with $J=46$, $\alpha=6144$ and $\beta=546231$. More precisely, it contains the numbers $h_i+6144$ and $v_{m,i}-v_{m,0}$ for $i\le330$. For $i\ge330$ the sequences are constant, and there are only three different sequences $v_m$, for $m\le14$, for $15\le m\le28$ and for $m\ge29$, with $v_{m,0}=-22024$, $-7475$ and $-2581$. The numbers were found by solving a linear program and rounding the solution. All conditions are checked in integers.
 
 Let $A=2\alpha=12288$ and $B=2\beta=1092462$. By Lemma~\ref{tab}, $\cre(G)\ge At^2e-Bt^3n$ for all integers $t\ge0$. Let $s=\frac{2Ae}{3Bn}$ and $t=\lfloor s\rfloor$. Then $At^2e-Bt^3n=\frac12Bn\,t^2(3s-2t)$. With $\delta=s-t<1$ we have $s^3-t^2(3s-2t)=3t\delta^2+\delta^3\le3s$. Therefore
 \[
@@ -453,9 +605,9 @@ and $4A^3/(27B^2)=0.2303\dots$
 
 Larger tables give slightly larger constants. Numerical experiments suggest that this method cannot give more than about $0.24$.
 
-\section{Graphs without triangles}\label{sec:triangle}
+\section{Triangle-free graphs}\label{sec:triangle}
 \begin{theorem}\label{triangle}
-Let $G$ be a graph without triangles, with $n$ vertices and $e$ edges, and let $1\le m\le\frac{n-1}2$. Then for all $k\ge1$
+Let $G$ be a triangle-free graph with $n$ vertices and $e$ edges, and let $1\le m\le\frac{n-1}2$. Then for all $k\ge1$
 \[
 \nu_k(G)\ \ge\ \binom m2e-\frac{m(m+1)(2m+1)}{24}\,n-kn\binom{m+1}3+3k\binom{m+2}4 .
 \]
@@ -468,10 +620,12 @@ We place the vertices on a circle in the order of the spine. Let $0\le i\le m-1$
 Summation over $i$ gives $\sum_{f\in G}w_m(f)\ge\binom m2e-\frac1{24}m(m+1)(2m+1)\,n$, and the claim follows from~\eqref{pages}.
 \end{proof}
 
-If $e/(kn)$ is large, then the best choice is $m\approx4e/((2k+1)n)$, and the bound is close to $c'e^3/n^2$ with $c'=2/(3(k+\frac12)^2)$. For complete bipartite graphs the last term is important, too.
+If $e/(kn)$ is large, then the best choice is $m\approx4e/((2k+1)n)$, and the bound is close to $c'e^3/n^2$ with $c'=2/(3(k+\frac12)^2)$. For complete bipartite graphs the last term in Theorem~\ref{triangle} is of the same order as the others: it improves the factor $4k-4$ in Theorem~\ref{bipartite} to $4k-1$.
+
+For one page we get the constant $c'=\frac8{27}\approx0.296$. The lower bound of Pfister \cite[Lemma~21]{Pf} for bipartite graphs on one page has the constant $\frac{64}{675}\approx0.095$. If every edge is crossed at most $q$ times, then there are at most $\frac12qe$ crossings. So triangle-free outer $q$-planar graphs have at most $(\frac{3\sqrt3}4+o(1))\sqrt q\,n\approx1.30\sqrt q\,n$ edges for $q\to\infty$. This is less than the bound $(\sqrt2+o(1))\sqrt q\,n$ of Pfister for all outer $q$-planar graphs.
 
 \begin{remark}
-If we use Tur\'an's theorem instead of Mantel's theorem, we get in the same way the constant $2/(3(k+1-\frac1r)^2)$ for graphs without a complete subgraph on $r+1$ vertices. In the other direction, the long edges of the drawings in Section~\ref{sec:quarter} show that the constant for bipartite graphs is at most $2/(3k^2)$. To see this, take $n=2M$, $t=n$ and all pairs $a\le M<b$ with $t+i\sigma<a+b\le t+(i+1)\sigma$ on page $i$, where $k\sigma\ll n$. These are about $\frac12kn\sigma$ edges, and by the argument for Lemma~\ref{few} they have at most $k\cdot\frac n2\cdot\frac16\sigma^3$ crossings. So for bipartite graphs and for graphs without triangles the constant $c'$ is best possible up to a factor of at most $(1+\frac1{2k})^2$.
+If we use Tur\'an's theorem instead of Mantel's theorem, we get in the same way the constant $2/(3(k+1-\frac1r)^2)$ for graphs without a complete subgraph on $r+1$ vertices. In the other direction, the long edges of the drawings in Section~\ref{sec:quarter} show that the constant for bipartite graphs is at most $2/(3k^2)$. To see this, take $n=2M$, $t=n$ and all pairs $a\le M<b$ with $t+i\sigma<a+b\le t+(i+1)\sigma$ on page $i$, where $k\sigma\ll n$. These are about $\frac12kn\sigma$ edges, and by the argument for Lemma~\ref{few} they have at most $k\cdot\frac n2\cdot\frac16\sigma^3$ crossings. So for bipartite graphs and for triangle-free graphs the constant $c'$ is best possible up to a factor of at most $(1+\frac1{2k})^2$.
 \end{remark}
 
 \begin{theorem}\label{bipartite}
@@ -492,7 +646,7 @@ Altogether, $D'$ has at most
 &\mu^2k^4\cre(D)+a\tbinom b2\tbinom{bk}2(ak)^2+b\tbinom a2\tbinom{ak}2(bk)^2+ab\tbinom{ak}2\tbinom{bk}2\\
 &\qquad=\ \mu^2k^4\cre(D)+\tfrac14k^4\mu^3(a+b-1)-\tfrac12k^3\mu^3+\tfrac14k^2\mu^2
 \end{align*}
-crossings. On the other hand, $D'$ is a drawing of a graph without triangles with $2\mu k$ vertices and $\mu^2k^2$ edges. Since $k\ge2$, we can apply Theorem~\ref{triangle} with $m=\mu$. This gives
+crossings. On the other hand, $D'$ is a drawing of a triangle-free graph with $2\mu k$ vertices and $\mu^2k^2$ edges. Since $k\ge2$, we can apply Theorem~\ref{triangle} with $m=\mu$. This gives
 \[
 \cre(D')\ \ge\ \tfrac1{24}\bigl((4k-1)k\mu^4-12k^2\mu^3+(8k^2-5k)\mu^2-6k\mu\bigr).
 \]
@@ -504,17 +658,94 @@ We compare the two bounds and obtain
 where the last step uses $k\ge2$ and $\mu\ge1$. The claim follows.
 \end{proof}
 
-\section{Formal proof and further checks}
-All theorems and propositions are proved in Lean~4. The project has about 4\,700 lines, uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of all theorems and propositions. It also contains the statement that Theorem~\ref{one} is sharp for $m$ or $m+1$ consecutive classes of parallel edges, and the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$. The remarks and the asymptotic consequences that are mentioned between the theorems are not part of the formal proof. The tool \texttt{lake comparator} confirms that the project proves exactly the statements in this file. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{table\_ordered} in \file{AllGraphs.lean}.
+\section{Optimal drawings}\label{sec:optimal}
+Which $k$-page drawings of $K_n$ have $Z_k(n)$ crossings? In this section we place the vertices on a circle, as the corners of a regular $n$-gon. The \emph{sides} of the $n$-gon do not cross any other edge, so they can lie on any page. The other edges are called \emph{diagonals}. We say that two drawings are \emph{equivalent} if one of them is obtained from the other by rotations and reflections of the circle, by permuting the pages and by changing the pages of sides.
 
-A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and for random graphs with up to $21$ vertices. It counts the crossings of the drawings in Sections~\ref{upper} and~\ref{sec:quarter} for small parameters, checks~\eqref{table} and~\eqref{line} for the numbers in \file{Table.lean} and the numbers in the remark on~\cite{AF}, tests Theorems~\ref{lemma}, \ref{degree}, \ref{triangle} and~\ref{bipartite}, Lemma~\ref{tab} and Proposition~\ref{layer} on random drawings, checks the number of crossings of $D'$ in Section~\ref{sec:triangle}, and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}.
+\begin{theorem}\label{optimal}
+Let $k\ge2$ and $n>2k$.
+\begin{enumerate}
+\item[\textup{(a)}] If $k$ divides $n$, then a $k$-page drawing of $K_n$ has $Z_k(n)$ crossings if and only if for every page, the diagonals on this page are the diagonals of $\frac nk$ consecutive classes of parallel segments.
+\item[\textup{(b)}] If $k$ does not divide $n$, then there are a drawing as in Section~\ref{upper} and one of its $n$ classes such that the edges of this class can be divided arbitrarily between two pages without changing the number $Z_k(n)$ of crossings.
+\end{enumerate}
+\end{theorem}
+
+The drawings in (a) are all equivalent. To see this, let $q=\frac nk$. The rotation $v\mapsto v+1$ maps class $c$ to class $c+2$. If $q$ is odd, then we can move the blocks to all possible positions by such rotations. If $q$ is even, we also use the reflection $v\mapsto-v$. It maps the block of the classes $t,\dots,t+q-1$ to the block that starts with class $1-q-t$, and the parities of $t$ and $1-q-t$ are different.
+
+In (b) we get several drawings that are not equivalent if the class contains at least two diagonals, because then we can put parallel diagonals on two different pages. For $n\ge7$ every class contains at least two diagonals. So for $n>2k$, the optimal drawing is unique up to equivalence if and only if $k$ divides $n$, with one exception: for $n=5$ and $k=2$ it is unique, too. For $k=2$ this is due to \'Abrego et al.\ \cite[Section~4]{AAFRS1}. For odd $n$ they also proved that there are at least $2^{(n-5)/2}$ optimal $2$-page drawings of which no two are equivalent, and they computed the exact number for $n\le37$. The drawings in~(b) are mentioned without proof in \cite[Section~2.1 in version~3 on arXiv]{AKFLS}. Since every class contains at least $\frac{n-4}2$ diagonals, their number grows exponentially with $n$ if $k$ is fixed.
+
+\begin{proof}[Proof of Theorem~\ref{optimal}\textup{(b)}]
+Let $r=\lfloor\frac nk\rfloor$. We order the blocks in Section~\ref{upper} such that a page $P$ with $r+1$ classes is followed by a page $P'$ with $r$ classes. Let $C$ be the last class of $P$. If we move all edges of $C$ to $P'$, we get another drawing as in Section~\ref{upper}, and it also has $Z_k(n)$ crossings. Edges of the same class do not cross. So if we move only the edges in a subset $X$ of $C$, the number of crossings changes by $\sum_{f\in X}\delta(f)$, where $\delta(f)$ is the change if we move only $f$. No drawing has fewer than $Z_k(n)$ crossings, so $\delta(f)\ge0$ for all $f\in C$. Since $\sum_{f\in C}\delta(f)=0$, we have $\delta(f)=0$ for all $f\in C$.
+\end{proof}
+
+In (a), the drawings with $\frac nk$ consecutive classes on every page have $Z_k(n)$ crossings by Section~\ref{upper}. For the other direction let $k$ be a divisor of $n$ with $n\ge3k$ and let $m=\frac nk-1$. Then $m\ge2$ and $n=k(m+1)\ge2m+2$. Let $D$ be a drawing with $Z_k(n)$ crossings and let $G$ be one of its pages. Sides have weight $0$ and no crossings, so we may remove them from $G$. We first collect what equality in Theorem~\ref{one} means for $G$. For two vertices $a$ and $b$ let $(a,b)$ be the set of vertices that we meet between $a$ and $b$ if we go clockwise from $a$ to $b$. We also write $[a,b)=\{a\}\cup(a,b)$, $(a,b]=(a,b)\cup\{b\}$ and $[a,b]=\{a\}\cup(a,b)\cup\{b\}$.
+
+\begin{lemma}\label{equal}
+Let $a\ne b$ be two vertices, and let the set $(b,a)$ be divided into two sets $S$ and $T$ of consecutive vertices such that $S$ comes first if we go clockwise from $b$ to $a$. The sets may be empty. Let $x$ be the number of neighbours of $a$ in $S$ and $y$ the number of neighbours of $b$ in $T$, and let $z=0$ if $ab\in G$ and $z=|(a,b)|$ otherwise.
+\begin{enumerate}
+\item[\textup{(a)}] If $x>0$, $y>0$ and $z<m$, then $x+y+z\le m$.
+\item[\textup{(b)}] If $x<|S|$ and $y<|T|$, then $x+y+z\ge m$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The lower bound in Section~\ref{lower} uses Theorem~\ref{one} with our number $m$. Hence there is equality in Theorem~\ref{one} for every page and $m$. If $k\ge3$, then $m+1\le\frac{n-1}2$, and since the summand for $j=m+1=\frac nk$ is $0$, we get the same lower bound with $m+1$ instead of $m$. So there is equality for $m+1$, too. By the proof of Theorem~\ref{one}, the second inequality in~\eqref{two} is then an equality for all $i\le m$, and the first one is an equality for $i=m$. If $k=2$, then $\frac N2=m$, and the two pages are $G$ and $\co$. For both of them, the second inequality in~\eqref{two} is an equality for all $i<m$, and the first one is an equality for $i=m$. In both cases it follows that Lemma~\ref{levels}(a) holds with equality for $G$ and $i=m$, and that Lemma~\ref{levels}(b) holds with equality for $G$ and all $i\le m$.
+
+The numbers $\cre(G)$ and $w_m(f)$ do not depend on the point where we cut the circle to get the spine. So we can cut it between $S$ and $T$. Then $a<b$, the numbers $x,y,z$ are those from~\eqref{L}, and there are $|T|$ vertices before $a$ and $|S|$ vertices after $b$. In the proof of Lemma~\ref{levels}(a), the only inequality is $\min\{y,\posn{i-x-z}\}\le\min\{y,\posn{i-z}\}$. For $i=m$ it is an equality. If $x,y>0$ and $z<m$, then $\posn{m-x-z}<\posn{m-z}$, and equality is only possible if $y\le m-x-z$. This is~(a). In the proof of Lemma~\ref{levels}(b), inequality~\eqref{convex} is an equality for all $i\le m$. Under the assumptions of~(b), the numbers $u(ab)$ and $v(ab)$ are both larger than $L(ab)=x+y+z$. For $i=\min\{u(ab),v(ab),m\}$ the left-hand side of~\eqref{convex} is $0$. So the right-hand side is $0$, too, and we get $i\le L(ab)$ and hence $m\le L(ab)$.
+\end{proof}
+
+We write $a\sim b$ if $ab\in G$. In the following we apply Lemma~\ref{equal} to several pairs $a,b$ with $z\le1$. We only give the pair and the sets $S$ and $T$; note that $x$ is the number of neighbours of the \emph{first} vertex of the pair in $S$.
+
+\begin{lemma}\label{gap}
+Let $\beta$ and $\gamma$ be neighbours of $a$ such that $\beta$ comes first if we go clockwise from $a$. If $(\beta,\gamma)$ is not empty and contains no neighbour of $a$, then $\gamma$ is adjacent to all vertices in $(a,\beta)$, and $|(a,\beta)|+|(\gamma,a)|\le m-1$.
+\end{lemma}
+\begin{proof}
+Let $y_0$ be the number of neighbours of $\beta$ in $(\gamma,a)$. For the pair $a,\beta$ with $S=(\beta,\gamma]$ and $T=(\gamma,a)$ we have $x=1<|S|$. So $y_0\le m-1$, and $y_0\ge m-1$ or $y_0=|(\gamma,a)|$. For the same pair with $S=(\beta,\gamma)$ and $T=[\gamma,a)$ we have $x=0<|S|$. So $\beta$ has at least $m$ neighbours in $[\gamma,a)$ or is adjacent to all these vertices. In both cases $\beta\sim\gamma$. By symmetry, the number $x_0$ of neighbours of $\gamma$ in $(a,\beta)$ is $m-1$ or $|(a,\beta)|$. Since $a\beta$ and $a\gamma$ are diagonals and $m\ge2$, we have $x_0,y_0\ge1$. Now the pair $\beta,\gamma$ with $S=(\gamma,a]$ and $T=(a,\beta)$ gives $(y_0+1)+x_0\le m$. So $x_0$ and $y_0$ are smaller than $m-1$. Hence $x_0=|(a,\beta)|$ and $y_0=|(\gamma,a)|$, and the claim follows.
+\end{proof}
+
+\begin{lemma}\label{grow}
+Let $a\sim b$, and suppose that $a$ has no neighbour in $(b,a)$.
+\begin{enumerate}
+\item[\textup{(a)}] We have $b\sim a-i$ for $1\le i\le m$ with $i<|(b,a)|$.
+\item[\textup{(b)}] If $|(b,a)|\ge3$ and $|(a,b)|\ge m-2$, then $a-1\sim b+1$, and $a-1$ has no neighbour in $(b+1,a-1)$.
+\item[\textup{(c)}] If $b$ has no neighbour in $(a,b)$, then $a-j\sim b-i$ for all $i,j\ge1$ with $i+j\le m$, $i<|(a,b)|$ and $j\le|(b,a)|$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Take the pair $a,b$ with $T=\{a-i,\dots,a-1\}$. Then $S\ne\emptyset$ and $x=0$. If $b$ were not adjacent to all vertices in $T$, then we would have $m\le y<|T|=i$.
+
+(b) By~(a), $b\sim a-1$. The set $(b,a-2)$ is not empty, and $a-2\not\sim a$. We first show that $a-1$ has a neighbour in $(b,a-2)$. Otherwise the pair $a-2,a-1$ with $S=(a-1,b]$ and $T=(b,a-2)$ shows that $a-2$ has at least $m$ neighbours in $(a,b]$, and hence at least $m-1$ neighbours in $(a,b)$. This contradicts Lemma~\ref{equal}(a) for the pair $a-2,a$ with $S=(a,b)$ and $T=[b,a-2)$, because here $z=1$ and $y\ge1$. Let $b_1$ be the first neighbour of $a-1$ in $(b,a-2)$. If $b_1\ne b+1$, then we can apply Lemma~\ref{gap} to $a-1$ and its neighbours $b$ and $b_1$, and we get $b_1\sim a$. This is a contradiction, so $a-1\sim b+1$. The pair $a-2,a$ with $S=(a,b]$ and $T=(b,a-2)$ has $y=0$ and $z=1$. So $a-2$ has at least $m-1$ neighbours in $(a,b]$, or it is adjacent to all these vertices, and then the same is true since $|(a,b]|\ge m-1$. Now the pair $a-2,a-1$ with $S=(a-1,b]$ and $T=(b,a-2)$ shows that $a-1$ has at most one neighbour in $(b,a-2)$. This is $b+1$.
+
+(c) Take the pair $b,a-j$ with $S=(a-j,b-i)$ and $T=\{b-i,\dots,b-1\}$. We have $z=0$, since $b\sim a-j$ by~(a) or $a-j=b+1$. By~(a), the neighbours of $b$ in $S$ are $a-j+1,\dots,a$. So $x=j<|S|$. If $a-j$ were not adjacent to all vertices in $T$, then we would have $m-j\le y<|T|=i$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{optimal}\textup{(a)}]
+We call a vertex $v$ a \emph{pole} if $v-1\sim v+1$. We first show that there are poles, but that not all vertices are poles. The pair $v,v+1$ with two non-empty sets $S$ and $T$ shows that $G$ has edges. Let $ab$ be a diagonal in $G$ for which $|(a,b)|$ is as small as possible. If $|(a,b)|\ge2$, then the pair $b,a$ with two non-empty sets $S$ and $T$ has $x=y=z=0$, which is impossible. So $|(a,b)|=1$, and there is a pole. Now suppose that all vertices are poles. Let $\lambda(v)$ be the number of neighbours of $v$ in $(v+m,v)$. It is positive because of $v-2$. Let $x_v$ be the number of neighbours of $v-1$ in $(v,v+m]$. It is positive because of $v+1$. The pair $v-1,v$ with $S=(v,v+m]$ gives $x_v+\lambda(v)\le m$. Now take the pair $v-1,v+1$ with $S=(v+1,v+m]$ and $T=(v+m,v-1)$. Here $x=x_v-1<m-1=|S|$. In $T$ lie at most $\lambda(v+1)\le m-1$ neighbours of $v+1$, since $v-1\notin T$ is a neighbour of $v+1$, too, and $|T|=n-m-2\ge m$. So $x_v-1+\lambda(v+1)\ge m$, and hence $\lambda(v+1)\ge\lambda(v)+1$. This cannot hold for all $v$.
+
+So we can choose a vertex $a$ that is not a pole such that $a+1$ is a pole. Let $d$ be the number of neighbours of $a$, and let $b$ be the last neighbour of $a$ if we go clockwise from $a$. The pair $a-1,a$ with $S=\{a+1\}$ and $T=(a+1,a-1)$ has $x=0$ and $|T|=n-3\ge m$, so $d\ge m$. By Lemma~\ref{gap} and since $a+1$ is a pole, the neighbours of $a$ are $a+2,a+3,\dots,b$, because otherwise $a$ would have at most $m-1$ neighbours. So $|(a,b)|=d$ and $|(b,a)|=n-2-d$. We show that $d\le m+1$ and that $b$ has no neighbour in $(a,b)$.
+
+Let $c=a+m+1$. This is the $m$-th neighbour of $a$. The pair $a,a+1$ with $S=(a+1,c]$ and $T=(c,a)$ has $x=m$, so $a+1$ has no neighbour in $(c,a)$. The pair $a-1,a+1$ with $S=(a+1,c]$ and $T=(c,a-1)\ne\emptyset$ has $y=0$ and $z=1$, so $a-1$ has at least $m-1$ neighbours in $(a+1,c]$. Now the pair $a-1,a$ with $S=(a,c]$ and $T=(c,a-1)$ gives $(m-1)+(d-m)\le m$ or $d=m$. In both cases $d\le m+1$, and hence $|(b,a)|\ge n-m-3\ge m-1$.
+
+Next we show that $b\not\sim a+1$. If $d=m+1$, then $b\in(c,a)$, and we already know this. If $d=m$, then $|(b,a)|\ge m\ge2$. The pair $a-1,a$ with $S=(a,b)$ and $T=[b,a-1)$ has $x<|S|$ and $y=1<|T|$, so $a-1$ has at least $m-1$ neighbours in $(a+1,b)$. By Lemma~\ref{equal}(a) for the pair $a-1,a+1$ with $S=(a+1,b)$ and $T=[b,a-1)$, where $z=1$, the vertex $a+1$ has no neighbour in $[b,a-1)$. If $b$ had a neighbour in $(a,b)$, then we could apply Lemma~\ref{gap} to $b$, its neighbour $a$ and its first neighbour $b'$ in $(a,b)$, and we would get $|(b,a)|+|(b',b)|\le m-1$. This is impossible since $|(b',b)|\ge1$.
+
+So $a\sim b$, the vertex $a$ has no neighbour in $(b,a)$, $b$ has no neighbour in $(a,b)$, $|(a,b)|\ge m$ and $|(b,a)|\ge m-1$. We claim that $G$ contains all diagonals of the $m+1$ classes $a+b-m,\dots,a+b$. If we apply Lemma~\ref{grow}(b) again and again, starting with $a,b$ and with $b,a$, then we obtain all diagonals of class $a+b$. By Lemma~\ref{grow}(a) for these diagonals, $G$ also contains all diagonals of the classes $a+b-i$ with $1\le i\le m$ that have both ends in $[b,a]$ or both ends in $[a,b]$. The other diagonals of these classes have the form $\{a-j,b-i\}$ with $i,j\ge1$ and $i+j\le m$, and they are in $G$ by Lemma~\ref{grow}(c).
+
+Thus every page contains all diagonals of $m+1=\frac nk$ consecutive classes. Every class contains a diagonal, so different pages belong to different classes. Since there are $k$ pages and $n=k(m+1)$ classes, there are no other diagonals.
+\end{proof}
+
+\section{Formal proof and further checks}\label{sec:formal}
+All theorems and propositions are proved in Lean~4. The remarks and the asymptotic consequences that are mentioned between the theorems are not part of the formal proof. The formal proof, all programs and the table for Theorem~\ref{allgraphs} are available at
+\begin{center}
+\url{https://github.com/philipphungerlaender-coder/k-page-crossing-number}
+\end{center}
+and archived at \url{https://doi.org/10.5281/zenodo.25621739}. The project has about 6\,400 lines and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of all theorems and propositions. It also contains the formula for $\nu_k(K_n)$ as a sum, the statement that Theorem~\ref{one} is sharp for $m$ or $m+1$ consecutive classes of parallel segments, the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$, and the following version of the conclusion after Theorem~\ref{optimal}: if $n>2k$, but not $n=5$ and $k=2$, then $k$ divides $n$ if and only if in every $k$-page drawing of $K_n$ with $Z_k(n)$ crossings, parallel diagonals lie on the same page. The tool \texttt{lake comparator} confirms that the project proves exactly these statements and uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. So a reader who trusts Lean only has to compare \file{Challenge.lean} with this paper. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{table\_ordered} in \file{AllGraphs.lean}.
+
+A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}. It also tests the other theorems, propositions and drawings on small and random examples, and it checks the table and the numbers in the remark on~\cite{AF}. A second program checks Section~\ref{sec:optimal}. For small $n$ and $k$ it lists all optimal drawings of $K_n$, by combining all pages with equality in Theorem~\ref{one}.
 
 \section{Questions}\label{sec:questions}
 \begin{enumerate}
-\item Which $k$-page drawings of $K_n$ have $Z_k(n)$ crossings? For $k=2$ the answer is known~\cite{AAFRS1}.
-\item What is the best constant $c_k$ in $\nu_k(G)\ge(c_k-o(1))\,e^3/n^2$ for graphs with $n\ll e\ll n^2$? It lies between $\frac{2}{3(k+1)^2}$ and $\frac{2k+1}{3k(k+1)^2}$, and for $k=1$ between $0.23$ and $0.25$. For $k\ge2$ the upper bound can probably be improved: numerical experiments (\file{checks/short\_edges.cpp}) give about $0.091$ instead of $\frac5{54}\approx0.0926$ for two pages if the page of a short edge $ab$ depends on $a+b$ instead of $b-a$.
-\item Do outer $k$-planar graphs with $n$ vertices have at most $(\frac2{\sqrt3}+o(1))\sqrt k\,n$ edges for $k\to\infty$? A heuristic search (\file{checks/outer\_search.cpp}) for $k=8$, $n\in\{24,30\}$ and $k=21$, $n=36$ found at most one edge more than Proposition~\ref{outer}. A positive answer would imply $c_1=1/4$: delete the edges of a drawing one by one, always an edge with the largest number of crossings. If $e'$ edges are left, this number is at least $(\frac34-o(1))\,e'^2/n^2$, and the sum over all $e'\le e$ is $(\frac14-o(1))\,e^3/n^2$. In the same way, the theorem of Pfister gives $c_1\ge1/6$.
-\item What is the best constant $\beta_k$ in $\nu_k(K_{a,b})\ge(\beta_k-o(1))\,a^2b^2$ for $a,b\to\infty$? By Theorem~\ref{bipartite} and~\cite{KPS2}, it lies between $\frac{4k-1}{24k^3}$ and $\frac1{4k^2}$. For $k=2$ it is $\frac1{4k^2}=\frac1{16}$~\cite{OAI}, and $\beta_3\ge0.0267$ is close to $\frac1{36}$~\cite{H}. A sharp inequality like Theorem~\ref{one}, with weights that depend on the positions of the two classes, could give the answer.
+\item What do the $k$-page drawings of $K_n$ with $Z_k(n)$ crossings look like if $k\ge3$ does not divide $n$, and how many are there up to equivalence? For $k=2$ and odd $n$ the number is known for $n\le37$ \cite[Table~1]{AAFRS1}. For $k=3$ and $n=7,8,10,11,13,14$ a computation (\file{checks/check\_optimal.py}) gives $4$, $5$, $18$, $17$, $55$ and $69$ drawings.
+\item What is the best constant $c_k$ in the crossing lemma for $k$ pages? For $k=1$ we know that $0.23\le c_1\le0.25$. Is $c_1=\frac14$? For $k\ge2$ the upper bound in Proposition~\ref{ladder} can probably be improved. There the page of a short edge $ab$ depends on $b-a$. If it depends on $a+b$ instead, numerical experiments for two pages (\file{checks/short\_edges.cpp}) give about $0.091$ instead of $\frac5{54}\approx0.0926$.
+\item Do outer $q$-planar graphs with $n$ vertices have at most $(\frac2{\sqrt3}+o(1))\sqrt q\,n$ edges for $q\to\infty$? A heuristic search (\file{checks/outer\_search.cpp}) for $q=8$, $n\in\{24,30\}$ and $q=21$, $n=36$ found at most one edge more than Proposition~\ref{outer}. A positive answer would imply $c_1=1/4$: delete the edges of a drawing one by one, always an edge with the largest number of crossings. If $e'$ edges are left, this number is at least $(\frac34-o(1))\,e'^2/n^2$, and the sum over all $e'\le e$ is $(\frac14-o(1))\,e^3/n^2$. In the same way, the upper bound $(\sqrt2+o(1))\sqrt q\,n$ of Pfister~\cite{Pf} gives $c_1\ge1/6$.
+\item What is the best constant $\beta_k$ in $\nu_k(K_{a,b})\ge(\beta_k-o(1))\,a^2b^2$ for $a,b\to\infty$? By Theorem~\ref{bipartite} and~\cite{KPS2}, it lies between $\frac{4k-1}{24k^3}$ and $\frac1{4k^2}$. For $k=2$ it is $\frac1{4k^2}=\frac1{16}$~\cite{OAI}, and $\beta_3\ge0.0275$ is close to $\frac1{36}\approx0.0278$~\cite{H}.
 \end{enumerate}
 
 \section*{Tool and computational resource disclosure}
@@ -522,29 +753,36 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 
 \paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in several interactive sessions with code execution, including separate sessions for checking, one of them with Claude Fable~5.2. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled the project from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. He has also read the whole paper, including all written proofs. The author assumes responsibility for all content.
+\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. What remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. He has compiled the Lean files of version~6 from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. He has also read the whole of version~6 of this paper, including all written proofs, but not yet all of the text that is new in version~7, in particular the proofs in Section~\ref{sec:optimal}. The author assumes responsibility for all content.
 
 \paragraph{Software and resources.} Lean~4.37.1 and Python, and SciPy with the solver HiGHS for the linear program, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes about one minute.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus 1pt}
 \bibitem{AAFRS1} B.~M.~Ábrego, O.~Aichholzer, S.~Fern\'andez-Merchant, P.~Ramos, G.~Salazar, \emph{The 2-page crossing number of $K_n$}, Discrete \& Computational Geometry 49 (2013), 747--777, arXiv:1206.5669.
 \bibitem{AAFRS2} B.~M.~Ábrego, O.~Aichholzer, S.~Fern\'andez-Merchant, P.~Ramos, G.~Salazar, \emph{Shellable drawings and the cylindrical crossing number of $K_n$}, Discrete \& Computational Geometry 52 (2014), 743--753, arXiv:1309.3665.
+\bibitem{AF05} B.~M.~Ábrego, S.~Fern\'andez-Merchant, \emph{A lower bound for the rectilinear crossing number}, Graphs and Combinatorics 21 (2005), 293--300.
 \bibitem{AF} B.~M.~Ábrego, S.~Fern\'andez-Merchant, \emph{On the convex crossing number}, extended abstract, in: Collection of Abstracts for the 22nd Japan Conference on Discrete and Computational Geometry, Graphs, and Games (JCDCG$^3$ 2019), Tokyo, 2019, 19--20, \url{https://www.csun.edu/~sf70713/publications/2019_JCDCG3_Convex_Crossings.pdf}.
-\bibitem{AKFLS} B.~M.~Ábrego, J.~Kinzel, S.~Fern\'andez-Merchant, E.~Lagoda, Y.~Sapozhnikov, \emph{On book crossing numbers of the complete graph}, SIAM Journal on Discrete Mathematics 38 (2024), 1686--1700, arXiv:1607.00131.
+\bibitem{AKFLS} B.~M.~Ábrego, J.~Kinzel, S.~Fern\'andez-Merchant, E.~Lagoda, Y.~Sapozhnikov, \emph{On book crossing numbers of the complete graph}, SIAM Journal on Discrete Mathematics 38 (2024), 1686--1700; version~3 on arXiv has the title \emph{Book crossing numbers of the complete graph and small local convex crossing numbers}, arXiv:1607.00131.
+\bibitem{ACNS} M.~Ajtai, V.~Chv\'atal, M.~M.~Newborn, E.~Szemer\'edi, \emph{Crossing-free subgraphs}, in: Theory and Practice of Combinatorics, North-Holland Mathematics Studies 60, North-Holland, 1982, 9--12.
 \bibitem{ADFS} P.~Angelini, G.~Da~Lozzo, H.~F\"orster, T.~Schneck, \emph{2-Layer $k$-planar graphs: density, crossing lemma, relationships and pathwidth}, The Computer Journal 67 (2024), 1005--1016, arXiv:2008.09329.
 \bibitem{Ba} M.~Balko, \emph{Proof of the Harary--Hill conjecture: an exposition}, arXiv:2610.34444, 2026.
+\bibitem{BeK} F.~Bernhart, P.~C.~Kainen, \emph{The book thickness of a graph}, Journal of Combinatorial Theory, Series~B 27 (1979), 320--331.
 \bibitem{BK} J.~Bla\v zek, M.~Koman, \emph{A minimal problem concerning complete plane graphs}, in: Theory of Graphs and its Applications (M.~Fiedler, ed.), Czechoslovak Academy of Sciences, Prague, 1964, 113--117.
 \bibitem{BFKP} A.~B\"ungener, J.~Franz, M.~Kaufmann, M.~Pfister, \emph{A first view on the density of $5$-planar graphs}, in: 34th International Symposium on Graph Drawing and Network Visualization (GD 2026), LIPIcs 396, 2026, paper~33, doi:10.4230/LIPIcs.GD.2026.33, arXiv:2505.24364.
 \bibitem{BP} A.~B\"ungener, M.~Pfister, \emph{On the edge density of bipartite $3$-planar and bipartite gap-planar graphs}, in: 32nd International Symposium on Graph Drawing and Network Visualization (GD 2024), LIPIcs 320, 2024, paper~28, doi:10.4230/LIPIcs.GD.2024.28.
+\bibitem{CKLLW} S.~Chaplick, M.~Kryven, G.~Liotta, A.~L\"offler, A.~Wolff, \emph{Beyond outerplanarity}, in: Graph Drawing and Network Visualization (GD 2017), Lecture Notes in Computer Science 10692, Springer, 2018, 546--559, arXiv:1708.08723.
 \bibitem{DDS} E.~Damiani, O.~D'Antona, P.~Salemi, \emph{An upper bound to the crossing number of the complete graph drawn on the pages of a book}, Journal of Combinatorics, Information \& System Sciences 19 (1994), 75--84.
 \bibitem{KPS} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Improved lower bounds on book crossing numbers of complete graphs}, SIAM Journal on Discrete Mathematics 27 (2013), 619--633, arXiv:1207.5701.
 \bibitem{KPS2} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Book drawings of complete bipartite graphs}, Discrete Applied Mathematics 167 (2014), 80--93, arXiv:1210.2918.
 \bibitem{HKV} B.~Hahn, B.~Klinz, B.~Vogtenhuber, \emph{On the geometric $k$-colored crossing number of $K_n$}, arXiv:2505.18014, 2025.
 \bibitem{H} P.~Hungerländer, \emph{Three-page crossing numbers of complete bipartite graphs}, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25609297}.
 \bibitem{LD} \emph{Leiden Declaration on Artificial Intelligence and Mathematics}, June 2026, arXiv:2609.35334.
+\bibitem{Lei} F.~T.~Leighton, \emph{Complexity Issues in VLSI: Optimal Layouts for the Shuffle-Exchange Graph and Other Networks}, MIT Press, 1983.
 \bibitem{LS} S.~Lepsveridze, O.~Solé-Pi, \emph{On the geodesic midrange crossing constant}, arXiv:2605.16700, 2026.
-\bibitem{OAI} OpenAI, \emph{The crossing number of complete bipartite graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math}.
-\bibitem{OAI2} OpenAI, \emph{The crossing number of complete graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math}.
+\bibitem{LVWW} L.~Lov\'asz, K.~Vesztergombi, U.~Wagner, E.~Welzl, \emph{Convex quadrilaterals and $k$-sets}, in: Towards a Theory of Geometric Graphs, Contemporary Mathematics 342, American Mathematical Society, 2004, 139--148.
+\bibitem{OAI} OpenAI, \emph{The crossing number of complete bipartite graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math/tree/main/preprints/The-crossing-number-of-complete-bipartite-graphs-September-23-2026}.
+\bibitem{OAI2} OpenAI, \emph{The crossing number of complete graphs}, preprint, 23 September 2026, \url{https://github.com/openai/math/tree/main/preprints/The-crossing-number-of-complete-graphs-September-23-2026}.
+\bibitem{PST} J.~Pach, J.~Spencer, G.~T\'oth, \emph{New bounds on crossing numbers}, Discrete \& Computational Geometry 24 (2000), 623--644.
 \bibitem{Pf} M.~Pfister, \emph{On the maximum number of edges of outer $k$-planar graphs}, arXiv:2505.24490, 2025.
 \bibitem{Sa} G.~Salazar, \emph{The proof of the Harary--Hill conjecture: a detailed exposition and an extension to rotation systems}, arXiv:2611.03515, 2026.
 \bibitem{Sch} M.~Schaefer, \emph{The graph crossing number and its variants: a survey}, Electronic Journal of Combinatorics, Dynamic Survey DS21, ninth edition (2026).
