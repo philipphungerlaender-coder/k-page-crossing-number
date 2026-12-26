@@ -6,6 +6,7 @@ The program does not use the Lean proof. The vertices are 0..n-1 on a circle. Th
 import itertools
 import random
 import time
+from collections import Counter
 from math import comb
 
 
@@ -219,6 +220,32 @@ def one_page():
     print("Lemma 17 holds for m + 1 consecutive classes, and for n = 6 and n = 7 only for them")
 
 
+def subsets_two_pages(m):
+    """the sets of diagonals of the classes 0 and m + 1 in the theorem on two pages: bit l - 1 of A (or B) stands for the diagonal in class 0 (or m + 1) with l vertices on its shorter side"""
+    for A in range(1 << (m - 1)):
+        for B in range(1 << (m - 1)):
+            if A == 0 or B == 0 or A.bit_length() + B.bit_length() < m:
+                yield A, B
+
+
+def two_page_drawings(n):
+    """all drawings that are described in the theorem on two pages, for fixed vertices, as pairs of bit masks"""
+    m, D = n // 2, diagonals(n)
+    bit = {f: 1 << i for i, f in enumerate(D)}
+    full, found = (1 << len(D)) - 1, set()
+    for t in range(n):                                                                             # the class of ab is a + b - t
+        first, last = [sorted((f for f in D if (sum(f) - t) % n == c), key=lambda f: level(f, n, n)) for c in (0, m + 1)]
+        complete = sum(bit[f] for f in D if 1 <= (sum(f) - t) % n <= m)
+        short = {(2 * v - t) % n: bit[tuple(sorted(((v - 1) % n, (v + 1) % n)))] for v in range(n)}   # the diagonals {v - 1, v + 1}
+        for A, B in subsets_two_pages(m):
+            G = complete | sum(bit[f] for i, f in enumerate(first) if A >> i & 1) | sum(bit[f] for i, f in enumerate(last) if B >> i & 1)
+            found.add(tuple(sorted((G, full ^ G))))
+            for r in range(2, m):                                                                  # the possible exception
+                if A >> (r - 2) & 1 and B >> (m - r - 1) & 1:
+                    found.add(tuple(sorted((G ^ short[r], full ^ G ^ short[r]))))
+    return found
+
+
 def count_drawings():
     """all optimal drawings for small n and k, up to rotations, reflections and permutations of the pages"""
     expected = {2: {5: 1, 6: 1, 7: 4, 8: 1, 9: 9, 10: 1, 11: 25, 12: 1, 13: 58},
@@ -232,7 +259,69 @@ def count_drawings():
                 assert total_crossings({f: p for p, G in enumerate(d) for f in as_set(D, G)}) == Z(k, n)
             assert number_of_classes(D, drawings, n) == number
             assert (number == 1) == (n % k == 0 or (n, k) == (5, 2))
+            if k == 2 and n % 2 == 1:
+                assert drawings == two_page_drawings(n)                                            # the theorem on two pages, part (a)
         print(f"k = {k}: optimal drawings up to symmetry:", ", ".join(f"{v} for n = {n}" for n, v in numbers.items()))
+    print("k = 2 and n = 5, 7, 9, 11, 13: these are exactly the drawings in the theorem on two pages")
+
+
+def two_pages():
+    """the theorem on two pages: the numbers in part (b) and the steps of the proof of part (a)"""
+    # numbers of drawings from B. M. Abrego et al., The 2-page crossing number of K_n, Discrete Comput. Geom. 49 (2013), Table 1
+    table = {7: 4, 9: 9, 11: 25, 13: 58, 15: 142, 17: 324, 19: 748, 21: 1672, 23: 3736, 25: 8208, 27: 17968, 29: 38944, 31: 84064, 33: 180288, 35: 385216, 37: 819328}
+    for n, number in table.items():
+        m = n // 2
+        up_to_symmetry = (3 * m - 4) * 2 ** (m - 3) + (2 ** ((m - 2) // 2) if m % 2 == 0 else 3 * 2 ** ((m - 3) // 2))
+        assert up_to_symmetry == 2 * number
+        c0, c1 = [[f for f in diagonals(n) if sum(f) % n == c] for c in (0, m + 1)]
+        lam = {f: level(f, n, n) for f in c0 + c1}
+        assert sorted(lam[f] for f in c0) == sorted(lam[f] for f in c1) == list(range(1, m))
+        assert all(crosses(f, g) == (lam[f] + lam[g] >= m) for f in c0 for g in c1)                # when diagonals of the classes 0 and m + 1 cross
+        if n <= 17:
+            drawings = two_page_drawings(n)
+            assert len(drawings) == n * (3 * m - 4) * 2 ** (m - 3)
+            assert number_of_classes(diagonals(n), drawings, n) == number
+    print("two pages: the formulas give the numbers of Abrego et al. for all odd n from 7 to 37, and counting the drawings gives the same for n <= 17")
+    for n in (7, 9, 11, 13):
+        m, D = n // 2, diagonals(n)
+        for d in two_page_drawings(n):
+            for red in d:
+                N = [set() for _ in range(n)]
+                for a, b in as_set(D, red):
+                    N[a].add(b)
+                    N[b].add(a)
+                if n < 13:
+                    for a in range(n):                                                             # x + y + z <= m if x, y > 0
+                        for j in range(1, n - 1):
+                            b = (a + j) % n
+                            x, y, z = 0, sum((b + i) % n in N[b] for i in range(1, n - j)), 0 if b in N[a] else j - 1
+                            for i in range(1, n - j):
+                                x, y = x + ((b + i) % n in N[a]), y - ((b + i) % n in N[b])
+                                assert x == 0 or y == 0 or x + y + z <= m
+                axes = [p for p in range(n) if (p + m) % n in N[p] and (p - m) % n not in N[p]]
+                assert axes and all(((p - j) % n in N[(p + i) % n]) == (i > j) for p in axes for i in range(1, m + 1) for j in range(1, m + 1) if i != j)
+    print("two pages, n <= 13: the inequality x + y + z <= m and the colours of the diagonals that cross an axis are as in the proof")
+    count = 0
+    for n in range(7, 20, 2):
+        m, D = n // 2, diagonals(n)
+        q = (m + 1) // 2 if m % 2 else (m + 1 + n) // 2
+        ends = sorted([(0, 0), (n, 0), (2 * q, 1), ((2 * q + n) % (2 * n), 1)])                    # positions, multiplied by 2; 0 starts a red arc, 1 a blue arc
+        arc = {}
+        for (s, blue), (e, _) in zip(ends, ends[1:] + [(2 * n, 0)]):
+            inside = [v for v in range(n + 1) if s <= 2 * v <= e]
+            arc.update({tuple(sorted((a % n, b % n))): (blue, b - a - 1) for a, b in itertools.combinations(inside, 2) if b - a >= 2})
+        for _ in range(12):
+            p1, p2 = random.random(), random.random()
+            X = {f for f in D if sum(f) % n in (0, m + 1) and random.random() < p1}
+            W = {f for f in arc if random.random() < p2}
+            cost = 2 * sum(crosses(f, g) for S in (X, W) for f, g in itertools.combinations(S, 2))
+            for f in W:
+                blue, l = arc[f]
+                x = sum(crosses(f, g) for g in X)
+                cost += l * (l + 1) + 2 * x if blue else l * (l + 3) - 2 * x
+            assert total_crossings({f: (1 <= sum(f) % n <= m) ^ (f in X or f in W) for f in D}) == Z(2, n) + cost
+            count += 1
+    print(f"two pages: the number of crossings after changing the colours of diagonals is as in the proof ({count} random examples)")
 
 
 def divided_class():
@@ -270,7 +359,7 @@ def dense_graphs():
                 if t in (1, len(long) // 2, len(long)):
                     assert total_crossings(page) == Z(k, n) - t * comb(m, 2)
                     count += 1
-    print(f"graphs with few missing edges: {count} drawings with Z_k(n) - t m (m - 1) / 2 crossings")
+    print(f"graphs with few missing edges: {count} drawings with Z_k(n) - t m (m - 1) / 2 crossings, as in the last proposition of Section 7")
 
 
 if __name__ == "__main__":
@@ -278,6 +367,7 @@ if __name__ == "__main__":
     random.seed(7)
     one_page()
     count_drawings()
+    two_pages()
     divided_class()
     dense_graphs()
     print(f"all checks passed ({time.time() - start:.0f} seconds)")
