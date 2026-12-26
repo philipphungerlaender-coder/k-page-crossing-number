@@ -14,6 +14,7 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
   otherwise the edges of one class of parallel edges can be divided arbitrarily between two pages.
 * `optimal_drawings_two_pages`: all drawings of `K_n` on two pages with the least possible number of crossings, for odd `n ≥ 7`. `optimal_drawings_two_pages_count`, `optimal_drawings_two_pages_count_symmetry`:
   the number of these drawings, for fixed vertices and up to symmetry.
+* `sorted_drawings`, `optimal_drawings_moves`: all drawings of `K_n` on `k ≥ 2` pages with the least possible number of crossings, for `n ≥ 3 k`. `sorted_drawings_three`: a more explicit description for three pages.
 * `dense_graphs`, `dense_graphs_sharp`: a lower bound for graphs with few missing edges, and graphs with equality.
 * `one_page_weights`: the inequality for a single page on which the proofs are based. `one_page_weights_sharp`: drawings with equality.
 * `crossing_lemma`: a lower bound for the number of crossings in a `k`-page drawing of any graph.
@@ -194,8 +195,8 @@ theorem crossing_lemma {n k : Nat} (hk : 1 ≤ k) (D : GraphDrawing n k) (h : (k
 theorem book_constant (k B : Nat) (hk : 1 ≤ k) : ∃ (n : Nat) (D : GraphDrawing n k), 0 < n ∧ B * n ≤ D.edges ∧ B * D.edges ≤ n * n ∧
     3 * k * ((k + 1) * (k + 1)) * (n * n) * D.crossings ≤ (2 * k + 1) * (D.edges * D.edges * D.edges) := sorry
 
-/-- Every drawing on one page of a graph with `n` vertices and `e` edges has at least `0.23 e³ / n² - 12288 e` crossings. -/
-theorem one_page_midrange {n : Nat} (D : GraphDrawing n 1) : 23 * (D.edges * D.edges * D.edges) ≤ 100 * (n * n) * (D.crossings + 12288 * D.edges) := sorry
+/-- Every drawing on one page of a graph with `n` vertices and `e` edges has at least `0.23 e³ / n² - 2 e² / n` crossings. -/
+theorem one_page_midrange {n : Nat} (D : GraphDrawing n 1) : 23 * (D.edges * D.edges * D.edges) ≤ 100 * (n * n) * D.crossings + 200 * n * (D.edges * D.edges) := sorry
 
 /-- Every drawing on one page of a graph with `n ≥ w` vertices, `e` edges and maximum degree at most `4 w + 1` has at least
 `4 w² e - w (12 w² + 6 w + 1) n / 2 + w (w + 1) (2 w + 1)² / 4` crossings. -/
@@ -225,5 +226,54 @@ theorem triangle_free {n k m : Nat} (D : GraphDrawing n k) (h : ∀ u v w, u ≠
 The hypothesis says that two vertices are adjacent if and only if exactly one of them is among the first `a` vertices (these are the classes, not the positions on the spine). -/
 theorem complete_bipartite {a b k : Nat} (hk : 2 ≤ k) (D : GraphDrawing (a + b) k) (h : ∀ i j, D.page i j ≠ none ↔ ¬ (i.val < a ↔ j.val < a)) :
     (4 * k - 1) * (a * b * (a * b)) ≤ 6 * (k * k * k) * (4 * D.crossings + a * b * (a + b - 1)) := sorry
+
+/-- Sorted drawings. We write the diagonals of the circle with the vertices `0, …, n - 1` as pairs of numbers `a, b` with `a + 2 ≤ b` and `b + 2 ≤ a + n`, where `a` and `a + n` are the same vertex, so that `b, a + n` is the same diagonal as `a, b`.
+Let `P` be a numbering of the diagonals (`h1`, `h2`): `P b (a + n) = P a b + k`, and `P a b` does not decrease if `a` or `b` increases. Let two diagonals lie on the same page if and only if their numbers are congruent modulo `k` (`h3`).
+For `n > 2 k` this drawing of `K_n` has the least possible number of crossings if and only if the following holds with `m = ⌊(n - 1) / k⌋` for any two diagonals `a, b` and `a', b'` that cross, where `a < a' < b < b' < a + n`.
+If the classes `a + b` and `a' + b'` differ by at most `m`, then `P a' b' ≤ P a b + 1`, and if they differ by more than `m`, then `P a' b' ≥ P a b + 1`. -/
+theorem sorted_drawings {n k : Nat} (hk : 2 ≤ k) (hn : 2 * k < n) (D : BookDrawing n k) (hpos : ∀ i, D.pos i = i.val) (P : Nat → Nat → Nat)
+    (h1 : ∀ a b, a + 2 ≤ b → b + 2 ≤ a + n → P b (a + n) = P a b + k)
+    (h2 : ∀ a b a' b', a + 2 ≤ b → b + 2 ≤ a + n → a' + 2 ≤ b' → b' + 2 ≤ a' + n → a ≤ a' → b ≤ b' → P a b ≤ P a' b')
+    (h3 : ∀ i j i' j' : Fin n, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → i'.val + 2 ≤ j'.val → j'.val + 2 ≤ i'.val + n →
+      (D.page i j = D.page i' j' ↔ P i.val j.val % k = P i'.val j'.val % k)) :
+    IsCrossingNumber n k (crossings D) ↔ ∀ a a' b b', a < a' → a' < b → b < b' → b' < a + n →
+      (a' - a + (b' - b) ≤ (n - 1) / k → P a' b' ≤ P a b + 1) ∧ ((n - 1) / k < a' - a + (b' - b) → P a b + 1 ≤ P a' b') := sorry
+
+/-- The other optimal drawings. A move (`M D D'`) takes three consecutive vertices `u`, `v`, `w` on the circle, where `v` has the same number of diagonals on two pages, and moves the diagonal between `u` and `w` from one of these pages to the other.
+Here `deg D v p` is the number of diagonals at the vertex `v` on the page `p`, and edges between consecutive vertices on the circle are not considered.
+* For `n > 2 k`, a move leads from a drawing of `K_n` with the least possible number of crossings to another one.
+* For `n ≥ 3 k`, at most `n` moves lead from every drawing with the least possible number of crossings to a sorted drawing. The numbering `P` of the sorted drawing is as in `sorted_drawings`. -/
+theorem optimal_drawings_moves {n k : Nat} (hk : 2 ≤ k) (hn : 2 * k < n)
+    (deg : BookDrawing n k → Fin n → Fin k → Nat)
+    (hdeg : ∀ D v p, deg D v p = sumFin n fun x => if x ≠ v ∧ (v.val + 1) % n ≠ x.val ∧ (x.val + 1) % n ≠ v.val ∧ D.page v x = p then 1 else 0)
+    (M : BookDrawing n k → BookDrawing n k → Prop)
+    (hM : ∀ D D', M D D' ↔ ∃ u v w : Fin n, (u.val + 1) % n = v.val ∧ (v.val + 1) % n = w.val ∧ D'.page u w ≠ D.page u w ∧ deg D v (D.page u w) = deg D v (D'.page u w) ∧
+      ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → ¬ (i = u ∧ j = w) → ¬ (i = w ∧ j = u) → D'.page i j = D.page i j) :
+    (∀ D D', (∀ i, D.pos i = i.val) → (∀ i, D'.pos i = i.val) → M D D' → IsCrossingNumber n k (crossings D) → IsCrossingNumber n k (crossings D')) ∧
+    (3 * k ≤ n → ∀ D, (∀ i, D.pos i = i.val) → IsCrossingNumber n k (crossings D) → ∃ (N : Nat) (E : Nat → BookDrawing n k) (P : Nat → Nat → Nat),
+      N ≤ n ∧ E 0 = D ∧ (∀ t i, (E t).pos i = i.val) ∧ (∀ t, t < N → M (E t) (E (t + 1))) ∧
+      (∀ a b, a + 2 ≤ b → b + 2 ≤ a + n → P b (a + n) = P a b + k) ∧
+      (∀ a b a' b', a + 2 ≤ b → b + 2 ≤ a + n → a' + 2 ≤ b' → b' + 2 ≤ a' + n → a ≤ a' → b ≤ b' → P a b ≤ P a' b') ∧
+      ∀ i j i' j' : Fin n, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → i'.val + 2 ≤ j'.val → j'.val + 2 ≤ i'.val + n →
+        ((E N).page i j = (E N).page i' j' ↔ P i.val j.val % k = P i'.val j'.val % k)) := sorry
+
+/-- Three pages: the sorted drawings of `K_n` with the least possible number of crossings, for `n > 6`. Let `m = ⌊(n - 1) / 3⌋`, and let the numbering `P` of a sorted drawing be as in `sorted_drawings`.
+A drawing is sorted and has the least possible number of crossings if and only if it has the following shape for some rotation `t`, where `(i + j + t) mod n` is the number of the class of parallel edges that contains the diagonal between `i` and `j`.
+There are three classes with the numbers `0 = c 0 < c 1 < c 2 < n = c 3` such that each of the three intervals between them consists of `m - 1` or `m` classes, and there are three different pages `p 0`, `p 1`, `p 2`, where `p (l + 2)` is the page before `p l`.
+* The classes between `c l` and `c (l + 1)` lie on the page `p l`.
+* Every diagonal of the class `c l` lies on one of the two pages `p l` and `p (l + 2)`.
+* If there are `m` classes between `c l` and `c (l + 1)`, then of two crossing diagonals of the classes `c l` and `c (l + 1)` at most one lies on `p l`. If there are `m - 1` classes, then at least one of them lies on `p l`. Here the class `c 3 = n` is the class `0`. -/
+theorem sorted_drawings_three {n m : Nat} (hn : 6 < n) (hm : m = (n - 1) / 3) (D : BookDrawing n 3) (hpos : ∀ i, D.pos i = i.val) :
+    (IsCrossingNumber n 3 (crossings D) ∧ ∃ P : Nat → Nat → Nat,
+      (∀ a b, a + 2 ≤ b → b + 2 ≤ a + n → P b (a + n) = P a b + 3) ∧
+      (∀ a b a' b', a + 2 ≤ b → b + 2 ≤ a + n → a' + 2 ≤ b' → b' + 2 ≤ a' + n → a ≤ a' → b ≤ b' → P a b ≤ P a' b') ∧
+      ∀ i j i' j' : Fin n, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → i'.val + 2 ≤ j'.val → j'.val + 2 ≤ i'.val + n →
+        (D.page i j = D.page i' j' ↔ P i.val j.val % 3 = P i'.val j'.val % 3)) ↔
+    ∃ (t : Nat) (c : Nat → Nat) (p : Fin 3 → Fin 3), c 0 = 0 ∧ c 3 = n ∧ (∀ l, l < 3 → c l + m ≤ c (l + 1) ∧ c (l + 1) ≤ c l + m + 1) ∧ (∀ l l', p l = p l' → l = l') ∧
+      (∀ (l : Fin 3) (i j : Fin n), i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → c l.val < (i.val + j.val + t) % n → (i.val + j.val + t) % n < c (l.val + 1) → D.page i j = p l) ∧
+      (∀ (l : Fin 3) (i j : Fin n), i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → (i.val + j.val + t) % n = c l.val → D.page i j = p l ∨ D.page i j = p (l + 2)) ∧
+      ∀ (l : Fin 3) (i i' j j' : Fin n), i < i' → i' < j → j < j' →
+        (((i.val + j.val + t) % n = c l.val ∧ (i'.val + j'.val + t) % n = c (l.val + 1) % n) ∨ ((i.val + j.val + t) % n = c (l.val + 1) % n ∧ (i'.val + j'.val + t) % n = c l.val)) →
+        (c (l.val + 1) = c l.val + m + 1 → D.page i j ≠ p l ∨ D.page i' j' ≠ p l) ∧ (c (l.val + 1) = c l.val + m → D.page i j = p l ∨ D.page i' j' = p l) := sorry
 
 end KPageCrossing

@@ -25,7 +25,7 @@
 \normalsize \texttt{philipp.hungerlaender@aau.at}\\[4pt]
 \normalsize Anexia Holding GmbH, Klagenfurt, Austria\\
 \normalsize \texttt{phungerlaender@anexia.com}}
-\date{Version 8, 26 December 2026}
+\date{Version 9, 26 December 2026}
 \begin{document}
 \maketitle
 
@@ -34,7 +34,7 @@
 \[
 \nu_k(K_n)=\tfrac12\sum_{j=1}^{\lfloor n/k\rfloor}(j-1)(n-1-j)(n-kj).
 \]
-This value was conjectured by de Klerk, Pasechnik and Salazar, and implicitly already by Bla\v zek and Koman in 1964. Before, it was known only for $k\le2$, for $n\le3k$ and for some small $n$. The proof is short and elementary, and it treats one page at a time. We prove a sharp lower bound for the number of crossings on a single page in which the weight of an edge depends only on the number of vertices between its ends. Therefore the total weight is the same for every drawing of $K_n$, and the bounds for the $k$ pages add up to the exact value. The same inequality gives a crossing lemma for $k$-page drawings of arbitrary graphs. Its leading constant is best possible up to a factor of at most $1+\frac1{2k}$. For one page we show that the best constant lies between $0.23$ and $0.25$, below the conjectured value $1/3$. For complete bipartite graphs and $k\ge4$ we show that the known drawings are asymptotically optimal up to a factor of at most $\frac85$. For $n>2k$ we also show that the optimal drawing of $K_n$ is essentially unique if $k$ divides $n$, and that there are several essentially different optimal drawings if $k$ does not divide $n$ and $n\ge7$. For two pages we describe all optimal drawings and determine their number. All theorems and propositions are proved formally in Lean~4.
+This value was conjectured by de Klerk, Pasechnik and Salazar, and implicitly already by Bla\v zek and Koman in 1964. Before, it was known only for $k\le2$, for $n\le3k$ and for some small $n$. The proof is short and elementary, and it treats one page at a time. We prove a sharp lower bound for the number of crossings on a single page in which the weight of an edge depends only on the number of vertices between its ends. Therefore the total weight is the same for every drawing of $K_n$, and the bounds for the $k$ pages add up to the exact value. The same inequality gives a crossing lemma for $k$-page drawings of arbitrary graphs. Its leading constant is best possible up to a factor of at most $1+\frac1{2k}$. For one page we show that the best constant lies between $0.23$ and $0.25$, below the conjectured value $1/3$. For complete bipartite graphs and $k\ge4$ we show that the known drawings are asymptotically optimal up to a factor of at most $\frac85$. For $n>2k$ we also show that the optimal drawing of $K_n$ is essentially unique if $k$ divides $n$, and that there are several essentially different optimal drawings if $k$ does not divide $n$ and $n\ge7$. We describe all optimal drawings for $n\ge3k$, and for two pages we also determine their number. All theorems and propositions are proved formally in Lean~4.
 
 \smallskip\noindent\textbf{Keywords.} book crossing number, $k$-page drawing, complete graph, crossing lemma, convex drawing, formal proof
 
@@ -98,7 +98,7 @@ $k=6$&0&0&0&0&0&5&11&18&26&35&45&\textbf{71}&\textbf{100}
 
 Theorem~\ref{main} was known for $k=1$, where $Z_1(n)=\binom n4$, for $k=2$~\cite{AAFRS1} and for $n\le3k$~\cite{AKFLS}. It was also known for $k=3$, $n\le15$ and $k=4$, $n\le13$ by computation, together with a counting argument for $k=3$ and $n=15$~\cite{KPS}. The survey~\cite{Sch} (edition of July 2026) lists no further cases, and we are not aware of any. For fixed $k$ and $n\to\infty$, Theorem~\ref{main} gives $\nu_k(K_n)=\bigl(\frac2{k^2}-\frac1{k^3}+O(\frac1n)\bigr)\binom n4$.
 
-Theorem~\ref{main} gives the number of crossings but not the drawings. In Section~\ref{sec:optimal} we show the following for $n>2k$. If $k$ divides $n$, then the drawing described above is the only optimal one, up to rotations and reflections of the circle, permutations of the pages, and the pages of the edges between neighbouring vertices of the circle, which cross no other edge (Theorem~\ref{optimal}). If $k$ does not divide $n$ and $n\ge7$, then there are several optimal drawings that are different in this sense. For $k=2$ both facts were known~\cite{AAFRS1}. For $k=2$ and odd $n$ we describe all optimal drawings and determine their number, which was known before for $n\le37$ (Theorem~\ref{twopages}).
+Theorem~\ref{main} gives the number of crossings but not the drawings. In Section~\ref{sec:optimal} we show the following for $n>2k$. If $k$ divides $n$, then the drawing described above is the only optimal one, up to rotations and reflections of the circle, permutations of the pages, and the pages of the edges between neighbouring vertices of the circle, which cross no other edge (Theorem~\ref{optimal}). If $k$ does not divide $n$ and $n\ge7$, then there are several optimal drawings that are different in this sense. For $k=2$ both facts were known~\cite{AAFRS1}. For $k=2$ and odd $n$ we describe all optimal drawings and determine their number, which was known before for $n\le37$ (Theorem~\ref{twopages}). For $k\ge3$ we describe all optimal drawings for $n\ge3k$ (Theorem~\ref{more}).
 
 For $k=2$ the formula gives $Z_2(n)=\frac14\lfloor\frac n2\rfloor\lfloor\frac{n-1}2\rfloor\lfloor\frac{n-2}2\rfloor\lfloor\frac{n-3}2\rfloor$. This is the number in the Harary--Hill conjecture, which says that every drawing of $K_n$ in the plane has at least $Z_2(n)$ crossings. A proof of this conjecture was given in 2026 in a preprint by OpenAI~\cite{OAI2}; see~\cite{Ba,Sa} for expositions. The two pages of a $2$-page drawing form a plane, so the case $k=2$ of Theorem~\ref{main} also follows from this result. For $k\ge3$ there is no such implication, because a drawing on three or more pages is not a drawing in the plane.
 
@@ -140,6 +140,7 @@ The same argument works for other graphs. Table~\ref{tabresults} gives an overvi
 $\nu_k(K_n)$&$k\le2$, $n\le3k$, some small $n$ \cite{AAFRS1,AKFLS,KPS}&all $k$ and $n$&\ref{main}\\
 optimal drawings if $k\mid n$&unique for $k=2$ \cite{AAFRS1}&unique for $k\ge2$, $n\ge3k$&\ref{optimal}\\
 optimal drawings if $k=2$&number for odd $n\le37$ \cite{AAFRS1}&all drawings, all $n$&\ref{twopages}\\
+optimal drawings if $k\ge3$&--&all drawings for $n\ge3k$&\ref{more}\\
 crossing lemma, $k$ pages&$c_k\ge\frac1{6k^2}$ (from~\cite{Pf})&$\frac2{3(k+1)^2}\le c_k\le\frac{2k+1}{3k(k+1)^2}$&\ref{lemma}, \ref{ladder}\\
 crossing lemma, one page&$\frac16\le c_1\le\frac13$ (from~\cite{Pf,AF})&$0.23\le c_1\le0.25$&\ref{allgraphs}, \ref{ladder}\\
 outer $q$-planar graphs&$\sqrt q\,n$ edges \cite{AKFLS}, at most $\sqrt2\,\sqrt q\,n$ \cite{Pf}&$\frac2{\sqrt3}\sqrt q\,n$ edges&\ref{outer}\\
@@ -184,11 +185,11 @@ Theorem~\ref{lemma} gives $c_1\ge\frac16$. As mentioned above, this also follows
 \begin{theorem}\label{allgraphs}
 Every graph $G$ with $n$ vertices and $e$ edges satisfies
 \[
-\nu_1(G)\ \ge\ 0.23\cdot\frac{e^3}{n^2}-12288\,e .
+\nu_1(G)\ \ge\ 0.23\cdot\frac{e^3}{n^2}-2\cdot\frac{e^2}n .
 \]
 \end{theorem}
 
-So we know that $0.23\le c_1\le0.25$. The bound in Theorem~\ref{allgraphs} is positive only for $e>231n$, and it is better than Theorem~\ref{lemma} only for $e>436n$. The proof is short, but it uses a table of numbers that was found by linear programming, see Section~\ref{sec:all}. The number $12288$ comes from this table.
+So we know that $0.23\le c_1\le0.25$. The bound in Theorem~\ref{allgraphs} is positive for $e\ge8.7n$, and it is better than Theorem~\ref{lemma} for $e\ge24n$. The proof is short, and its steps can be checked by hand, see Section~\ref{sec:all}.
 
 The graphs in Proposition~\ref{ladder} are almost regular. For almost regular graphs on one page, $\frac14$ is the right constant.
 
@@ -226,7 +227,7 @@ By Mantel's theorem, only few edges of a triangle-free graph can be short, and t
 \[
 \nu_k(K_{a,b})\ \ge\ \frac{4k-1}{24k^3}\,a^2b^2-\frac14\,ab(a+b-1)\qquad\text{for all }k\ge2\text{ and }a,b\ge1
 \]
-(Theorem~\ref{bipartite}). De Klerk, Pasechnik and Salazar~\cite{KPS2} found drawings which show that $\nu_k(K_{a,b})\le\frac1{k^2}\binom a2\binom b2$. Hence for every fixed $k\ge2$ and $a,b\to\infty$, their drawings have at most $\frac{6k}{4k-1}+o(1)$ times the minimum number of crossings. For $k\ge4$ this factor is at most $\frac85$, and for large $k$ it is close to $\frac32$. Before, the best factor for large $k$ was about $4.1$. It follows from a bound of B\"ungener and Pfister~\cite{BP} for drawings in several planes, because two pages of a book drawing can be drawn in one plane. They obtained this bound by the method of Shavali and Zarrabi-Zadeh~\cite{SZ}, with a better bound for one plane. For $k=2$ the drawings are optimal by the proof of the Zarankiewicz conjecture in the preprint~\cite{OAI}, and for $k=3$ the factor is at most $1.011$ by~\cite{H}.
+(Theorem~\ref{bipartite}). De Klerk, Pasechnik and Salazar~\cite{KPS2} found drawings which show that $\nu_k(K_{a,b})\le\frac1{k^2}\binom a2\binom b2$. Hence for every fixed $k\ge2$ and $a,b\to\infty$, their drawings have at most $\frac{6k}{4k-1}+o(1)$ times the minimum number of crossings. For $k\ge4$ this factor is at most $\frac85$, and for large $k$ it is close to $\frac32$. Before, the best factor for large $k$ was about $4.1$. It follows from a bound of B\"ungener and Pfister~\cite{BP} for drawings in several planes, because two pages of a book drawing can be drawn in one plane. They obtained this bound by the method of Shavali and Zarrabi-Zadeh~\cite{SZ}, with a better bound for one plane. For $k=2$ the drawings are optimal by the proof of the Zarankiewicz conjecture in the preprint~\cite{OAI}. For $k=3$ they are asymptotically optimal, and it is known for which large $a$ and $b$ they are optimal \cite[Theorem~1]{H}.
 
 \subsection{How to read this paper}
 Sections~\ref{sec:one} to~\ref{upper} contain the complete proof of Theorem~\ref{main} and also prove Theorems~\ref{one} and~\ref{lemma}. Section~\ref{sec:quarter} contains the proofs of Theorems~\ref{allgraphs} and~\ref{degree} and of Propositions~\ref{ladder}, \ref{outer} and~\ref{layer}. It uses only the numbers $x(ab)$ and $y(ab)$ from~\eqref{L} and can be read on its own. Section~\ref{sec:triangle} applies Theorem~\ref{one} to triangle-free graphs and to complete bipartite graphs. Section~\ref{sec:optimal} is about the optimal drawings of $K_n$ and about graphs with few missing edges. It uses only Sections~\ref{sec:one} to~\ref{upper}. Section~\ref{sec:formal} describes the formal proof, and Section~\ref{sec:questions} contains some questions.
@@ -572,45 +573,77 @@ With $\sum_{j=1}^w\tau_j=w^2$ and $\sum_{j=1}^wj\,\tau_j=\frac16w(w+1)(2w+1)$, s
 The maximum degree of a ladder is at most $4w+1$, and by~\eqref{count} it has at most $Mw(4w^2-2w-1)$ crossings. So its number of crossings exceeds the bound in Theorem~\ref{degree} by at most $8w^3(w+1)-\frac14w(w+1)(2w+1)^2$. This number does not depend on $M$.
 
 \subsection{All graphs}\label{sec:all}
-In the last proof, the sum over the edges and the sum over the pairs with a small distance are bounded by sums over the vertices, and we chose the functions of one variable by hand. Now a linear program chooses them. The unknowns are the values $h_i$ (for edges) and $v_{m,i}$ (for pairs whose distance is about $m$ units). The conditions~\eqref{table} say that the resulting bounds for $xy$ are correct, and~\eqref{line} collects the terms that belong to one vertex. Let $J\ge1$, and let $h_i$ and $v_{m,i}$ with $i\ge0$ and $1\le m\le J$ be real numbers such that $v_{m,0}\le v_{m,1}\le v_{m,2}\le\cdots$ for every $m$ and
-\begin{equation}\label{table}
-h_i+h_{i'}\le ii',\qquad v_{m,i}+v_{m,i'}\le ii',\qquad h_i+h_{i'}+v_{m,i}+v_{m,i'}\le ii'\qquad\text{for all }i,i'\ge0 .
+In the last proof, the products $x(ab)\,y(ab)$ were bounded by sums of functions of one variable, and we chose these functions by hand. For graphs with very different degrees we now find such functions in a systematic way. For integers $x,y\ge0$ the product $xy$ is the number of pairs $(i,k)$ of positive integers with $i\le x$ and $k\le y$. We count only some of these pairs, and for each of them we use the inequality
+\begin{equation}\label{onepair}
+[i\le x]\,[k\le y]\ \ge\ [i\le x]+[k\le y]-1 .
 \end{equation}
-For $c\ge0$ let $g(c)=\sum_{i<c}h_i+\sum_{m=1}^Jv_{m,\posn{c-m}}$, and let $\alpha,\beta$ be real numbers with
-\begin{equation}\label{line}
-g(c)\ \ge\ \alpha c-\beta\qquad\text{for all integers }c\ge0 .
+For a finite set $S$ of pairs of positive integers and an integer $x$ let $S(x)$ be the number of pairs $(i,k)\in S$ with $i\le x$. If $S$ is symmetric, that is, if $(i,k)\in S$ implies $(k,i)\in S$, then~\eqref{onepair} gives
+\begin{equation}\label{set}
+\#\{(i,k)\in S:\ i\le x,\ k\le y\}\ \ge\ S(x)+S(y)-|S| .
 \end{equation}
 
+Let $t\ge1$ be an integer, and let $\bar z=\lceil z/t\rceil$ for every integer $z$. We use the sets
+\[
+R=\{(i,k):\ \bar\imath\,\bar k\le25\}\qquad\text{and}\qquad
+E_j=\{(i,k):\ \bar\imath\,\bar k>25\text{ and }(\bar\imath+\bar\jmath)(\bar k+\bar\jmath)\le108\}\quad(j\ge1),
+\]
+where $i$ and $k$ are positive integers. These sets are finite and symmetric, and $R$ and $E_j$ have no common element. We use $R$ for the edges and $E_j$ for all pairs of vertices at distance $j$. The numbers $25$ and $108$ were found by a computer search (\file{checks/hyperbola\_search.py}).
+
 \begin{lemma}\label{tab}
-Under these conditions, every graph $G$ with $n$ vertices and $e$ edges that is drawn on one page satisfies $\cre(G)\ge2\alpha t^2e-2\beta t^3n$ for every integer $t\ge1$.
+Every graph $G$ with $n$ vertices and $e$ edges that is drawn on one page satisfies $\cre(G)\ge87\,t^2(e-n)-651\,t^3n$ for every integer $t\ge1$.
 \end{lemma}
 \begin{proof}
-For integers $x\ge0$ let $h(x)=t^2h_i$ with $i=\lfloor\frac xt\rfloor$. For $1\le j\le Jt$ and integers $\xi$ let $v_j(\xi)=t^2v_{m,i}$ with $m=\lceil\frac jt\rceil$ and $i=\lfloor\frac1t\,\posn\xi\rfloor$. Consider two vertices $a$ and $b=a+j$ with $j\ge1$, and let $x=x(ab)$ and $y=y(ab)$. As before, $x\ge p_a-j$ and $y\ge q_b-j$. Moreover, $xy\ge t^2\lfloor\frac xt\rfloor\lfloor\frac yt\rfloor$. Since $v_{m,i}$ is non-decreasing in $i$, \eqref{table} gives
+Consider two vertices $a$ and $b=a+j$ with $j\ge1$, and let $x=x(ab)$ and $y=y(ab)$. As before, $x\ge p_a-j$ and $y\ge q_b-j$. Since $R$ and $E_j$ are disjoint and $E_j(x)$ is non-decreasing in $x$, \eqref{set} gives
 \[
-xy\ \ge\ [ab\in G]\,\bigl(h(x)+h(y)\bigr)+[j\le Jt]\,\bigl(v_j(p_a-j)+v_j(q_b-j)\bigr) .
+xy\ \ge\ [ab\in G]\,\bigl(R(x)+R(y)-|R|\bigr)+E_j(p_a-j)+E_j(q_b-j)-|E_j| .
 \]
-We add these inequalities over all pairs $a<b$ and use~\eqref{xy}. For fixed $a$, the numbers $x(ab)$ with $ab\in G$ are $0,1,\dots,p_a-1$. If $a+j>n$, then $p_a<j$ and $v_j(p_a-j)=t^2v_{m,0}\le0$. So we can include these terms, and the sum over $j$ runs over all $j\le Jt$ for every $a$. The same holds for every $b$. With $\Psi(p)=\sum_{i<p}h(i)+\sum_{j=1}^{Jt}v_j(p-j)$ we obtain
+We add these inequalities over all pairs $a<b$ and use~\eqref{xy}. For fixed $a$, the numbers $x(ab)$ with $ab\in G$ are $0,1,\dots,p_a-1$. If $a+j>n$, then $p_a<j$ and $E_j(p_a-j)=0$. So for every $a$ we can add $E_j(p_a-j)$ over all $j\ge1$, and similarly for every $b$. Moreover, there are at most $n$ pairs at distance $j$. With
 \[
-\cre(G)\ \ge\ \sum_v\bigl(\Psi(p_v)+\Psi(q_v)\bigr) .
+\Psi(p)=\sum_{x=0}^{p-1}R(x)-\tfrac12|R|\,p+\sum_{j\ge1}\bigl(E_j(p-j)-\tfrac12|E_j|\bigr)
 \]
-Let $p=ct+r$ with $0\le r<t$. For the first $r$ integers $j$ with $(m-1)t<j\le mt$, the number $p-j$ lies between $(c-m+1)\,t$ and $(c-m+2)\,t-1$, and for the other $t-r$ integers it lies between $(c-m)\,t$ and $(c-m+1)\,t-1$. Hence
+we obtain $\cre(G)\ge\sum_v(\Psi(p_v)+\Psi(q_v))$. Since $\sum_vp_v=\sum_vq_v=e$, it is enough to show that
+\begin{equation}\label{psi}
+\Psi(p)\ \ge\ \tfrac{87}2\,t^2(p-1)-\tfrac{651}2\,t^3\qquad\text{for all integers }p\ge0 .
+\end{equation}
+
+For $c\ge0$ let $a_c$ be the number of pairs $(I,K)$ of positive integers with $IK\le25$ and $I\le c$, plus the number of triples $(I,K,J)$ of positive integers with $IK>25$, $(I+J)(K+J)\le108$ and $I+J=c+1$. These numbers are
+\begin{center}\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}l*{15}{r}@{}}
+\hline
+$c$&0&1&2&3&4&5&6&7&8&9&10&11&12&13&14\\
+$a_c$&0&53&69&76&82&87&87&87&90&86&86&90&88&86&88\\
+\hline
+$c$&15&16&17&18&19&20&21&22&23&24&25&26&27--35&36--53&$\ge54$\\
+$a_c$&86&88&89&86&87&88&86&87&88&89&90&91&90&88&87\\
+\hline
+\end{tabular}
+\end{center}
+Let $p=ct+r$ with $0\le r<t$. By the definition of $\Psi$, the difference $\Psi(p+1)-\Psi(p)+\frac12|R|$ is the number of pairs $(i,k)\in R$ with $i\le p$, plus the number of triples $(i,k,j)$ with $(i,k)\in E_j$ and $i+j=p+1$. We sort them by the values $I=\bar\imath$, $K=\bar k$ and $J=\bar\jmath$. For given $I$ and $K$ there are $t^2$ pairs $(i,k)$ with $i\le p$ if $I\le c$, there are $rt$ of them if $I=c+1$, and none if $I>c+1$. For given $I$, $K$ and $J$ there are $(t-r)t$ triples with $i+j=p+1$ if $I+J=c+1$, there are $rt$ of them if $I+J=c+2$, and none otherwise. Therefore
+\begin{equation}\label{step}
+\Psi(p+1)-\Psi(p)\ =\ t\bigl((t-r)\,a_c+r\,a_{c+1}\bigr)-\tfrac12|R| .
+\end{equation}
+There are $87$ pairs $(I,K)$ with $IK\le25$, and there are $428$ triples $(I,K,J)$ with $IK>25$ and $(I+J)(K+J)\le108$. So $|R|=87t^2$, and the sets $E_j$ have together $428t^3$ elements.
+
+Let $s_c=155+\sum_{i<c}(a_i-87)$. The table gives the values $155$, $68$, $34$, $16$, $5$, $0$, $0$, $0$, $0$, $3$, $2$, $1$, $4$, $5$, $4$, $5$, $4$, $5$, $7$, $6$, $6$, $7$, $6$ for $c=0,\dots,22$, and $a_c\ge87$ for $c\ge22$. So $s_c\ge0$ for all $c$. Now
 \[
-\Psi(p)\ =\ t^2\bigl((t-r)\,g(c)+r\,g(c+1)\bigr)\ \ge\ t^2(\alpha p-\beta t)
+\Psi(p)\ =\ \tfrac{87}2\,t^2(p-1)-\tfrac{651}2\,t^3+\tfrac t2\Bigl((t-r)(t-r+1)\,s_c+\bigl(t(t-1)+2r(t-r+1)\bigr)s_{c+1}+r(r-1)\,s_{c+2}\Bigr)
 \]
-by~\eqref{line}. Since $\sum_vp_v=\sum_vq_v=e$, the claim follows.
+for $p=ct+r$ with $0\le r\le t$. For $p=0$ both sides are $-214t^3$, for $r=t$ the right-hand side is the same as for $c+1$ and $r=0$, and the step from $r$ to $r+1$ follows from~\eqref{step} and $a_c-87=s_{c+1}-s_c$. The bracket is not negative, and this proves~\eqref{psi}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{allgraphs}]
-The file \file{Table.lean} of the formal proof (Section~\ref{sec:formal}) contains integers that satisfy~\eqref{table} and~\eqref{line} with $J=46$, $\alpha=6144$ and $\beta=546231$. More precisely, it contains the numbers $h_i+6144$ and $v_{m,i}-v_{m,0}$ for $i\le330$. For $i\ge330$ the sequences are constant, and there are only three different sequences $v_m$, for $m\le14$, for $15\le m\le28$ and for $m\ge29$, with $v_{m,0}=-22024$, $-7475$ and $-2581$. The numbers were found by solving a linear program and rounding the solution. All conditions are checked in integers.
-
-Let $A=2\alpha=12288$ and $B=2\beta=1092462$. By Lemma~\ref{tab}, $\cre(G)\ge At^2e-Bt^3n$ for all integers $t\ge0$. Let $s=\frac{2Ae}{3Bn}$ and $t=\lfloor s\rfloor$. Then $At^2e-Bt^3n=\frac12Bn\,t^2(3s-2t)$. With $\delta=s-t<1$ we have $s^3-t^2(3s-2t)=3t\delta^2+\delta^3\le3s$. Therefore
+For $e\le2n$ the right-hand side of the theorem is not positive. For $2n\le e\le20n$, Theorem~\ref{lemma} gives $\nu_1(G)\ge e(e-n)(e-2n)/(6n^2)$, and
 \[
-\cre(G)\ \ge\ \tfrac12Bn\,(s^3-3s)\ =\ \frac{4A^3}{27B^2}\cdot\frac{e^3}{n^2}-Ae ,
+\frac{e(e-n)(e-2n)}{6n^2}-0.23\,\frac{e^3}{n^2}+\frac{2e^2}n\ =\ \frac e{300\,n^2}\bigl(450\,en+100\,n^2-19\,e^2\bigr)\ \ge\ 0 .
 \]
-and $4A^3/(27B^2)=0.2303\dots$
+Now let $e\ge20n$. Let $z=\frac en-1\ge19$ and $s=\frac{58}{651}\,z$, and let $t\ge1$ be an integer with $|s-t|\le\frac12$. With $\delta=s-t$ we have $t^2(3s-2t)=s^3-3s\delta^2+2\delta^3\ge s^3-\frac34s-\frac14$. So Lemma~\ref{tab} gives
+\[
+\frac{\cre(G)}n\ \ge\ 87\,t^2z-651\,t^3\ =\ \tfrac{651}2\,t^2(3s-2t)\ \ge\ \tfrac{651}2\bigl(s^3-\tfrac34s-\tfrac14\bigr)\ \ge\ 0.23\,z^3-22z-82 ,
+\]
+because $\frac{651}2\bigl(\frac{58}{651}\bigr)^3=0.2301\dots$. This is at least $0.23\,(z+1)^3-2(z+1)^2$, since the difference $1.31z^2-18.69z-80.23$ is positive for $z\ge19$.
 \end{proof}
 
-Larger tables give slightly larger constants. Numerical experiments suggest that this method cannot give more than about $0.24$.
+Larger numbers instead of $25$ and $108$ can give slightly larger constants. For example, $36$ and $162$ give the constant $0.2326$ in the same way. Numerical experiments suggest that bounds of this kind, in which every product $x(ab)\,y(ab)$ is estimated separately, cannot give more than about $0.24$.
 
 \section{Triangle-free graphs}\label{sec:triangle}
 \begin{theorem}\label{triangle}
@@ -668,7 +701,9 @@ where the last step uses $k\ge2$ and $\mu\ge1$. The claim follows.
 \section{Optimal drawings}\label{sec:optimal}
 Which $k$-page drawings of $K_n$ have $Z_k(n)$ crossings? In this section we place the vertices on a circle, as the corners of a regular $n$-gon. The \emph{sides} of the $n$-gon do not cross any other edge, so they can lie on any page. The other edges are called \emph{diagonals}. We say that two drawings are \emph{equivalent} if one of them is obtained from the other by rotations and reflections of the circle, by permuting the pages and by changing the pages of sides.
 
-\subsection{Is the optimal drawing unique?}
+In Sections~\ref{sec:unique} and~\ref{sec:two} we look at two special cases: $k$ divides~$n$, and $k=2$. Theorem~\ref{more} in Section~\ref{sec:more} describes all optimal drawings for $n\ge3k$. It contains these two cases, and we prove everything together in Section~\ref{sec:more}. The proof is based on three lemmas about a single page in Section~\ref{sec:page}.
+
+\subsection{Is the optimal drawing unique?}\label{sec:unique}
 \begin{theorem}\label{optimal}
 Let $k\ge2$ and $n>2k$.
 \begin{enumerate}
@@ -687,62 +722,49 @@ For $k=2$ and even $n$ the uniqueness was proved by \'Abrego et al.\ \cite[Secti
 Let $r=\lfloor\frac nk\rfloor$. We order the blocks in Section~\ref{upper} such that a page $P$ with $r+1$ classes is followed by a page $P'$ with $r$ classes. Let $C$ be the last class of $P$. If we move all edges of $C$ to $P'$, we get another drawing as in Section~\ref{upper}, and it also has $Z_k(n)$ crossings. Edges of the same class do not cross. So if we move only the edges in a subset $X$ of $C$, the number of crossings changes by $\sum_{f\in X}\delta(f)$, where $\delta(f)$ is the change if we move only $f$. No drawing has fewer than $Z_k(n)$ crossings, so $\delta(f)\ge0$ for all $f\in C$. Since $\sum_{f\in C}\delta(f)=0$, we have $\delta(f)=0$ for all $f\in C$.
 \end{proof}
 
-It remains to prove~(a). The drawings with $\frac nk$ consecutive classes on every page have $Z_k(n)$ crossings by Section~\ref{upper}. For the other direction we use the following notation until the end of the proof. Let $k\ge2$ be a divisor of $n$ with $n\ge3k$, and let $m=\frac nk-1$. Then $m\ge2$ and $n=k(m+1)\ge2m+2$. Let $D$ be a drawing of $K_n$ with $Z_k(n)$ crossings, and let $G$ be the graph formed by the diagonals on one page of $D$. We can leave out the sides, because they have weight $0$ and no crossings.
+\subsection{One page}\label{sec:page}
+In this section, $G$ is a graph whose vertices are the $n$ corners of the polygon and whose edges are diagonals, and $M$ is an integer with $3\le M\le\frac{n-1}2$ such that there is equality in Theorem~\ref{one} for $G$ and~$M$. Later $G$ will be the graph formed by the diagonals on one page of a drawing of $K_n$ with $Z_k(n)$ crossings. We can leave out the sides, because they have weight $0$ and no crossings. In Section~\ref{lower} we used Theorem~\ref{one} with the number $m=\lfloor\frac{n-1}k\rfloor$. So there is equality for every page and $M=m$. If $k\ge3$ divides $n$, then $m+1=\frac nk\le\frac{n-1}2$, and since the summand for $j=\frac nk$ is~$0$, we get the same lower bound with $m+1$ instead of~$m$. So in this case there is also equality for every page and $M=\frac nk$.
 
-The next three lemmas are about this graph $G$. Lemma~\ref{equal} says what equality in Theorem~\ref{one} means for a pair of vertices. Lemma~\ref{gap} shows that there can be a gap between two neighbours of a vertex $a$ only if few vertices lie outside of this gap. Lemma~\ref{grow} shows that a diagonal $ab$ in $G$ forces many other diagonals of the classes $a+b-m,\dots,a+b$ to be in $G$ if $a$ has no neighbours on one side of it. In the proof of Theorem~\ref{optimal}(a) we find such a diagonal and conclude that $G$ consists of the diagonals of these $m+1$ consecutive classes.
-
-For two vertices $a$ and $b$ let $(a,b)$ be the set of vertices that we meet between $a$ and $b$ if we go clockwise from $a$ to $b$. We also write $[a,b)=\{a\}\cup(a,b)$, $(a,b]=(a,b)\cup\{b\}$ and $[a,b]=\{a\}\cup(a,b)\cup\{b\}$.
+For two vertices $a$ and $b$ let $(a,b)$ be the set of vertices that we meet between $a$ and $b$ if we go clockwise from $a$ to $b$. We also write $[a,b)=\{a\}\cup(a,b)$, $(a,b]=(a,b)\cup\{b\}$ and $[a,b]=\{a\}\cup(a,b)\cup\{b\}$. We write $a\sim b$ if $ab\in G$.
 
 \begin{lemma}\label{equal}
 Let $a\ne b$ be two vertices, and let the set $(b,a)$ be divided into two sets $S$ and $T$ of consecutive vertices such that $S$ comes first if we go clockwise from $b$ to $a$. The sets may be empty. Let $x$ be the number of neighbours of $a$ in $S$ and $y$ the number of neighbours of $b$ in $T$, and let $z=0$ if $ab\in G$ and $z=|(a,b)|$ otherwise.
 \begin{enumerate}
-\item[\textup{(a)}] If $x>0$, $y>0$ and $z<m$, then $x+y+z\le m$.
-\item[\textup{(b)}] If $x<|S|$ and $y<|T|$, then $x+y+z\ge m$.
+\item[\textup{(a)}] If $x>0$ and $y>0$, then $x+y+z\le M$.
+\item[\textup{(b)}] If $x<|S|$ and $y<|T|$, then $x+y+z\ge M-1$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-The lower bound in Section~\ref{lower} uses Theorem~\ref{one} with our number $m$. Hence there is equality in Theorem~\ref{one} for every page and $m$. If $k\ge3$, then $m+1\le\frac{n-1}2$, and since the summand for $j=m+1=\frac nk$ is $0$, we get the same lower bound with $m+1$ instead of $m$. So there is equality for $m+1$, too. By the proof of Theorem~\ref{one}, the second inequality in~\eqref{two} is then an equality for all $i\le m$, and the first one is an equality for $i=m$. If $k=2$, then $n=2m+2$, the level $m=\frac{n-2}2$ is the middle one, and up to sides the two pages are $G$ and $\co$. For both of them, the second inequality in~\eqref{two} is an equality for all $i<m$, and the first one is an equality for $i=m$. In both cases it follows that Lemma~\ref{levels}(a) holds with equality for $G$ and $i=m$, and that Lemma~\ref{levels}(b) holds with equality for $G$ and all $i\le m$.
+Let $h=\lfloor\frac{n-2}2\rfloor$. By the proof of Theorem~\ref{one}, the second inequality in~\eqref{two} is an equality for all $i<M$, and the first one is an equality for $M\le i\le h$. So Lemma~\ref{levels}(b) holds with equality for $G$ and all $i<M$, and for $\co$ and all $i\le h$, and Lemma~\ref{levels}(a) holds with equality for $G$ and $M\le i\le h$. The numbers $\cre(G)$ and $w_M(f)$ do not depend on the point where we cut the circle to get the spine. So we can cut it between $S$ and $T$. Then $a<b$, the numbers $x,y,z$ are those from~\eqref{L}, and there are $|T|$ vertices before $a$ and $|S|$ vertices after $b$.
 
-The numbers $\cre(G)$ and $w_m(f)$ do not depend on the point where we cut the circle to get the spine. So we can cut it between $S$ and $T$. Then $a<b$, the numbers $x,y,z$ are those from~\eqref{L}, and there are $|T|$ vertices before $a$ and $|S|$ vertices after $b$. In the proof of Lemma~\ref{levels}(a), the only inequality is $\min\{y,\posn{i-x-z}\}\le\min\{y,\posn{i-z}\}$. For $i=m$ it is an equality. If $x,y>0$ and $z<m$, then $\posn{m-x-z}<\posn{m-z}$, and equality is only possible if $y\le m-x-z$. This is~(a). In the proof of Lemma~\ref{levels}(b), inequality~\eqref{convex} is an equality for all $i\le m$. Under the assumptions of~(b), the numbers $u(ab)$ and $v(ab)$ are both larger than $L(ab)=x+y+z$. For $i=\min\{u(ab),v(ab),m\}$ the left-hand side of~\eqref{convex} is $0$. So the right-hand side is $0$, too, and we get $i\le L(ab)$ and hence $m\le L(ab)$.
+(b) In the proof of Lemma~\ref{levels}(b), inequality~\eqref{convex} is an equality for all $i<M$. Under our assumptions, the numbers $u(ab)$ and $v(ab)$ are both larger than $L(ab)=x+y+z$. For $i=\min\{u(ab),v(ab),M-1\}$ the left-hand side of~\eqref{convex} is $0$. So the right-hand side is $0$, too, and we get $i\le L(ab)$ and hence $M-1\le L(ab)$.
+
+(a) For $\co$, the three numbers are $|S|-x$, $|T|-y$ and $|(a,b)|-z$. Since $x,y>0$, we can argue as in~(b), now for all $i\le h$, and get $n-2-(x+y+z)\ge h$. If $n=2M+1$, then this is~(a). Otherwise $M\le h$, and we see that $z<h$. In the proof of Lemma~\ref{levels}(a), the only inequality is $\min\{y,\posn{i-x-z}\}\le\min\{y,\posn{i-z}\}$. For $M\le i\le h$ it is an equality. If also $z<i$, then $\posn{i-x-z}<\posn{i-z}$, and so $y\le i-x-z$. For $z\ge M$ and $i=z+1$ this is impossible. So $z<M$, and $i=M$ gives~(a).
 \end{proof}
 
-We write $a\sim b$ if $ab\in G$. In the following we apply Lemma~\ref{equal} to several pairs $a,b$ with $z\le1$. We only give the pair and the sets $S$ and $T$; note that $x$ is the number of neighbours of the \emph{first} vertex of the pair in $S$.
+In the following we apply Lemma~\ref{equal} to several pairs $a,b$. We only give the pair and one of the sets $S$ and $T$; note that $x$ is the number of neighbours of the \emph{first} vertex of the pair in~$S$. For the pair $v-1,v$ with $S=\{v+1\}$ we see that the number $\deg(v)$ of neighbours of $v$ in $G$ satisfies
+\begin{equation}\label{pole}
+\deg(v)\le M-1\ \text{ if }v-1\sim v+1,\qquad\deg(v)\ge M-1\ \text{ if }v-1\not\sim v+1 .
+\end{equation}
 
 \begin{lemma}\label{gap}
-Let $\beta$ and $\gamma$ be neighbours of $a$ such that $\beta$ comes first if we go clockwise from $a$. If $(\beta,\gamma)$ is not empty and contains no neighbour of $a$, then $\gamma$ is adjacent to all vertices in $(a,\beta)$, and $|(a,\beta)|+|(\gamma,a)|\le m-1$.
+Let $\beta$ and $\gamma$ be neighbours of $a$ such that $\beta$ comes first if we go clockwise from $a$. Suppose that $(\beta,\gamma)$ is not empty and contains no neighbour of $a$, and that $(a,\beta)$ and $(\gamma,a)$ contain at least two vertices each. Then $|(a,\beta)|+|(\gamma,a)|\le M-1$.
 \end{lemma}
 \begin{proof}
-Let $y_0$ be the number of neighbours of $\beta$ in $(\gamma,a)$. For the pair $a,\beta$ with $S=(\beta,\gamma]$ and $T=(\gamma,a)$ we have $x=1<|S|$. So $y_0\le m-1$, and $y_0\ge m-1$ or $y_0=|(\gamma,a)|$. For the same pair with $S=(\beta,\gamma)$ and $T=[\gamma,a)$ we have $x=0<|S|$. So $\beta$ has at least $m$ neighbours in $[\gamma,a)$ or is adjacent to all these vertices. In both cases $\beta\sim\gamma$. By symmetry, the number $x_0$ of neighbours of $\gamma$ in $(a,\beta)$ is $m-1$ or $|(a,\beta)|$. Since $a\beta$ and $a\gamma$ are diagonals and $m\ge2$, we have $x_0,y_0\ge1$. Now the pair $\beta,\gamma$ with $S=(\gamma,a]$ and $T=(a,\beta)$ gives $(y_0+1)+x_0\le m$. So $x_0$ and $y_0$ are smaller than $m-1$. Hence $x_0=|(a,\beta)|$ and $y_0=|(\gamma,a)|$, and the claim follows.
+Let $x_0$ be the number of neighbours of $\gamma$ in $(a,\beta)$ and $y_0$ the number of neighbours of $\beta$ in $(\gamma,a)$. The pair $a,\beta$ with $S=(\beta,\gamma]$ has $x=1<|S|$. So $y_0\ge M-2$ or $y_0=|(\gamma,a)|$. For $S=(\beta,\gamma)$ we have $x=0<|S|$. So $\beta$ has at least $M-1$ neighbours in $[\gamma,a)$ or is adjacent to all these vertices. By symmetry, the same holds for $\gamma$ and $x_0$. If $\beta\not\sim\gamma$, then $x_0,y_0\ge M-1$, and the pair $\beta,\gamma$ with $S=(\gamma,a]$ contradicts Lemma~\ref{equal}, because $x=y_0+1$ and $y=x_0$. So $\beta\sim\gamma$, and since $x_0,y_0>0$, the same pair gives $x_0+y_0\le M-1$. If $M\ge4$, then $x_0,y_0\ge2$. So $x_0,y_0\le M-3$, and hence $x_0=|(a,\beta)|$ and $y_0=|(\gamma,a)|$. This proves the lemma for $M\ge4$.
+
+Now let $M=3$. We show that then the situation of the lemma is impossible. We have seen that $\beta\sim\gamma$ and $x_0=y_0=1$. Let $u\in(\beta,\gamma)$. The pair $a,u$ with $S=(u,\gamma]$ has $x=1$ and $z=|(a,u)|\ge3$. So $y=0$, that is, $u$ has no neighbour in $(\gamma,a)$. By symmetry, $u$ has no neighbour in $(a,\beta)$ either. Now we take the pair $\beta-1,\beta+1$ with $S=(\beta+1,\gamma]$. Here $y=0$ and $z=1$, and so $x\ge1$. Only $\gamma$ can be a neighbour of $\beta-1$ in~$S$. So $\beta-1$ is the only neighbour of $\gamma$ in $(a,\beta)$. By symmetry, $\gamma+1$ is the only neighbour of $\beta$ in $(\gamma,a)$.
+
+Hence $\gamma$ with its neighbours $a$ and $\beta-1$ also satisfies the assumptions of the lemma, and so does $\beta$ with its neighbours $\gamma+1$ and~$a$. So we can use everything that we have shown for $a,\beta,\gamma$ also for $\gamma,a,\beta-1$ and for $\beta,\gamma+1,a$. We get $a-1\sim\beta-1$ from the first triple and $\gamma+1\sim a$ from the second one. Now the pair $a-1,a$ with $S=(a,\beta-1]$ contradicts Lemma~\ref{equal}, because $x\ge1$, and $a$ has the three neighbours $\beta$, $\gamma$ and $\gamma+1$ in~$T$.
 \end{proof}
 
-\begin{lemma}\label{grow}
-Let $a\sim b$, and suppose that $a$ has no neighbour in $(b,a)$.
-\begin{enumerate}
-\item[\textup{(a)}] We have $b\sim a-i$ for $1\le i\le m$ with $i<|(b,a)|$.
-\item[\textup{(b)}] If $|(b,a)|\ge3$ and $|(a,b)|\ge m-2$, then $a-1\sim b+1$, and $a-1$ has no neighbour in $(b+1,a-1)$.
-\item[\textup{(c)}] If $b$ has no neighbour in $(a,b)$, then $a-j\sim b-i$ for all $i,j\ge1$ with $i+j\le m$, $i<|(a,b)|$ and $j\le|(b,a)|$.
-\end{enumerate}
+We call a diagonal \emph{long} if there are at least two vertices on both sides of it, and \emph{short} otherwise. So the short diagonals are the diagonals $\{v-1,v+1\}$.
+
+\begin{lemma}\label{next}
+If $a\sim b$ and $ab$ is long, then $a-1\sim b$ or $a\sim b+1$.
 \end{lemma}
 \begin{proof}
-(a) Take the pair $a,b$ with $T=\{a-i,\dots,a-1\}$. Then $S\ne\emptyset$ and $x=0$. If $b$ were not adjacent to all vertices in $T$, then we would have $m\le y<|T|=i$.
-
-(b) By~(a), $b\sim a-1$. The set $(b,a-2)$ is not empty, and $a-2\not\sim a$. We first show that $a-1$ has a neighbour in $(b,a-2)$. Otherwise the pair $a-2,a-1$ with $S=(a-1,b]$ and $T=(b,a-2)$ shows that $a-2$ has at least $m$ neighbours in $(a,b]$, and hence at least $m-1$ neighbours in $(a,b)$. This contradicts Lemma~\ref{equal}(a) for the pair $a-2,a$ with $S=(a,b)$ and $T=[b,a-2)$, because here $z=1$ and $y\ge1$. Let $b_1$ be the first neighbour of $a-1$ in $(b,a-2)$. If $b_1\ne b+1$, then we can apply Lemma~\ref{gap} to $a-1$ and its neighbours $b$ and $b_1$, and we get $b_1\sim a$. This is a contradiction, so $a-1\sim b+1$. The pair $a-2,a$ with $S=(a,b]$ and $T=(b,a-2)$ has $y=0$ and $z=1$. So $a-2$ has at least $m-1$ neighbours in $(a,b]$, or it is adjacent to all these vertices, and then the same is true since $|(a,b]|\ge m-1$. Now the pair $a-2,a-1$ with $S=(a-1,b]$ and $T=(b,a-2)$ shows that $a-1$ has at most one neighbour in $(b,a-2)$. This is $b+1$.
-
-(c) Take the pair $b,a-j$ with $S=(a-j,b-i)$ and $T=\{b-i,\dots,b-1\}$. We have $z=0$, since $b\sim a-j$ by~(a) or $a-j=b+1$. By~(a), the neighbours of $b$ in $S$ are $a-j+1,\dots,a$. So $x=j<|S|$. If $a-j$ were not adjacent to all vertices in $T$, then we would have $m-j\le y<|T|=i$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{optimal}\textup{(a)}]
-We call a vertex $v$ a \emph{pole} if $v-1\sim v+1$. We first show that there are poles, but that not all vertices are poles. The pair $v,v+1$ with two non-empty sets $S$ and $T$ shows that $G$ has edges. Let $ab$ be a diagonal in $G$ for which $|(a,b)|$ is as small as possible. If $|(a,b)|\ge2$, then the pair $b,a$ with two non-empty sets $S$ and $T$ has $x=y=z=0$, which is impossible. So $|(a,b)|=1$, and there is a pole. Now suppose that all vertices are poles. Let $\lambda(v)$ be the number of neighbours of $v$ in $(v+m,v)$. It is positive because of $v-2$. Let $x_v$ be the number of neighbours of $v-1$ in $(v,v+m]$. It is positive because of $v+1$. The pair $v-1,v$ with $S=(v,v+m]$ gives $x_v+\lambda(v)\le m$. Now take the pair $v-1,v+1$ with $S=(v+1,v+m]$ and $T=(v+m,v-1)$. Here $x=x_v-1<m-1=|S|$. In $T$ lie at most $\lambda(v+1)\le m-1$ neighbours of $v+1$, since $v-1\notin T$ is a neighbour of $v+1$, too, and $|T|=n-m-2\ge m$. So $x_v-1+\lambda(v+1)\ge m$, and hence $\lambda(v+1)\ge\lambda(v)+1$. This cannot hold for all $v$.
-
-So we can choose a vertex $a$ that is not a pole such that $a+1$ is a pole. Let $d$ be the number of neighbours of $a$, and let $b$ be the last neighbour of $a$ if we go clockwise from $a$. The pair $a-1,a$ with $S=\{a+1\}$ and $T=(a+1,a-1)$ has $x=0$ and $|T|=n-3\ge m$, so $d\ge m$. By Lemma~\ref{gap} and since $a+1$ is a pole, the neighbours of $a$ are $a+2,a+3,\dots,b$, because otherwise $a$ would have at most $m-1$ neighbours. So $|(a,b)|=d$ and $|(b,a)|=n-2-d$. We show that $d\le m+1$ and that $b$ has no neighbour in $(a,b)$.
-
-Let $c=a+m+1$. This is the $m$-th neighbour of $a$. The pair $a,a+1$ with $S=(a+1,c]$ and $T=(c,a)$ has $x=m$, so $a+1$ has no neighbour in $(c,a)$. The pair $a-1,a+1$ with $S=(a+1,c]$ and $T=(c,a-1)\ne\emptyset$ has $y=0$ and $z=1$, so $a-1$ has at least $m-1$ neighbours in $(a+1,c]$. Now the pair $a-1,a$ with $S=(a,c]$ and $T=(c,a-1)$ gives $(m-1)+(d-m)\le m$ or $d=m$. In both cases $d\le m+1$, and hence $|(b,a)|\ge n-m-3\ge m-1$.
-
-Next we show that $b\not\sim a+1$. If $d=m+1$, then $b\in(c,a)$, and we already know this. If $d=m$, then $|(b,a)|\ge m\ge2$. The pair $a-1,a$ with $S=(a,b)$ and $T=[b,a-1)$ has $x<|S|$ and $y=1<|T|$, so $a-1$ has at least $m-1$ neighbours in $(a+1,b)$. By Lemma~\ref{equal}(a) for the pair $a-1,a+1$ with $S=(a+1,b)$ and $T=[b,a-1)$, where $z=1$, the vertex $a+1$ has no neighbour in $[b,a-1)$. If $b$ had a neighbour in $(a,b)$, then we could apply Lemma~\ref{gap} to $b$, its neighbour $a$ and its first neighbour $b'$ in $(a,b)$, and we would get $|(b,a)|+|(b',b)|\le m-1$. This is impossible since $|(b',b)|\ge1$.
-
-So $a\sim b$, the vertex $a$ has no neighbour in $(b,a)$, $b$ has no neighbour in $(a,b)$, $|(a,b)|\ge m$ and $|(b,a)|\ge m-1$. We claim that $G$ contains all diagonals of the $m+1$ classes $a+b-m,\dots,a+b$. If we apply Lemma~\ref{grow}(b) again and again, starting with $a,b$ and with $b,a$, then we obtain all diagonals of class $a+b$. By Lemma~\ref{grow}(a) for these diagonals, $G$ also contains all diagonals of the classes $a+b-i$ with $1\le i\le m$ that have both ends in $[b,a]$ or both ends in $[a,b]$. The other diagonals of these classes have the form $\{a-j,b-i\}$ with $i,j\ge1$ and $i+j\le m$, and they are in $G$ by Lemma~\ref{grow}(c).
-
-Thus every page contains all diagonals of $m+1=\frac nk$ consecutive classes. Every class contains at least one diagonal, and a diagonal lies on only one page. So the $k$ blocks of $m+1$ classes that we get for the $k$ pages are disjoint. Together they contain all $n=k(m+1)$ classes, and hence every page contains only the diagonals of its block.
+Otherwise the pair $a,b$ with $T=\{a-1\}$ has $x<|S|$ and $y=z=0$. So $a$ has at least $M-1$ neighbours in $(b,a-1)$. Let $\gamma$ be the first of them. Then $(b,\gamma)$ is not empty, and $(\gamma,a)$ contains $a-1$ and at least $M-2$ neighbours of $a$. Hence $|(a,b)|+|(\gamma,a)|\ge M+1$, and this contradicts Lemma~\ref{gap} with $\beta=b$.
 \end{proof}
 
 \subsection{Two pages}\label{sec:two}
@@ -789,58 +811,7 @@ Let $n=2m+1\ge7$.
 \caption{The two pages of a drawing of $K_{11}$ with $Z_2(11)=100$ crossings, without the sides. Thin lines: the classes $1,\dots,5$ on the first page and the classes $7,\dots,10$ on the second page. Thick lines: the classes $0$ and $6$. On the first page they do not cross. The dashed diagonal $\{6,8\}$ belongs to class $3$. It can lie on the second page because both thick diagonals at the vertex $7$ lie on the first page.}\label{figtwo}
 \end{figure}
 
-Figure~\ref{figtwo} shows an example. The proof will show that there is at most one exception in~(iii). For $n=7,9,11,13,15$ there are $4$, $9$, $25$, $58$ and $142$ drawings up to equivalence, and in general about $(3n-11)2^{(n-11)/2}$. The numbers in~(b) agree with those that \'Abrego et al.\ found by computer for all odd $n$ from $7$ to $37$ \cite[Table~1]{AAFRS1}. For odd $n$ they had proved that up to equivalence the pages of all but $\frac52(n-5)$ diagonals are determined, and that there are at least $2^{(n-5)/2}$ drawings \cite[Section~4]{AAFRS1}.
-
-The proof of~(a) has three steps. As in Lemma~\ref{equal}, equality in Theorem~\ref{one} gives a condition for every pair of vertices. With this condition we find two axes that are almost orthogonal, and the pages of almost all diagonals that cross one of them are determined. The other diagonals have both ends in one of the four arcs between the axes, and for them we count crossings.
-
-\begin{proof}[Proof of Theorem~\ref{twopages}\textup{(a)}]
-Let $D$ be a drawing with $Z_2(n)$ crossings. The sides can lie on either page, so we only consider the diagonals. We call the diagonals on the two pages red and blue. At first, the two colours play the same role. Let $\lambda(f)$ be the number of vertices on the shorter side of a diagonal $f$. The diagonals of class $2c$ are $\{c-i,c+i\}$ with $1\le i<m$, and they have $2i-1$ vertices on one side and $2(m-i)$ on the other. So for every $l\in\{1,\dots,m-1\}$, every class contains exactly one diagonal $f$ with $\lambda(f)=l$.
-
-\emph{Equality.} In Section~\ref{lower} we used Theorem~\ref{one} with our number $m$, so there is equality for both pages. Since $n-2=2m-1$, the proof of Theorem~\ref{one} uses only the second inequality in~\eqref{two}, for all $i<m$. So for both pages, Lemma~\ref{levels}(b) holds with equality for all $i<m$. Let $a,b,S,T$ and $x,y,z$ be as in Lemma~\ref{equal}, for one of the two pages. For the other page, these three numbers are $|S|-x$, $|T|-y$ and $|(a,b)|-z$. If $x,y>0$, then their sum is at least $m-1$, by the proof of Lemma~\ref{equal}(b) with $m-1$ instead of $m$. All six numbers together have the sum $n-2=2m-1$. So for both pages we have
-\begin{equation}\label{star}
-x+y+z\le m\qquad\text{if }x>0\text{ and }y>0 .
-\end{equation}
-
-\emph{The longest diagonals.} The diagonals with $\lambda=m-1$ are the diagonals $\{v,v+m\}$. They do not all have the same colour. To see this, suppose that all of them are red. There are blue diagonals, because otherwise the pair $0,1$ with $S=(1,m]$ contradicts~\eqref{star}. Let $uw$ be a blue diagonal for which $l=\lambda(uw)$ is as large as possible, and let $(u,w)$ be its shorter side. Then $l\le m-2$. All diagonals with $\lambda>l$ are red, and so $u$ is joined by red diagonals to the $2(m-1-l)$ vertices in $(w,u-l-1)$, and $w$ to $u-1$. For the red page and the pair $u,w$ with $S=(w,u-l-1)$ we get $x+y+z\ge2(m-1-l)+1+l>m$. This is a contradiction.
-
-The diagonals $\{v,v+m\}$ form a cycle $0,m,2m,3m,\dots$ through all vertices. Since both colours occur on this cycle, there is a vertex $v$ such that $\{v,v+m\}$ is red and $\{v,v-m\}$ is blue. We choose this vertex as $0$. So $\{0,m\}$ is red and $\{0,-m\}$ is blue.
-
-\emph{An axis.} We claim that for $1\le i,j\le m$
-\begin{equation}\label{axis}
-\{i,-j\}\text{ is red if }i>j\text{, and blue if }i<j .
-\end{equation}
-Our assumption does not change if we reflect the circle by $v\mapsto-v$ and exchange the colours. So we only have to prove the first part of~\eqref{axis}, and the second part is its mirror image. First let $i=m$. If $\{m,-j\}$ is blue for some $j<m$, then we have $x=1$, $y\ge1$ and $z=m-1$ for the blue page and the pair $0,m$ with $S=\{-m\}$. This contradicts~\eqref{star}. So~\eqref{axis} holds for $i=m$, and by reflection also for $j=m$. Now suppose that $\{i,-j\}$ is blue for some $i>j$, and for this $j$ let $i$ be as large as possible. Then $i<m$, and $-j$ is joined to $i+1,\dots,m$ by red diagonals. If $i$ had a red neighbour in $\{-(j+1),\dots,-m\}$, then we would have $x=m-i$, $y\ge1$ and $z=i+j-1$ for the red page and the pair $-j,i$ with $S=(i,m]$, and the sum would be at least $m+j$. So $i$ is joined to $-j,\dots,-m$ by blue diagonals. The vertex $-m$ is joined to $0,\dots,i-1$ by blue diagonals. For the blue page and the pair $i,-m$ with $T=[0,i)$ this gives $x\ge m-j$ and $y=i$, and the sum is larger than $m$. This is a contradiction.
-
-\emph{A second axis.} The class of $\{i,-j\}$ is $i-j$. By~\eqref{axis} and the choice of $0$, the diagonals with $\lambda=m-1$ are red in the classes $1,\dots,m$ and blue in the classes $m+1,\dots,2m$. If the one in class $0$ is red, then we exchange the colours and choose the vertex $0$ again. Now exactly $m$ of the diagonals with $\lambda=m-1$ are red, and so the one in class $0$ is blue. Let $q$ be the vertex with $2q=m+1$. The diagonals $\{q,q+m\}$ and $\{q,q-m\}$ belong to the classes $0$ and $1$. So the first is blue and the second is red, and we can apply~\eqref{axis} to $q$ with exchanged colours: for $1\le i,j\le m$, the diagonal $\{q+i,q-j\}$ is blue if $i>j$, and red if $i<j$. Its class is $m+1+i-j$.
-
-We measure positions on the circle by real numbers modulo~$n$, such that every vertex $v$ has the position $v$. The points $0$, $\frac n2$, $q$ and $q+\frac n2$ divide the circle into four closed arcs. If the ends of a diagonal do not lie in the same arc, then it has the form $\{i,-j\}$ or $\{q+i,q-j\}$ with $1\le i,j\le m$. So we have shown that such a diagonal is red if it belongs to one of the classes $1,\dots,m$, and blue if it belongs to one of the classes $m+2,\dots,2m$. The two arcs that go clockwise from $0$ or $\frac n2$ to $q$ or $q+\frac n2$ have length $\frac{m+1}2$, and the other two have length $\frac m2$. The ends $a$ and $b$ of a diagonal have distance at least $2$. So if they lie in the same arc, then the class $a+b$ is one of $2,\dots,m-1$ for the first two arcs, and one of $m+3,\dots,2m-1$ for the other two. We call these arcs red and blue.
-
-\emph{The number of crossings.} Let $D_0$ be the drawing in which the diagonals of the classes $1,\dots,m$ are red and all others are blue. It is one of the drawings in Section~\ref{upper} and has $Z_2(n)$ crossings. We have seen that we get $D$ from $D_0$ if we change the colours of a set $X$ of diagonals of the classes $0$ and $m+1$ and of a set $W$ of diagonals of other classes, each of which has both ends in the same arc. From now on, $X$ and $W$ can be any sets of this kind, and we count the crossings of $D$.
-
-First we change the colours of the diagonals in $X$, one after the other. In $D_0$, the classes $m+1$ and $0$ are the first and the last class on the blue page. So a single change does not change the number of crossings, see the proof of Theorem~\ref{optimal}(b). But if we have already changed the colours of $s$ diagonals that cross $f\in X$, then the change of $f$ adds $2s$ crossings. So in total we add two crossings for every pair of crossing diagonals in $X$.
-
-Next we change the colour of a diagonal $f\in W$. Let $l\ge1$ be the number of vertices between its ends in the arc. Only diagonals at these vertices $v$ can cross $f$. First let $f$ lie in a red arc. Then $2v$ is one of the classes $2,\dots,m-1$, and there are no diagonals at $v$ in the classes $2v-1$, $2v$ and $2v+1$. So in $D_0$ there are $m-3$ red and $m+1$ blue diagonals at $v$. Of the red ones, $l-1$ do not cross $f$, because their other end is an end of $f$ or lies between the ends of $f$. Hence in $D_0$, the number of blue diagonals that cross $f$ exceeds the number of red ones by $l(l+3)$. The changes in $X$ reduce this difference by at most $4l$, because $X$ contains at most two diagonals at $v$. So the change of $f$ adds at least $l(l-1)$ crossings, and it adds no crossings if and only if $l=1$ and $X$ contains both diagonals of the classes $0$ and $m+1$ at $v$. In a blue arc, $2v$ is one of the classes $m+3,\dots,2m-1$, and in the same way we see that the change of $f$ adds at least $l(l+1)$ crossings. If two diagonals in $W$ cross, then they lie in the same arc and had the same colour before, and as above they add two more crossings. So $D$ has $Z_2(n)$ crossings if and only if no two diagonals in $X$ cross, no two diagonals in $W$ cross, and
-\begin{equation}\label{short}
-\begin{minipage}{.85\linewidth}
-every diagonal in $W$ has the form $\{v-1,v+1\}$ and belongs to one of the classes $2,\dots,m-1$, and both diagonals of the classes $0$ and $m+1$ at $v$ belong to $X$.
-\end{minipage}
-\end{equation}
-The ends of a diagonal $\{v-1,v+1\}$ of one of these classes always lie in the same red arc. So~(a) follows if we show that no two diagonals in $W$ cross if~\eqref{short} holds and no two diagonals in $X$ cross. We even show that $W$ has at most one element in this case. For this we use the following fact.
-\begin{equation}\label{lam}
-\begin{minipage}{.85\linewidth}
-A diagonal $f$ of class $0$ and a diagonal $g$ of class $m+1$ cross if and only if $\lambda(f)+\lambda(g)\ge m$.
-\end{minipage}
-\end{equation}
-To see this, note that the ends of $f$ have distance $\frac12(\lambda(f)+1)\le\frac m2$ from one of the points $0$ and $\frac n2$, and the ends of $g$ have distance $\frac12(\lambda(g)+1)\le\frac m2$ from one of the points $q$ and $q+\frac n2$. The distance between these two points is $\frac d2$ with $d\in\{m,m+1\}$. So $f$ and $g$ cross if and only if $\lambda(f)+\lambda(g)+2>d$. Since the ends are vertices, $\lambda(f)+\lambda(g)$ and $d$ have the same parity, and~\eqref{lam} follows.
-
-If $\{v-1,v+1\}$ belongs to the class $r\in\{2,\dots,m-1\}$, then the diagonals of the classes $0$ and $m+1$ at $v$ have $\lambda=r-1$ and $\lambda=m-r$. Suppose that $W$ contains two such diagonals, with the classes $r<r'$. Then the diagonals with $\lambda=r'-1$ in class $0$ and $\lambda=m-r$ in class $m+1$ belong to $X$, and by~\eqref{lam} they cross.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{twopages}\textup{(b)}]
-We use the notation from the proof of~(a). There we have chosen the colours and the vertex $0$ such that the diagonals with $\lambda=m-1$ are red in the classes $1,\dots,m$ and blue in all other classes. There is exactly one such choice for every drawing. So the number of drawings for fixed vertices is $n$ times the number of pairs $(X,W)$ such that no two diagonals in $X$ cross, no diagonal in $X$ has $\lambda=m-1$, and~\eqref{short} holds. Let $i$ be the largest number $\lambda(f)$ of a diagonal $f\in X$ of class $0$, or $i=0$ if there is no such diagonal, and let $j$ be the same number for class $m+1$. Then $i,j\le m-2$, and by~\eqref{lam}, no two diagonals in $X$ cross if and only if $i+j\le m-1$. For $i=0$ there are $2^{m-2}$ such sets $X$, and for every $i\in\{1,\dots,m-2\}$ there are $2^{i-1}\cdot2^{m-1-i}=2^{m-2}$. So there are $(m-1)2^{m-2}$ possible sets $X$. For all of them, $W$ can be empty. By~\eqref{short}, $W$ can consist of a diagonal of class $r$ if and only if $X$ contains the diagonals with $\lambda=r-1$ in class $0$ and $\lambda=m-r$ in class $m+1$. This means that $i+j=m-1$ and $r=i+1$. For every $i\in\{1,\dots,m-2\}$ there are $2^{i-1}\cdot2^{j-1}=2^{m-3}$ such sets $X$. In total we have $(m-1)2^{m-2}+(m-2)2^{m-3}=(3m-4)2^{m-3}$ pairs $(X,W)$.
-
-Up to equivalence we can fix the vertex $0$ by a rotation. Then we only have to consider one more symmetry, the reflection $v\mapsto q-v$. It is the only reflection that maps the classes $1,\dots,m$ to themselves. It exchanges the classes $0$ and $m+1$ and does not change $\lambda$. So up to equivalence there are $\frac12\bigl((3m-4)2^{m-3}+R\bigr)$ drawings, where $R$ is the number of pairs $(X,W)$ that this reflection maps to themselves. For such a pair, $X$ contains diagonals with the same numbers $\lambda$ in both classes. So $i=j\le\frac{m-1}2$, and there is one such set $X$ for $i=0$ and there are $2^{i-1}$ for every $i\ge1$. For $i=\frac{m-1}2$ there are two choices for $W$, because the reflection maps the class $r=\frac{m+1}2$ to itself. Otherwise there is one choice. With $h=\lfloor\frac{m-1}2\rfloor$ we get $R=1+\sum_{i=1}^h2^{i-1}=2^h$ if $m$ is even, and $R=2^h+2^{h-1}$ if $m$ is odd.
-\end{proof}
+Figure~\ref{figtwo} shows an example. The proof will show that there is at most one exception in~(iii). For $n=7,9,11,13,15$ there are $4$, $9$, $25$, $58$ and $142$ drawings up to equivalence, and in general about $(3n-11)2^{(n-11)/2}$. The numbers in~(b) agree with those that \'Abrego et al.\ found by computer for all odd $n$ from $7$ to $37$ \cite[Table~1]{AAFRS1}. For odd $n$ they had proved that up to equivalence the pages of all but $\frac52(n-5)$ diagonals are determined, and that there are at least $2^{(n-5)/2}$ drawings \cite[Section~4]{AAFRS1}. We prove the theorem at the end of Section~\ref{sec:more}.
 
 \subsection{Graphs with few missing edges}
 We now delete some edges of $K_n$. The lower bound of Section~\ref{lower} remains sharp for a while.
@@ -860,21 +831,167 @@ For the second claim we take a drawing from Section~\ref{upper} in which $s$ pag
 It remains to count the long edges. If $n$ is odd, then every class has $\frac12(n-2m+1)$ long edges. If $n$ is even, then the classes have alternately $\frac12(n-2m)$ and $\frac12(n-2m+2)$ long edges. We can choose the position of the first block such that its last class has $\frac12(n-2m+2)$ of them. The last classes of the $s$ blocks follow each other at distance $m+1$. So if $m$ is odd, then all of them have $\frac12(n-2m+2)$ long edges. If $m$ is even, then the numbers alternate, and $s=n-km$ is even. In all cases there are at least $\frac12s(n-2m+1)$ long edges.
 \end{proof}
 
+\subsection{All optimal drawings}\label{sec:more}
+We now describe all optimal drawings for $n\ge3k$. If $k$ does not divide~$n$, then the boundary between two pages can cut through a class. But we will see that the pages still follow each other in the same cyclic order at all vertices, up to short diagonals.
+
+The vertices are again the numbers $0,\dots,n-1$ modulo~$n$, but we write a diagonal as a pair $(a,b)$ of integers with $a+2\le b\le a+n-2$. So $(a,b)$, $(b,a+n)$ and $(a+n,b+n)$ are the same diagonal. We also take its class $a+b$ as an integer. Two diagonals cross if and only if we can write them as $(a,b)$ and $(a',b')$ with $a<a'<b<b'<a+n$. A \emph{numbering} assigns to every pair $(a,b)$ of this kind an integer $P(a,b)$ such that
+\[
+P(b,a+n)=P(a,b)+k,\qquad\text{and}\qquad P(a,b)\le P(a',b')\ \text{ if }a\le a'\text{ and }b\le b' .
+\]
+It defines a $k$-page drawing of $K_n$ in which two diagonals lie on the same page if and only if their numbers are congruent modulo~$k$. We say that a drawing of this kind is \emph{sorted}. At every vertex~$a$, the numbers of the diagonals $(a,a+2),(a,a+3),\dots,(a,a+n-2)$ do not decrease, and in total they increase by at most~$k$. So the pages follow each other in the same cyclic order at all vertices, and at every vertex each page forms one block, except that the first and the last block can belong to the same page. For example, the drawings in Section~\ref{upper} are sorted: we number the blocks of classes consecutively, also beyond the class~$n-1$, and $P(a,b)$ is the number of the block that contains the class $a+b$. Figure~\ref{figstrip} shows another example.
+
+\begin{figure}[t]
+\begin{minipage}[c]{.43\textwidth}
+\centering
+\begin{tikzpicture}[scale=.36]
+\newcommand{\cell}[3]{% class, level, number
+ \pgfmathtruncatemacro{\page}{mod(#3,3)}%
+ \ifcase\page\def\shade{gray!55}\or\def\shade{white}\or\def\shade{gray!20}\fi
+ \draw[line width=.3pt,fill=\shade] (#1,#2-1)--(#1+1,#2)--(#1,#2+1)--(#1-1,#2)--cycle;
+ \node[font=\scriptsize] at (#1,#2) {$#3$};}
+% whole classes
+\foreach \c/\i in {1/1,2/1,3/1,4/1,6/2,7/2,8/2,10/3,11/3,12/3}{
+ \foreach \l in {2,...,11}{
+  \pgfmathtruncatemacro{\odd}{mod(\c+\l,2)}
+  \ifnum\odd=0 \cell{\c}{\l}{\i}\fi}}
+% divided classes
+\foreach \c/\l/\i in {0/2/1,0/4/0,0/6/0,0/8/0,0/10/0,5/3/1,5/5/2,5/7/2,5/9/2,5/11/2,9/3/2,9/5/2,9/7/3,9/9/3,9/11/2}{\cell{\c}{\l}{\i}}
+% the diagonals at the vertex 1, and the diagonal (0,2)
+\draw[line width=1.3pt] (4,1)--(13,10)--(12,11)--(3,2)--cycle;
+\draw[line width=1.3pt] (0,1)--(1,2)--(0,3)--(-1,2)--cycle;
+\draw[line width=1.3pt,densely dashed] (2,1)--(3,2)--(2,3)--(1,2)--cycle;
+\foreach \c in {0,...,12}{\node[font=\tiny] at (\c,.2) {$\c$};}
+\node[font=\small,anchor=west] at (12.6,.2) {$a+b$};
+\foreach \l in {2,...,11}{\node[font=\tiny] at (-1.7,\l) {$\l$};}
+\node[font=\small] at (-1.9,12.3) {$b-a$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.54\textwidth}
+\caption{A sorted drawing of $K_{13}$ on three pages with $Z_3(13)=83$ crossings; here $m=4$. Every cell is a diagonal $(a,b)$ with its number $P(a,b)$, and the colours are the pages. The numbers $0$ and~$3$ belong to the same page. The classes $0$, $5$ and~$9$ are divided between two pages. The vertex~$1$ (thick lines) has three diagonals on the first page (number~$1$) and three on the second one (number~$2$). So we can move the diagonal $(0,2)$ (dashed) from the first to the second page.}\label{figstrip}
+\end{minipage}
+\end{figure}
+
+\begin{theorem}[All optimal drawings]\label{more}
+Let $k\ge2$, $n>2k$ and $m=\lfloor\frac{n-1}k\rfloor$.
+\begin{enumerate}
+\item[\textup{(a)}] A sorted $k$-page drawing of $K_n$ with the numbering $P$ has $Z_k(n)$ crossings if and only if for all $a<a'<b<b'<a+n$ and for the difference $d=(a'+b')-(a+b)$ of the classes
+\[
+P(a',b')\le P(a,b)+1\ \text{ if }d\le m,\qquad\text{and}\qquad P(a',b')\ge P(a,b)+1\ \text{ if }d>m .
+\]
+\item[\textup{(b)}] Consider a $k$-page drawing of $K_n$ with $Z_k(n)$ crossings. If a vertex $v$ has the same number of diagonals on two pages and $\{v-1,v+1\}$ lies on one of them, then we can move $\{v-1,v+1\}$ to the other page, and the number of crossings does not change. If $n\ge3k$, then at most $n$ such moves, one after the other, lead to a sorted drawing.
+\item[\textup{(c)}] Let $k=3$ and $n>6$. The sorted $3$-page drawings of $K_n$ with $Z_3(n)$ crossings are exactly the following ones. We choose three classes such that each of the three intervals between them consists of $m-1$ or $m$ classes. The classes of each interval lie on a page of their own, and each diagonal of a chosen class lies on one of the two pages next to this class. For an interval of $m$ classes, at most one of any two crossing diagonals of the two chosen classes next to it lies on its page. For an interval of $m-1$ classes, at least one of them lies on its page.
+\end{enumerate}
+\end{theorem}
+
+The first condition in~(a) says that no page is too narrow: if two diagonals cross and there is a whole page between them, then their classes differ by more than~$m$. The second one says that no page is too wide: if two crossing diagonals have the same number, then their classes differ by at most~$m$. By~(b) there are no other optimal drawings for $n\ge3k$, up to moves of diagonals $\{v-1,v+1\}$. A computer search shows that this is not true for $k=4$ and $n=9$. For $k\ge4$ a boundary between two pages can also pass through several classes. For example, for $k=4$ and $n=14$ there are optimal sorted drawings in which five classes are divided between two pages.
+
+For the proof of~(a) we count pairs of crossing diagonals with the same number. The proof of~(b) uses the lemmas in Section~\ref{sec:page}. By Lemma~\ref{next}, every long diagonal lies on the page of one of the two next longer diagonals. So we can number the long diagonals by counting how often the page changes, and we show that every page gets only one number modulo~$k$. At the end we deal with the short diagonals. For~(c) we show that for $k=3$ the numbers do not decrease if the class increases. Theorem~\ref{optimal}(a) follows from~(a) and~(b), and Theorem~\ref{twopages} follows from~(b) and~(c).
+
+\begin{proof}[Proof of Theorem~\ref{more}\textup{(a)}]
+Let $P$ be the numbering of a sorted drawing~$D$. Let $u,v\ge1$ and $\ell$ be integers with $u<\ell<n-v$. For every integer~$a$ the diagonals $(a,a+\ell)$ and $(a+u,a+\ell+v)$ cross. Let $N(\ell,u,v)$ be the number of $a\in\{0,\dots,n-1\}$ for which they have the same number. We claim that
+\[
+2\cre(D)=\sum_{\ell,u,v}N(\ell,u,v).
+\]
+To see this, take two crossing diagonals $(a,b)$ and $(a',b')$ with $a<a'<b<b'<a+n$. Up to multiples of~$n$, they occur in the sum exactly four times, as $(a,b),(a',b')$, as $(a',b'),(b,a+n)$, as $(b,a+n),(b',a'+n)$ and as $(b',a'+n),(a+n,b+n)$. Since $P(a,b)\le P(a',b')\le P(b,a+n)=P(a,b)+k$, the numbers are equal in two of these four cases if the diagonals lie on the same page, and in none of them otherwise.
+
+For $2\le\ell\le n-2$ and every integer~$i$ let $T_i(\ell)$ be the smallest integer $a$ with $P(a,a+\ell)\ge i$. It exists and satisfies $T_{i+2k}(\ell)=T_i(\ell)+n$, because $P(a+n,b+n)=P(a,b)+2k$. Let $\ell'=\ell+v-u$. Since $P(a,a+\ell)\le P(a+u,a+u+\ell')$, both numbers are equal to~$i$ if and only if $P(a,a+\ell)\ge i$ and $P(a+u,a+u+\ell')\le i$, that is, if $T_i(\ell)\le a<T_{i+1}(\ell')-u$. Hence
+\[
+N(\ell,u,v)=\sum_{i=1}^{2k}\posn{t_i}\qquad\text{with}\qquad t_i=T_{i+1}(\ell')-u-T_i(\ell) .
+\]
+The sum of the numbers $t_i$ is $S(\ell')-S(\ell)+n-2ku$ with $S(\ell)=\sum_{i=1}^{2k}T_i(\ell)$. The triple $(\ell',v,u)$ satisfies the same conditions as $(\ell,u,v)$, and there $\ell$ and $\ell'$ have changed places. So we get $N(\ell,u,v)+N(\ell',v,u)\ge2(n-kd)$ with $d=u+v$. For every $d$ there are $(d-1)(n-1-d)$ triples. We use this bound for $d\le m$, and $N(\ell,u,v)\ge0$ for $d>m$. By the formula for $Z_k(n)$ in Section~\ref{lower},
+\[
+2\cre(D)\ \ge\ \sum_{d=2}^m(d-1)(n-1-d)(n-kd)=2Z_k(n).
+\]
+This also explains the three factors in the formula for $Z_k(n)$. Equality holds if and only if $t_i\ge0$ for all $i$ and all triples with $d\le m$, and $t_i\le0$ for all $i$ and all triples with $d>m$. Now $t_i\ge0$ for all~$i$ means that $P(a+u,a+\ell+v)\ge i+1$ implies $P(a,a+\ell)\ge i$, and $t_i\le0$ for all~$i$ means that $P(a,a+\ell)\ge i$ implies $P(a+u,a+\ell+v)\ge i+1$. These are the two conditions in~(a).
+
+If $k$ divides $n$ and $d=\frac nk$, then the numbers $t_i$ for $(\ell,u,v)$ and for $(\ell',v,u)$ have the sum $2(n-kd)=0$. If none of them is positive, then all of them are~$0$. So in this case both conditions in~(a) hold for $d=\frac nk$, too.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{more}\textup{(b)}]
+The diagonal $\{v-1,v+1\}$ crosses exactly the diagonals at~$v$. This proves the first claim. Now let $n\ge3k$, and let $D$ be a drawing with $Z_k(n)$ crossings. If $k=2$ and $n$ is even, then $D$ is unique up to equivalence \cite[Section~4]{AAFRS1}, and so it is sorted. In all other cases let $M=\frac nk$ if $k$ divides $n$, and $M=m$ otherwise. Then $M\ge3$, and $n\ge3M$ or $n=2M+1$. By Section~\ref{sec:page}, we can use the results of that section for every page and this number~$M$.
+
+\emph{Numbers for the long diagonals.} Let $(a,b)$ and $(a+1,b+1)$ be long. By Lemma~\ref{next}, each of the diagonals $(a+1,b)$ and $(a,b+1)$ lies on the page of $(a,b)$ or $(a+1,b+1)$ if it is long. So if we go from $(a,b)$ to $(a+1,b+1)$ via one of these diagonals, then the page changes once if $(a,b)$ and $(a+1,b+1)$ lie on different pages, and not at all otherwise. This does not depend on the way we take. It follows that on a path through long diagonals in which every step goes from some $(a,b)$ to $(a+1,b)$ or $(a,b+1)$, the number of changes of the page depends only on the two ends, because any two such paths with the same ends can be transformed into each other by exchanges of this kind. So we can give an integer $P(a,b)$ to every long diagonal such that this number is always the difference of the numbers of the two ends. The map $(a,b)\mapsto(b,a+n)$ preserves the pages and maps paths to paths. Hence $\kappa=P(b,a+n)-P(a,b)$ does not depend on $(a,b)$. From $(a,b)$ to $(a+1,b+1)$ the number increases by at most~$1$.
+
+Every page contains a long diagonal. Otherwise the pair $0,1$ with $S=\{2,3\}$ has $x,y\le1$, and Lemma~\ref{equal} gives $0\sim2$. But then the pair $0,2$ with $S=\{3,4\}$ has $x=y=z=0$, and this contradicts Lemma~\ref{equal}. So $\kappa\ge1$, and for every $\ell\in\{3,\dots,n-3\}$ all integers appear as numbers of diagonals $(a,a+\ell)$. Long diagonals with the same number lie on the same page. This is clear for diagonals of the form $(a,a+3)$. By Lemma~\ref{next}, every other long diagonal $(a,b)$ lies on the page of $(a+1,b)$ or $(a,b-1)$, and so it has the same number as this shorter diagonal.
+
+\emph{Every page appears only once.} We show that numbers of the same page are congruent modulo~$\kappa$. Otherwise there is a page $G$ with two numbers $j<i<j+\kappa$. Let $(v,w)$ be a long diagonal with the number~$i$ that has at least $M-2$ vertices on both sides. If $v\sim t$ and $vt$ is long, then $v$ is adjacent to all vertices between $t$ and~$w$, because otherwise two neighbours of $v$ would contradict Lemma~\ref{gap}. So $(v,t)$ with $v<t<v+n$ has the number~$i$, too. Hence $j$ and $j+\kappa$ are not among the numbers of the diagonals $(v,v+3),\dots,(v,v+n-3)$. These are all integers from $P(v,v+3)$ to $P(v,v+n-3)=P(v-3,v)+\kappa$, and so $P(v-3,v)<j<P(v,v+3)$. The integers $y$ with $P(y,y+3)=j$ form an interval. The number $v$ is larger than all of them, but at most by~$2$ larger than the first one. So for given $j$ there are at most two possible values of~$v$, and they are consecutive. If we apply this to $(w,v+n)$ and the numbers $i+\kappa$ and $j+\kappa$, we see that the same is true for~$w$. So $w-v$ takes at most three values. But the number~$i$ appears for all values of $w-v$ from $\max\{3,M-1\}$ to $n-\max\{3,M-1\}$. These are at least four values if $n\ge3M$ or $M\ge4$, and then we have a contradiction. Only the case $k=2$ and $n=7$ remains. For $k=2$ the page changes whenever the number changes. So the numbers of a page are congruent modulo~$2$, and $\kappa$ is even. From $(0,3)$ to $(n,n+3)$ the number increases by $2\kappa$, in $n$ steps of at most~$1$. So for $n=7$ we have $\kappa=2$, and numbers of the same page are congruent modulo~$\kappa$ in this case, too.
+
+Thus every page belongs to exactly one residue class modulo~$\kappa$. Since every page contains a long diagonal, we have $\kappa=k$.
+
+\emph{Short diagonals.} Let $p$, $q$ and $q'$ be the pages of $\{v-1,v+1\}$, $\{v-2,v+1\}$ and $\{v-1,v+2\}$, and suppose that $p\ne q$ and $p\ne q'$. We show that $v$ has the same number of diagonals on $p$ and on one of the pages $q$ and~$q'$. Then we can move $\{v-1,v+1\}$ to this page. By~\eqref{pole}, $v$ has at most $M-1$ diagonals on~$p$ and at least $M-1$ on all other pages. So it suffices to show that $v$ has at least $M-1$ diagonals on~$p$, and at most $M-1$ on $q$ or on~$q'$. Let $i=P(v-2,v+1)$ and $i'=P(v-1,v+2)$. Then $i\le i'\le i+1$. The numbers of the long diagonals at~$v$ are all integers from $P(v,v+3)\le i'+1$ to $P(v,v+n-3)=P(v-3,v)+k\ge i+k-1$. We use Lemma~\ref{equal} for the pair $v-1,v+1$ with $S=(v+1,w)$ and $T=[w,v-1)$ for a suitable vertex~$w$.
+
+First consider the page~$p$. Let $j$ be its smallest number with $j>i'$. Since $i$ and $i'$ are not numbers of~$p$, we have $i'<j<i+k$. Let $(v,w)$ be the first long diagonal at~$v$ with the number~$j$. Then $z=0$, and $x=0<|S|$, because the numbers of the diagonals from $v-1$ to $S$ lie between $i'$ and $j-1$. Since $v+1\not\sim v-2$, we get $y\ge M-1$. Every neighbour $t$ of $v+1$ in $T$ is also a neighbour of~$v$: for $w<t\le v+n-3$ we have $j\le P(v,t)\le P(v+1,t)\le P(v+1,v-2+n)=i+k<j+k$, and so $P(v,t)=P(v+1,t)=j$. So $v$ has at least $M-1$ diagonals on~$p$.
+
+Now let $q=q'$. Then $i=i'$. Let $(v,w)$ be the first long diagonal at~$v$ with the number $i+1$, and consider the page~$q$. Then $z=1$, and $v-1$ is adjacent to all vertices in~$S$, because the numbers of these diagonals lie between $P(v-1,v+2)=i$ and~$i$. Since $v+1\sim v-2$, Lemma~\ref{equal} gives $|S|+y\le M-1$. Every neighbour $t\ne v-2$ of $v$ in $T$ satisfies $i+k\le P(v,t)\le P(v+1,t)\le P(v+1,v-2+n)=i+k$, and so it is a neighbour of $v+1$, too. So $v$ has at most $|S|+y\le M-1$ diagonals on~$q$.
+
+Finally, let $q\ne q'$, and suppose that $v$ has at least $M$ diagonals on $q$ and on~$q'$. On the page~$q$ we have $v+1\sim v-2$ and $v+1\not\sim v-1$. So the pair $v,v+1$ with $S=(v+1,v-2)$ has $y=1$, and by Lemma~\ref{equal}, $v$ has at most $M-1$ neighbours in~$S$. Hence $\{v,v-2\}$ lies on~$q$. By symmetry, $\{v,v+2\}$ lies on~$q'$. By Lemma~\ref{next}, $\{v-2,v+2\}$ lies on $q$ or $q'$, and by symmetry we may assume that it lies on~$q$. Then on the page~$q$, the pair $v-2,v$ with $S=\{v+1,v+2\}$ has $x=2$ and $y\ge M-1$, since $v\not\sim v+2$. This contradicts Lemma~\ref{equal}.
+
+A move changes neither the long diagonals nor the number of crossings. So after at most $n$ moves, every short diagonal $\{v-1,v+1\}$ lies on the page of $\{v-2,v+1\}$ or $\{v-1,v+2\}$. Then we can extend $P$ to all diagonals, again by counting the changes of the page. Every short diagonal gets a number of its page, and so the drawing is sorted.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{optimal}\textup{(a)}]
+For $k=2$ this was proved in \cite[Section~4]{AAFRS1}; our formal proof contains this case, too. Let $k\ge3$ be a divisor of $n$ with $n>2k$, and let $M=\frac nk$. Then $M\ge3$. The drawings with $M$ consecutive classes on every page have $Z_k(n)$ crossings by Section~\ref{upper}. Now let $D$ be any drawing with $Z_k(n)$ crossings. By Theorem~\ref{more}(b), moves lead from $D$ to a sorted drawing $D'$. Let $P$ be its numbering. By the proof of Theorem~\ref{more}(a), we have $P(a',b')=P(a,b)+1$ if $a<a'<b<b'<a+n$ and the classes of $(a,b)$ and $(a',b')$ differ by exactly~$M$.
+
+Let $(a,b)$ and $(a-1,b+1)$ be two diagonals of the same class. Then $b-a\le n-4$, and so there is an integer $a'$ with $a<a'<b$ and $b+M-n+1<a'<a+M-1$. For $b'=a+b+M-a'$ this means that $b+1<b'<a-1+n$. So the diagonal $(a',b')$ crosses both diagonals, and we get $P(a,b)=P(a',b')-1=P(a-1,b+1)$. Hence all diagonals of a class have the same number. This number does not decrease if the class increases, because consecutive classes contain diagonals of the form $(a,b)$ and $(a,b+1)$. If the class increases by~$M$, then the number increases by exactly~$1$. So the diagonals with a given number form $M$ consecutive classes, and hence every page of $D'$ consists of the diagonals of $M$ consecutive classes.
+
+It remains to show that $D=D'$. Every vertex $v$ has exactly one diagonal in every class, except in the classes $2v-1$, $2v$ and $2v+1$. The page of $\{v-1,v+1\}$ in $D'$ contains the class $2v$ and at least one of the classes $2v-1$ and $2v+1$. So $v$ has at most $M-2$ diagonals on this page, and at least $M-1$ on every other page. Hence no move is possible in~$D'$. Since moves can be reversed, $D=D'$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{more}\textup{(c)}]
+Let $P$ be the numbering of a sorted $3$-page drawing with $Z_3(n)$ crossings. We first show that $P(a,b)\le P(a',b')$ if $a+b<a'+b'$. If $a\le a'$ and $b\le b'$, then this is clear. Otherwise we may assume that $a'<a$ and $b<b'$, because we can replace the two diagonals by $(b,a+n)$ and $(b',a'+n)$. We may also assume that $a'+b'=a+b+1$, because $P(a',b')$ does not increase if $b'$ becomes smaller. If $n=3m+1$, then we go from $(a',b')$ to $(b,a+n)$ in three steps, over two diagonals $(u,w)$ and $(u',w')$, such that the class increases by~$m$ in every step. With $h=b-a'$ we take $u=a'+\min\{m-1,h-2\}$ and $u'=b-\max\{1,h-2m+2\}$, and one checks that consecutive diagonals cross. So~(a) gives $P(a,b)+3=P(b,a+n)\le P(a',b')+3$. If $n\ge3m+2$, then we go from $(a,b)$ to $(b',a'+n)$ in three steps such that the class increases by $m+1$ in the first and in the last step, and by $n-2m-1\ge m+1$ in the second one. With $h=b'-a$ we take $u=a+\max\{1,h-2m\}$ and $u'=b'-\min\{m,h-2\}$. Again consecutive diagonals cross, and so~(a) gives $P(a',b')+3=P(b',a'+n)\ge P(a,b)+3$.
+
+For every integer~$i$ let $c_i$ be the first class that contains a diagonal with a number of at least~$i$. Then $c_{i+3}=c_i+n$, and all diagonals of the classes between $c_i$ and $c_{i+1}$ have the number~$i$. We take a diagonal $(a,b)$ of the class $c_i$ with a number of at least~$i$, and a diagonal $(a',b')$ of the class $c_i+m+1$ with $a<a'<b<b'<a+n$. By~(a), its number is at least $i+1$, and so $c_{i+1}\le c_i+m+1$. In the same way we start with a diagonal of the class $c_{i+1}$ with a number of at least $i+1$ and see that $c_i\le c_{i+1}-m$. So there are $m-1$ or $m$ classes between $c_i$ and~$c_{i+1}$, and the diagonals of the class $c_i$ have the numbers $i-1$ and~$i$. The last two conditions in~(c) are the conditions in~(a) for the classes $c_i$ and~$c_{i+1}$.
+
+Conversely, in a drawing as in~(c) we number the pages consecutively in the order of the classes. Let $c_i$ be the chosen class between the pages with the numbers $i-1$ and~$i$. The numbers do not decrease if the class increases, and so the drawing is sorted. Suppose that two crossing diagonals with the numbers $j\le j'$ do not satisfy the condition in~(a), and let $d$ be the difference of their classes. If $d\le m$, then $j'\ge j+2$. So the first diagonal does not lie behind the class $c_{j+1}$, the second one does not lie before the class $c_{j+2}$, and $c_{j+2}-c_{j+1}\ge m$. Hence they lie in these two classes, and there are $m-1$ classes between them. If $d>m$, then $j'=j$, and both diagonals lie in the classes from $c_j$ to $c_{j+1}$. Since $c_{j+1}-c_j\le m+1$, they lie in the classes $c_j$ and $c_{j+1}$, and there are $m$ classes between them. Both cases contradict~(c).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{twopages}\textup{(a)}]
+Let $\lambda(f)$ be the number of vertices on the shorter side of a diagonal $f$. The diagonals of class $2c$ are $\{c-i,c+i\}$ with $1\le i<m$, and they have $2i-1$ vertices on one side and $2(m-i)$ on the other. So for every $l\in\{1,\dots,m-1\}$, every class contains exactly one diagonal $f$ with $\lambda(f)=l$. We first show the following.
+\begin{equation}\label{lam}
+\begin{minipage}{.85\linewidth}
+A diagonal $f$ of class $0$ and a diagonal $g$ of class $m+1$ cross if and only if $\lambda(f)+\lambda(g)\ge m$.
+\end{minipage}
+\end{equation}
+We measure positions on the circle by real numbers modulo~$n$, such that every vertex $v$ has the position $v$. Let $q$ be the vertex with $2q=m+1$. The ends of $f$ have distance $\frac12(\lambda(f)+1)\le\frac m2$ from one of the points $0$ and $\frac n2$, and the ends of $g$ have distance $\frac12(\lambda(g)+1)\le\frac m2$ from one of the points $q$ and $q+\frac n2$. The distance between these two points is $\frac d2$ with $d\in\{m,m+1\}$. So $f$ and $g$ cross if and only if $\lambda(f)+\lambda(g)+2>d$. Since the ends are vertices, $\lambda(f)+\lambda(g)$ and $d$ have the same parity, and~\eqref{lam} follows.
+
+The proof of Theorem~\ref{more}(c) also works for $k=2$ and $n=2m+1$, with two classes and two intervals instead of three. In the first part we now go from $(a',b')$ to $(b,a+n)$ in two steps, over the diagonal $(u,w)$ with $u=\max\{a+1,b'-m\}$ and $w=a'+b'+m-u$. So the sorted drawings with $Z_2(n)$ crossings are exactly the following ones. We choose two classes such that there are $m$ classes between them on one side and $m-1$ on the other. One page, $G$, contains the $m$ classes, the other page, $G'$, contains the $m-1$ classes, and no two crossing diagonals of the two chosen classes both lie on~$G$. (The condition for the interval of $m-1$ classes says the same.) We can choose the vertex $0$ such that $0$ and $m+1$ are the chosen classes and $G$ contains the classes $1,\dots,m$. So these are the drawings with the properties (i), (ii) and~(iii) without an exception in~(iii).
+
+We can choose $G$ and the vertex $0$ such that also the following holds.
+\begin{equation}\label{longest}
+\begin{minipage}{.85\linewidth}
+A diagonal with $\lambda=m-1$ lies on $G$ if and only if it belongs to one of the classes $1,\dots,m$.
+\end{minipage}
+\end{equation}
+Indeed, if $G$ contains the diagonal with $\lambda=m-1$ of one of the two chosen classes, then by~\eqref{lam} it contains no diagonal of the other one. So $G'$ contains $m$ consecutive whole classes. Then we exchange the two pages and choose the vertex $0$ again.
+
+Now let $D$ be any drawing with $Z_2(n)$ crossings. By the proof of Theorem~\ref{more}(b) we get a sorted drawing $D'$ if we move all short diagonals $\{v-1,v+1\}$ that lie neither on the page of $\{v-2,v+1\}$ nor on the page of $\{v-1,v+2\}$. We choose $G$ and the vertex $0$ for $D'$ as above. Since long diagonals are not moved, \eqref{longest} holds for~$D$, too, and no two long diagonals of the classes $0$ and $m+1$ in $G$ cross. By~\eqref{lam}, a short diagonal of one of these two classes crosses only the diagonal with $\lambda=m-1$ of the other one, and this diagonal does not lie on~$G$. So~(ii) holds for~$D$. To prove (i) and~(iii), let $\{v-1,v+1\}$ be a diagonal of a class $r\ne0,m+1$ that we move. Then $\{v-2,v+1\}$ and $\{v-1,v+2\}$ lie on the other page, $H$ say, and we move $\{v-1,v+1\}$ to~$H$. By~\eqref{pole} with $M=m$, the vertex $v$ has at least $m-1$ diagonals on $H$ in the drawing~$D$. They also lie on $H$ in~$D'$. Indeed, among them only $\{v-2,v\}$ and $\{v,v+2\}$ are short, and we do not move them, because they lie on the page of $\{v-2,v+1\}$ and $\{v-1,v+2\}$. The vertex $v$ has one diagonal in every class, except in the classes $r-1$, $r$ and $r+1$.
+
+If $r\in\{m+2,\dots,2m\}$, then $H=G'$. In $D'$, the vertex $v$ has at most $m-2$ diagonals on~$G'$: for $r=m+2$ and $r=2m$ it has $m-3$ diagonals of the classes $m+2,\dots,2m$ and only one of the classes $0$ and $m+1$, and otherwise it has $m-4$ diagonals of the classes $m+2,\dots,2m$. If $r=1$ or $r=m$, then $H=G$, and $v$ has $m-2$ diagonals of the classes $1,\dots,m$ and only one of the classes $0$ and $m+1$. This one has $\lambda=m-1$ and does not lie on~$G$. So these cases are impossible. In the remaining case $2\le r\le m-1$ we have $H=G$, and $v$ has $m-3$ diagonals of the classes $1,\dots,m$. So both diagonals of the classes $0$ and $m+1$ at $v$ lie on $G$ in the drawing~$D$. This proves (i) and~(iii).
+
+Conversely, consider a drawing with the properties (i), (ii) and~(iii). There is at most one exception in~(iii): if there were two, with the classes $r<r'$, then $G$ would contain the diagonals with $\lambda=r'-1$ in class $0$ and $\lambda=m-r$ in class $m+1$, and by~\eqref{lam} they cross. If there is no exception, then the drawing is sorted and has $Z_2(n)$ crossings. If there is an exception $\{v-1,v+1\}$, then we first put it on~$G$ and get such a sorted drawing, in which $v$ has $m-3+2=m-1$ diagonals on $G$ and so also $m-1$ on~$G'$. So we can move $\{v-1,v+1\}$ back to $G'$ without changing the number of crossings.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{twopages}\textup{(b)}]
+We use the notation from the proof of~(a). For every drawing with $Z_2(n)$ crossings there is exactly one choice of $G$ and the vertex $0$ with~\eqref{longest}. Let $X$ be the set of the diagonals of the classes $0$ and $m+1$ in $G$, and let $W$ be the set of the exceptions in~(iii). Then the number of drawings for fixed vertices is $n$ times the number of pairs $(X,W)$ such that no two diagonals in $X$ cross, no diagonal in $X$ has $\lambda=m-1$, and for every $\{v-1,v+1\}\in W$ both diagonals of the classes $0$ and $m+1$ at $v$ belong to~$X$. Let $i$ be the largest number $\lambda(f)$ of a diagonal $f\in X$ of class $0$, or $i=0$ if there is no such diagonal, and let $j$ be the same number for class $m+1$. Then $i,j\le m-2$, and by~\eqref{lam}, no two diagonals in $X$ cross if and only if $i+j\le m-1$. For $i=0$ there are $2^{m-2}$ such sets $X$, and for every $i\in\{1,\dots,m-2\}$ there are $2^{i-1}\cdot2^{m-1-i}=2^{m-2}$. So there are $(m-1)2^{m-2}$ possible sets $X$. For all of them, $W$ can be empty. Otherwise $W$ consists of one diagonal of a class $r\in\{2,\dots,m-1\}$, and this is possible if and only if $X$ contains the diagonals with $\lambda=r-1$ in class $0$ and $\lambda=m-r$ in class $m+1$. This means that $i+j=m-1$ and $r=i+1$. For every $i\in\{1,\dots,m-2\}$ there are $2^{i-1}\cdot2^{j-1}=2^{m-3}$ such sets $X$. In total we have $(m-1)2^{m-2}+(m-2)2^{m-3}=(3m-4)2^{m-3}$ pairs $(X,W)$.
+
+Up to equivalence we can fix the vertex $0$ by a rotation. Then we only have to consider one more symmetry, the reflection $v\mapsto q-v$. It is the only reflection that maps the classes $1,\dots,m$ to themselves. It exchanges the classes $0$ and $m+1$ and does not change $\lambda$. So up to equivalence there are $\frac12\bigl((3m-4)2^{m-3}+R\bigr)$ drawings, where $R$ is the number of pairs $(X,W)$ that this reflection maps to themselves. For such a pair, $X$ contains diagonals with the same numbers $\lambda$ in both classes. So $i=j\le\frac{m-1}2$, and there is one such set $X$ for $i=0$ and there are $2^{i-1}$ for every $i\ge1$. For $i=\frac{m-1}2$ there are two choices for $W$, because the reflection maps the class $r=\frac{m+1}2$ to itself. Otherwise there is one choice. With $h=\lfloor\frac{m-1}2\rfloor$ we get $R=1+\sum_{i=1}^h2^{i-1}=2^h$ if $m$ is even, and $R=2^h+2^{h-1}$ if $m$ is odd.
+\end{proof}
+
 \section{Formal proof and further checks}\label{sec:formal}
-All theorems and propositions are proved in Lean~4. The remarks, the asymptotic consequences that are mentioned between the theorems, the other statements about equivalent drawings in Section~\ref{sec:optimal} and the comparisons with earlier work are not part of the formal proof. The formal proof, all programs and the table for Theorem~\ref{allgraphs} are available at
+All theorems and propositions are proved in Lean~4. The remarks, the asymptotic consequences that are mentioned between the theorems, the other statements about equivalent drawings in Section~\ref{sec:optimal} and the comparisons with earlier work are not part of the formal proof. The formal proof and all programs are available at
 \begin{center}
 \url{https://github.com/philipphungerlaender-coder/k-page-crossing-number}
 \end{center}
-and archived at \url{https://doi.org/10.5281/zenodo.25621739}. The project has about 10\,000 lines and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of all theorems and propositions. It also contains the formula for $\nu_k(K_n)$ as a sum, the statement that Theorem~\ref{one} is sharp for $m$ or $m+1$ consecutive classes of parallel segments, the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$, and the following version of the conclusion after Theorem~\ref{optimal}: if $n>2k$, but not $n=5$ and $k=2$, then $k$ divides $n$ if and only if in every $k$-page drawing of $K_n$ with $Z_k(n)$ crossings, parallel diagonals lie on the same page. The tool \texttt{lake comparator} confirms that the project proves exactly these statements and uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. So a reader who trusts Lean only has to compare \file{Challenge.lean} with this paper. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{table\_ordered} in \file{AllGraphs.lean}.
+and archived at \url{https://doi.org/10.5281/zenodo.25621739}. The project has about 13\,000 lines and does not depend on a library such as Mathlib. The file \file{Challenge.lean} contains only the definitions and the statements of all theorems and propositions. It also contains the formula for $\nu_k(K_n)$ as a sum, the statement that Theorem~\ref{one} is sharp for $m$ or $m+1$ consecutive classes of parallel segments, the statement that Theorem~\ref{degree} is sharp up to a number that depends only on $w$, and the following version of the conclusion after Theorem~\ref{optimal}: if $n>2k$, but not $n=5$ and $k=2$, then $k$ divides $n$ if and only if in every $k$-page drawing of $K_n$ with $Z_k(n)$ crossings, parallel diagonals lie on the same page. The tool \texttt{lake comparator} confirms that the project proves exactly these statements and uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. So a reader who trusts Lean only has to compare \file{Challenge.lean} with this paper. The proofs are also accepted by the independent checkers lean4lean, nanoda, con-leche and con-ron. Lemma~\ref{identity} is \texttt{crossing\_identity} in \file{Identity.lean}, the two parts of Lemma~\ref{levels} are \texttt{first\_bound} and \texttt{second\_bound} in \file{Levels.lean}, and Lemma~\ref{tab} is \texttt{hyperbola\_page} in \file{Hyperbola.lean}. The formal proofs of Theorems~\ref{optimal}(a) and~\ref{twopages}(a) do not use Theorem~\ref{more}, so they are different from the proofs in Section~\ref{sec:more}.
 
-A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}. It also tests the other theorems, propositions and drawings on small and random examples, and it checks the table and the numbers in the remark on~\cite{AF}. A second program checks Section~\ref{sec:optimal}. For small $n$ and $k$ it lists all optimal drawings of $K_n$, by combining all pages with equality in Theorem~\ref{one}. For two pages it compares them with the drawings in Theorem~\ref{twopages} for odd $n\le13$, and it checks the steps of the proof.
+A Python program, independent of Lean, checks all steps of Section~\ref{sec:one} for every graph with $3$ to $6$ vertices and compares $Z_k(n)$ with an exhaustive search for small $n$ and with the values computed in~\cite{KPS}. It also tests the other theorems, propositions and drawings on small and random examples, and it checks the table and the numbers in the remark on~\cite{AF}. A second program checks Section~\ref{sec:optimal}. For small $n$ and $k$ it lists all optimal drawings of $K_n$, by combining all pages with equality in Theorem~\ref{one}. It compares them with the drawings in Theorem~\ref{twopages} for odd $n\le13$, and for three pages with the drawings in Theorem~\ref{more} for $n\le14$. It also checks the steps of the proofs.
 
 \section{Questions}\label{sec:questions}
 \begin{enumerate}
-\item What do the $k$-page drawings of $K_n$ with $Z_k(n)$ crossings look like if $k\ge3$ and $k$ does not divide $n$, and how many are there? For $k=2$ the answer is Theorem~\ref{twopages}. For $k=3$ and $n=7,8,10,11,13,14$ there are $4$, $5$, $18$, $17$, $55$ and $69$ drawings up to equivalence (\file{checks/check\_optimal.py}).
+\item How many $k$-page drawings of $K_n$ with $Z_k(n)$ crossings are there if $k\ge3$ and $k$ does not divide $n$? For $k=2$ the answer is Theorem~\ref{twopages}(b). Let $k=3$ and $n=3m+s$ with $s\in\{1,2\}$. For $7\le n\le29$ a computation with Theorem~\ref{more} gives, if we count as in Theorem~\ref{twopages}(b), $n\,(a_n-(2m+13)2^{m-2})$ drawings if $s=1$ and $n\,(a_n-(5m+17)2^{m-2})$ if $s=2$, where $a_n=3\cdot2^{(n-1)/2}$ if $n$ is odd and $a_n=17\cdot2^{(n-6)/2}$ if $n$ is even. Is this true for all $n$? And what do the drawings look like for $k\ge4$ and $2k<n<3k$? For $k=4$ and $n=9$, for example, not all of them are described by Theorem~\ref{more}(b).
 \item What is the best constant $c_k$ in the crossing lemma for $k$ pages? For $k=1$ we know that $0.23\le c_1\le0.25$. Is $c_1=\frac14$? For $k\ge2$ the upper bound in Proposition~\ref{ladder} can probably be improved. There the page of a short edge $ab$ depends on $b-a$. If it depends on $a+b$ instead, numerical experiments for two pages (\file{checks/short\_edges.cpp}) give about $0.091$ instead of $\frac5{54}\approx0.0926$.
 \item Do outer $q$-planar graphs with $n$ vertices have at most $(\frac2{\sqrt3}+o(1))\sqrt q\,n$ edges for $q\to\infty$? A heuristic search (\file{checks/outer\_search.cpp}) for $q=8$, $n\in\{24,30\}$ and $q=21$, $n=36$ found at most one edge more than Proposition~\ref{outer}. A positive answer would imply $c_1=1/4$: delete the edges of a drawing one by one, always an edge with the largest number of crossings. If $e'$ edges are left, this number is at least $(\frac34-o(1))\,e'^2/n^2$, and the sum over all $e'\le e$ is $(\frac14-o(1))\,e^3/n^2$. In the same way, the upper bound $(\sqrt2+o(1))\sqrt q\,n$ of Pfister~\cite{Pf} gives $c_1\ge1/6$.
-\item What is the best constant $\beta_k$ in $\nu_k(K_{a,b})\ge(\beta_k-o(1))\,a^2b^2$ for $a,b\to\infty$? By Theorem~\ref{bipartite} and~\cite{KPS2}, it lies between $\frac{4k-1}{24k^3}$ and $\frac1{4k^2}$. For $k=2$ it is $\frac1{4k^2}=\frac1{16}$~\cite{OAI}, and $\beta_3\ge0.0275$ is close to $\frac1{36}\approx0.0278$~\cite{H}.
+\item What is the best constant $\beta_k$ in $\nu_k(K_{a,b})\ge(\beta_k-o(1))\,a^2b^2$ for $a,b\to\infty$? By Theorem~\ref{bipartite} and~\cite{KPS2}, it lies between $\frac{4k-1}{24k^3}$ and $\frac1{4k^2}$. For $k=2$ and $k=3$ it is $\frac1{4k^2}$, see~\cite{OAI} and \cite[Theorem~1]{H}. Is $\beta_k=\frac1{4k^2}$ for all $k$?
 \end{enumerate}
 
 \section*{Tool and computational resource disclosure}
@@ -882,9 +999,9 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 
 \paragraph{Use of AI.} This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus~5.6 at the effort level Max as the main model. It was carried out in several interactive sessions with code execution, including separate sessions for checking, two of them with Claude Fable~5.2. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs, the formal proof, the literature search and the text.
 
-\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. For them, what remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. The parts of the paper that are not formalized are listed at the beginning of Section~\ref{sec:formal}. The author has also read the whole paper, including all written proofs. He has compiled the Lean files of version~6 from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. The author assumes responsibility for all content.
+\paragraph{Status of verification.} All theorems and propositions are proved formally in Lean~4. For them, what remains to be checked by a human is that the definitions and statements in \file{Challenge.lean} describe the intended objects. The author has read them, with explanations by the model, and confirmed this. The parts of the paper that are not formalized are listed at the beginning of Section~\ref{sec:formal}. The author has also read the whole paper, including all written proofs. He has compiled the Lean files of version~8 from the public repository on his own computer and checked that the theorems depend only on the three standard axioms. The author assumes responsibility for all content.
 
-\paragraph{Software and resources.} Lean~4.37.1 and Python, and SciPy with the solver HiGHS for the linear program, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes about two minutes.
+\paragraph{Software and resources.} Lean~4.37.1 and Python, and SciPy with the solver HiGHS for numerical experiments, on a virtual machine with two processor cores and 8~GB of memory. Compiling the Lean proofs takes about three minutes.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus 1pt}
 \bibitem{AAFRS1} B.~M.~Ábrego, O.~Aichholzer, S.~Fern\'andez-Merchant, P.~Ramos, G.~Salazar, \emph{The 2-page crossing number of $K_n$}, Discrete \& Computational Geometry 49 (2013), 747--777, arXiv:1206.5669.
@@ -904,7 +1021,7 @@ This section follows the recommendation of the Leiden Declaration on Artificial 
 \bibitem{KPS} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Improved lower bounds on book crossing numbers of complete graphs}, SIAM Journal on Discrete Mathematics 27 (2013), 619--633, arXiv:1207.5701.
 \bibitem{KPS2} E.~de~Klerk, D.~V.~Pasechnik, G.~Salazar, \emph{Book drawings of complete bipartite graphs}, Discrete Applied Mathematics 167 (2014), 80--93, arXiv:1210.2918.
 \bibitem{HKV} B.~Hahn, B.~Klinz, B.~Vogtenhuber, \emph{On the geometric $k$-colored crossing number of $K_n$}, arXiv:2505.18014, 2025.
-\bibitem{H} P.~Hungerländer, \emph{Three-page crossing numbers of complete bipartite graphs}, version~7, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25609297}.
+\bibitem{H} P.~Hungerländer, \emph{Three-page crossing numbers of complete bipartite graphs}, version~9, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25609297}.
 \bibitem{LD} \emph{Leiden Declaration on Artificial Intelligence and Mathematics}, June 2026, arXiv:2609.35334.
 \bibitem{Lei} F.~T.~Leighton, \emph{Complexity Issues in VLSI: Optimal Layouts for the Shuffle-Exchange Graph and Other Networks}, MIT Press, 1983.
 \bibitem{LS} S.~Lepsveridze, O.~Solé-Pi, \emph{On the geodesic midrange crossing constant}, arXiv:2605.16700, 2026.

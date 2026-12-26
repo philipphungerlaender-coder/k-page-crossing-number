@@ -5,11 +5,9 @@ The numbering of theorems, lemmas and equations is that of the paper. The progra
 """
 import itertools
 import random
-import re
 import time
 from fractions import Fraction
 from math import comb
-from pathlib import Path
 
 
 def F(r, n):
@@ -127,27 +125,34 @@ def crossings_fast(edges, n):
     return sum(before[c][b] * behind[b][c] for b in range(1, n + 1) for c in range(b + 1, n + 1))
 
 
-def read_table():
-    """the numbers in KPageCrossing/Table.lean"""
-    text = (Path(__file__).resolve().parent.parent / "KPageCrossing" / "Table.lean").read_text(encoding="utf-8")
-    return {name: [int(x) for x in body.split(",")] for name, body in re.findall(r"def (\w+) : List Nat := \[([^\]]*)\]", text)}
+def hyperbola_sets(t):
+    """the sets R and E_j of Section 5.4 for blocks of length t, as lists of pairs"""
+    up = lambda z: (z + t - 1) // t
+    side = range(1, 54 * t + 1)
+    R = [(i, k) for i in side for k in side if up(i) * up(k) <= 25]
+    E = {j: [(i, k) for i in side for k in side if up(i) * up(k) > 25 and (up(i) + up(j)) * (up(k) + up(j)) <= 108] for j in range(1, 6 * t + 1)}
+    return R, {j: S for j, S in E.items() if S}
 
 
-def table_ok(h, v, alpha, beta):
-    """conditions (15) and (16) for integers h[i] and v[m][i] that are constant behind the last entry"""
-    K, J = len(h) - 1, len(v)
-    assert all(len(u) == K + 1 and all(s <= t for s, t in zip(u, u[1:])) for u in v)
-    different = [v[m] for m in range(J) if m == 0 or v[m] is not v[m - 1]]
-    for i in range(K + 1):
-        for k in range(i, K + 1):
-            assert h[i] + h[k] <= i * k
-            for u in different:
-                assert u[i] + u[k] <= i * k and h[i] + h[k] + u[i] + u[k] <= i * k
-    total = 0
-    for c in range(K + J + 1):
-        assert total + sum(v[m][min(max(c - m - 1, 0), K)] for m in range(J)) >= alpha * c - beta
-        total += h[min(c, K)]
-    assert h[K] >= alpha                                         # so the last condition holds for all larger c, too
+def check_hyperbola():
+    """Lemma 13: the numbers a_c in the table and the function Psi"""
+    R, E = hyperbola_sets(1)
+    assert len(R) == 87 and [len(E[j]) for j in sorted(E)] == [226, 121, 56, 23, 2]
+    a = [sum(i <= c for i, _ in R) + sum(i + j == c + 1 for j in E for i, _ in E[j]) for c in range(60)]
+    assert a == [0, 53, 69, 76, 82, 87, 87, 87, 90, 86, 86, 90, 88, 86, 88, 86, 88, 89, 86, 87, 88, 86, 87, 88, 89, 90, 91] + [90] * 9 + [88] * 18 + [87] * 6
+    s = [155 + sum(a[:c]) - 87 * c for c in range(61)]
+    assert min(s) == 0 and s[23:] == sorted(s[23:])
+    for t in (1, 2, 3):
+        R, E = hyperbola_sets(t)
+        assert len(R) == 87 * t * t and sum(map(len, E.values())) == 428 * t ** 3
+        assert all((k, i) in set(S) for S in [R] + list(E.values()) for i, k in S) and not any(set(R) & set(S) for S in E.values())
+        upto = lambda S: [sum(i <= x for i, _ in S) for x in range(58 * t)]
+        NR, NE = upto(R), {j: upto(S) for j, S in E.items()}
+        for p in range(56 * t):
+            psi2 = 2 * sum(NR[:p]) - len(R) * p + sum(2 * NE[j][max(p - j, 0)] - len(E[j]) for j in E)       # 2 Psi(p)
+            c, r = divmod(p, t)
+            q = (t - r) * (t - r + 1) * s[c] + (t * (t - 1) + 2 * r * (t - r + 1)) * s[c + 1] + r * (r - 1) * s[c + 2]
+            assert psi2 == 87 * t * t * (p - 1) - 651 * t ** 3 + t * q and q >= 0
 
 
 def exact(n, k):
@@ -325,32 +330,23 @@ def main():
         assert all(12 * crossings_fast(G, n) >= 6 * d * d * len(G) - d * (d + 1) * (2 * d + 1) * n for d in range(n + 1))
     print("Proposition 8, random graphs without vertices that have neighbours on both sides: 3000 graphs, no error")
 
-    T = read_table()                                             # Theorem 5
-    h = [x - 6144 for x in T["tabH"]]
-    v1, v2, v3 = ([x - v0 for x in T[name]] for name, v0 in (("tabV1", 22024), ("tabV2", 7475), ("tabV3", 2581)))
-    table_ok(h, [v1] * 14 + [v2] * 14 + [v3] * 18, 6144, 546231)
-    A, B = 2 * 6144, 2 * 546231
-    assert 400 * A ** 3 >= 23 * 27 * B * B
-    print(f"Theorem 5, conditions (15) and (16) for the {4 * len(h)} numbers in Table.lean: no error, constant {4 * A ** 3 / (27 * B * B):.4f}")
-    h = [x - 24 for x in [0, 17, 24, 28, 31, 34, 36, 38, 39, 40, 41, 42, 43, 44, 45, 43, 45, 47, 44, 45, 46, 47, 48]]
-    v = [x - 39 for x in [0, 5, 16, 24, 32, 39, 44, 49, 53, 57, 60, 63, 65, 67, 68, 72, 72, 72, 77, 77, 77, 77, 77]]
-    table_ok(h, [v, v], 24, 162)                                 # a small table, for Lemma 13
-    least = None
+    check_hyperbola()                                            # Theorem 5
+    assert 400 * 87 ** 3 >= 23 * 27 * 651 ** 2
+    print(f"Lemma 13, the table and the function Psi for t = 1, 2, 3: no error, constant {4 * 87 ** 3 / (27 * 651 ** 2):.5f}")
     for run in range(600):
         t, n = random.randint(1, 3), random.randint(2, 60)
         if run % 3 == 0:
-            M, w = random.randint(8, 60), 4 * t
+            M, w = random.randint(8, 60), random.randint(1, 14)
             G, n = ladder(M, w), 2 * M
         elif run % 3 == 1:
             r = random.randint(1, n)
-            G = {f for f in itertools.combinations(range(1, n + 1), 2) if min(f[1] - f[0], n - f[1] + f[0]) <= r and random.random() < 0.95}
+            G = {(a, b) for a, b in itertools.combinations(range(1, n + 1), 2) if min(b - a, n - b + a) <= r}
         else:
             q = random.random()
-            G = {f for f in itertools.combinations(range(1, n + 1), 2) if random.random() < q}
-        gap = crossings_fast(G, n) - (48 * t * t * len(G) - 324 * t ** 3 * n)
-        assert gap >= 0
-        least = min(gap / (t ** 3 * n), least or gap)
-    print(f"Lemma 13 with a small table, random graphs and ladders: 600 graphs, no error, smallest difference {least:.1f} t^3 n")
+            G = {(a, b) for a, b in itertools.combinations(range(1, n + 1), 2) if random.random() < q}
+        c, e = crossings_fast(G, n), len(G)
+        assert c >= max(87 * t * t * (e - n) - 651 * t ** 3 * n for t in range(12)) and 100 * n * n * c + 200 * n * e * e >= 23 * e ** 3
+    print("Lemma 13 and Theorem 5, random graphs and ladders: 600 graphs, no error")
 
     least = None
     for _ in range(4000):                                        # Theorem 14

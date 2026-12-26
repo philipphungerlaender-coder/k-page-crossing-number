@@ -24,7 +24,10 @@
     "KPageCrossing.outer_planar_density",
     "KPageCrossing.two_layer",
     "KPageCrossing.triangle_free",
-    "KPageCrossing.complete_bipartite"
+    "KPageCrossing.complete_bipartite",
+    "KPageCrossing.sorted_drawings",
+    "KPageCrossing.optimal_drawings_moves",
+    "KPageCrossing.sorted_drawings_three"
   ],
   "permitted_axioms": [
     "propext",

@@ -28,6 +28,8 @@ This was conjectured by de Klerk, Pasechnik and Salazar ([arXiv:1207.5701](https
 
 **Two pages (Theorem 20).** For k = 2 and odd n = 2m + 1 ≥ 7 we describe all optimal drawings. For fixed vertices there are n(3m − 4)2^(m − 3) of them (not counting the order of the pages and the pages of the sides). Up to symmetry there are (3m − 4)2^(m − 4) + 2^((m − 4)/2) if m is even, and (3m − 4)2^(m − 4) + 3 · 2^((m − 5)/2) if m is odd. Before, these numbers were known for n ≤ 37 by computation (Ábrego, Aichholzer, Fernández-Merchant, Ramos and Salazar, [arXiv:1206.5669](https://arxiv.org/abs/1206.5669)).
 
+**All optimal drawings for n ≥ 3k (Theorem 22).** After moving some edges between vertices at distance two, the pages follow each other in the same cyclic order at all vertices, and a simple condition says how wide the pages are. For k = 3 this means: there are three classes of parallel edges with m − 1 or m classes between any two of them, where m = ⌊(n − 1)/3⌋. The classes in between lie on three pages, and the edges of the three chosen classes are divided between the two neighbouring pages, such that a condition for crossing edges holds.
+
 **Graphs with few missing edges (Proposition 21).** Let k ≥ 2, n > k and m = ⌊(n − 1)/k⌋. If a graph with n vertices has all but t of the possible edges, then its k-page crossing number is at least Z_k(n) − t · m(m − 1)/2. This is sharp for t ≤ (n − km)(n − 2m + 1)/2.
 
 **Theorem 3 (crossing lemma for books).** A graph with n vertices and e ≥ (k + 1)n edges satisfies
@@ -42,7 +44,7 @@ crossings, where e/n and n²/e are arbitrarily large (Proposition 4).
 
 **One page.** For k = 1 the best constant lies between 0.23 and 0.25, below the conjectured value 1/3. So a lower bound with the constant 512/2025 ≈ 0.2528, announced in an extended abstract in 2019, does not hold as stated (see the remark in Section 5 of the paper). The upper bound is Proposition 4, and the lower bound is (Theorem 5)
 
-> ν₁(G) ≥ 0.23 · e³/n² − 12288e for every graph G.
+> ν₁(G) ≥ 0.23 · e³/n² − 2e²/n for every graph G with n vertices and e edges.
 
 For graphs whose maximum degree is close to the average degree 2e/n, the best constant is 1/4. More precisely, for graphs with maximum degree at most 4w + 1 and n ≥ w vertices (Theorem 6),
 
@@ -66,7 +68,7 @@ crossings.
 
 > ν_k(K_{a,b}) ≥ (4k − 1)/(24k³) · a²b² − ab(a + b − 1)/4.
 
-De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 8/5 for k ≥ 4 and tends to 3/2 for large k. Before, the best factor for large k was about 4.1, from a bound of Büngener and Pfister for drawings in several planes ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)). (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture, and for k = 3 the factor 1.011 is known from the related work below.) The bound follows from an inequality for all triangle-free graphs (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
+De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 8/5 for k ≥ 4 and tends to 3/2 for large k. Before, the best factor for large k was about 4.1, from a bound of Büngener and Pfister for drawings in several planes ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)). (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture, and for k = 3 they are asymptotically optimal by the related work below.) The bound follows from an inequality for all triangle-free graphs (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
 
 The paper is in [`paper/`](paper/k-page-crossing-number.pdf).
 
@@ -78,9 +80,9 @@ With [elan](https://github.com/leanprover/elan) installed, run in this folder:
 lake comparator
 ```
 
-`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Each of them takes about two minutes. The library does not depend on Mathlib.
+`lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Each of them takes a few minutes. The library does not depend on Mathlib.
 
-To trust the results, it is enough to read `Challenge.lean`: the definitions and twenty-three statements.
+To trust the results, it is enough to read `Challenge.lean`: the definitions and twenty-six statements.
 
 | Theorem in Lean | Statement |
 |---|---|
@@ -94,6 +96,9 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `optimal_drawings_two_pages_count` | Theorem 20(b): their number for fixed vertices |
 | `optimal_drawings_two_pages_count_symmetry` | Theorem 20(b): their number up to symmetry |
 | `dense_graphs`, `dense_graphs_sharp` | Proposition 21: graphs with few missing edges, and graphs with equality |
+| `sorted_drawings` | Theorem 22(a): which sorted drawings are optimal |
+| `optimal_drawings_moves` | Theorem 22(b): the other optimal drawings |
+| `sorted_drawings_three` | Theorem 22(c): three pages |
 | `one_page_weights`, `one_page_weights_sharp` | Theorem 2: the inequality for one page, and drawings with equality |
 | `crossing_lemma` | Theorem 3 |
 | `book_constant` | Proposition 4: the constant for k pages is at most (2k + 1)/(3k(k + 1)²) |
@@ -105,7 +110,7 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `triangle_free` | Theorem 14 |
 | `complete_bipartite` | Theorem 15 |
 
-`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/check_optimal.py` does the same for Section 7 (a few seconds): for small n and k it lists all optimal drawings and counts them up to symmetry, and for two pages it compares them with Theorem 20 and checks the steps of the proof. `checks/one_page_table.py` computes the table of numbers for Theorem 5 with a linear program (NumPy and SciPy, about one minute). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer q-planar graphs, and drawings on two pages with slightly fewer crossings.
+`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/check_optimal.py` does the same for Section 7 (about 20 seconds): for small n and k it lists all optimal drawings and counts them up to symmetry, it compares them with Theorems 20 and 22, and it checks the steps of the proofs. `checks/hyperbola_search.py` is the search for the two numbers 25 and 108 in the proof of Theorem 5 (one second). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer q-planar graphs, and drawings on two pages with slightly fewer crossings.
 
 ## How the proof works
 
@@ -117,6 +122,7 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 6. For triangle-free graphs, Mantel's theorem limits the number of short edges, and so the edges have larger weights (`Triangle.lean`). For K_{a,b}, every vertex is replaced by several copies such that the two classes have the same size (`Bipartite.lean`).
 7. If k divides n, then a drawing with Z_k(n) crossings has equality in all inequalities on every page, for two consecutive values of the parameter in Theorem 2 (for k = 2, on both pages). This gives two local conditions for the neighbours of any two vertices, and they force every page to consist of consecutive classes (`Equality.lean` to `Optimal.lean`).
 8. For two pages and odd n, equality on both pages gives one local condition for any two vertices. It determines the pages of almost all edges that cross one of two axes, which are almost orthogonal. The other edges are treated by counting crossings (`Arms.lean` to `TwoPages.lean`). Then the drawings are counted (`Level.lean` to `Orbits.lean`).
+9. For n ≥ 3k, the same local conditions show that every long diagonal lies on the page of one of the two next longer diagonals. So the diagonals can be numbered by counting how often the page changes, and every page gets the numbers of one residue class modulo k (`Exact.lean` to `Three.lean`). In the paper, Theorems 16(a) and 20(a) are derived from this, and the formal proofs in 7 and 8 are independent of it.
 
 ## Related work
 

@@ -5,7 +5,7 @@ import KPageCrossing.Ladder
 import KPageCrossing.Degree
 import KPageCrossing.Outer
 import KPageCrossing.Constant
-import KPageCrossing.Midrange
+import KPageCrossing.Hyperbola
 import KPageCrossing.Triangle
 import KPageCrossing.Bipartite
 import KPageCrossing.SumFormula
@@ -13,3 +13,4 @@ import KPageCrossing.Optimal
 import KPageCrossing.Many
 import KPageCrossing.Dense
 import KPageCrossing.Orbits
+import KPageCrossing.Three
