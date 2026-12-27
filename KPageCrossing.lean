@@ -6,6 +6,7 @@ import KPageCrossing.Degree
 import KPageCrossing.Outer
 import KPageCrossing.Constant
 import KPageCrossing.Hyperbola
+import KPageCrossing.Steep
 import KPageCrossing.Triangle
 import KPageCrossing.Bipartite
 import KPageCrossing.SumFormula
@@ -18,6 +19,9 @@ import KPageCrossing.Triangulations
 import KPageCrossing.ThreeCount
 import KPageCrossing.TwoLayer
 import KPageCrossing.IntervalGraph
+import KPageCrossing.Trees
+import KPageCrossing.Chordal
 import KPageCrossing.ThreeOrbits
+import KPageCrossing.ThreeSmall
 import KPageCrossing.Growth
 import KPageCrossing.OuterEdges

@@ -55,6 +55,41 @@ theorem all_pages_graph (n q : Nat) (hq : 2 * q + 3 ≤ n) :
     omega
   rw [Nat.add_mul, Nat.one_mul]
   omega
+/-- the closed form of the bound for `m = q + 1` with its last term: `cr ≥ e C(m, 2) - (k + 1) n C(m + 1, 3) + 3 k C(m + 2, 4)`, times `24` -/
+theorem graph_bound_full (n q : Nat) (hq : 2 * q + 3 ≤ n) :
+    12 * ((q + 1) * q * E col k n) + 3 * k * ((q + 3) * (q + 2) * (q + 1) * q) ≤ 24 * TG col k n + 4 * ((k + 1) * n * ((q + 2) * (q + 1) * q)) := by
+  have h := all_pages_graph col k n q hq
+  have key : ∀ m, m ≤ q + 1 → 24 * sumN m (fun i => i * E col k n + 2 * k * SQ n i) + 4 * ((k + 1) * n * ((m + 1) * m * (m - 1))) =
+      12 * (m * (m - 1) * E col k n) + 3 * k * ((m + 2) * (m + 1) * m * (m - 1)) + 24 * ((k + 1) * sumN m (SP n)) + 24 * sumN m (SQ n) := by
+    intro m hm
+    induction m with
+    | zero => simp [sumN]
+    | succ m ih =>
+      have ih := ih (by omega)
+      have a1 := SP_closed n m (by omega)
+      have a2 := SQ_closed n m (by omega)
+      simp only [sumN, Nat.add_sub_cancel]
+      generalize sumN m (fun i => i * E col k n + 2 * k * SQ n i) = s1 at *
+      generalize sumN m (SP n) = s2 at *
+      generalize sumN m (SQ n) = s3 at *
+      generalize SP n m = p at *
+      generalize SQ n m = r at *
+      generalize E col k n = e at *
+      have c1 : (k + 1) * (6 * p + m * (m + 1) * (m + 2)) = (k + 1) * (3 * (n * (m * (m + 1)))) := by rw [a1]
+      have c2 : k * (6 * r) = k * (m * (m + 1) * (m + 2)) := by rw [a2]
+      rcases Nat.eq_zero_or_pos m with h0 | h0
+      · subst h0; grind
+      · obtain ⟨x, rfl⟩ : ∃ x, m = x + 1 := ⟨m - 1, by omega⟩
+        rw [Nat.add_sub_cancel] at ih
+        grind
+  have h1 := key (q + 1) (Nat.le_refl _)
+  rw [Nat.add_sub_cancel] at h1
+  have h2 := Nat.mul_le_mul_left 24 h
+  rw [Nat.mul_add, Nat.mul_add] at h2
+  have e1 : (k + 1) * n * ((q + 1 + 1) * (q + 1) * q) = (k + 1) * n * ((q + 2) * (q + 1) * q) := rfl
+  have e2 : 3 * k * ((q + 1 + 2) * (q + 1 + 1) * (q + 1) * q) = 3 * k * ((q + 3) * (q + 2) * (q + 1) * q) := rfl
+  rw [e1, e2] at h1
+  omega
 /-- the bound for `m = q + 1`, without the last term -/
 theorem graph_bound (n q : Nat) (hq : 2 * q + 3 ≤ n) (hk : 1 ≤ k) :
     3 * ((q + 1) * q * E col k n) ≤ 6 * TG col k n + (k + 1) * n * ((q + 2) * (q + 1) * q) := by
@@ -205,4 +240,21 @@ theorem crossing_lemma {n k : Nat} (hk : 1 ≤ k) (D : GraphDrawing n k) (h : (k
     obtain ⟨q, rfl⟩ : ∃ q, m = q + 1 := ⟨m - 1, by omega⟩
     have hb := graph_bound col k n q (by omega) hk
     exact choose_m ((k + 1) * n) (q + 1) t (E col k n) (TG col k n) hN (by omega) hr (by rw [← hd, Nat.mul_comm]) (by rw [Nat.add_sub_cancel]; exact hb)
+
+/-! ## The bounds with the last term -/
+/-- For every `1 ≤ m ≤ (n - 1) / 2`: a drawing with `n` vertices and `e` edges on `k` pages has at least `e C(m, 2) - (k + 1) n C(m + 1, 3) + 3 k C(m + 2, 4)` crossings. -/
+theorem crossing_bound {n k m : Nat} (h1 : 1 ≤ m) (hm : 2 * m + 1 ≤ n) (D : GraphDrawing n k) :
+    12 * (m * (m - 1) * D.edges) + 3 * k * ((m + 2) * (m + 1) * m * (m - 1)) ≤ 24 * D.crossings + 4 * ((k + 1) * n * ((m + 1) * m * (m - 1))) := by
+  obtain ⟨s, a1, a2⟩ := sorted (by omega) D.pos D.pos_inj
+  rw [ordered_edges D s a1 a2, ordered_crossings D s a1 a2]
+  obtain ⟨q, rfl⟩ : ∃ q, m = q + 1 := ⟨m - 1, by omega⟩
+  rw [Nat.add_sub_cancel]
+  exact graph_bound_full _ k n q (by omega)
+/-- Two pages: the same bound is `C(m, 2) (e - (m + 1) n + C(m + 2, 2))`. For `m = 2` it is `e - 3 n + 6`, as in Euler's formula. -/
+theorem crossing_bound_two {n m : Nat} (h1 : 1 ≤ m) (hm : 2 * m + 1 ≤ n) (D : GraphDrawing n 2) :
+    m * (m - 1) * (2 * D.edges + (m + 2) * (m + 1)) ≤ 4 * D.crossings + m * (m - 1) * (2 * ((m + 1) * n)) := by
+  have h := crossing_bound h1 hm D
+  have e1 : 12 * (m * (m - 1) * D.edges) + 3 * 2 * ((m + 2) * (m + 1) * m * (m - 1)) = 6 * (m * (m - 1) * (2 * D.edges + (m + 2) * (m + 1))) := by grind
+  have e2 : 4 * ((2 + 1) * n * ((m + 1) * m * (m - 1))) = 6 * (m * (m - 1) * (2 * ((m + 1) * n))) := by grind
+  omega
 end KPageCrossing

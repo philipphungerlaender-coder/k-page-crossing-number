@@ -109,9 +109,66 @@ theorem maps_symm {n k : Nat} (h0 : 0 < n) {D D' : BookDrawing n k} (h : rots h0
     have : refs h0 D' D ≠ 0 := cntN_pos.2 ⟨s, hs, symm_mirr h0 hs h2⟩
     omega
 
-/-- The same as `optimal_drawings_three_pages_count`, but now the drawings are also counted only once if they differ by a rotation or a reflection of the circle: Here `S D D'` means that a rotation or a reflection of the vertices `0, …, n - 1` and a permutation of the pages map `D` to `D'`, if edges between consecutive vertices on the circle are not considered.
-The number of the drawings is `(N + N') / 2`, where `N` is the number in `optimal_drawings_three_pages_count`. If `n` is odd, then `N' = 2 ^ ⌊(m - 1) / 2⌋`. If `n` is even, then `N' = (3 * 2 ^ ⌊n / 4⌋ + 4 * 2 ^ ⌊(n - 2) / 4⌋ - c * 2 ^ ⌊m / 2⌋) / 2`, where `c = 8` if `n = 3 m + 1` and `c = 7` if `n = 3 m + 2`. -/
-theorem optimal_drawings_three_pages_count_symmetry {n m N N' M : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
+/-- One drawing for every orbit, as a function. Here `L` is a list of all drawings, and drawings with the same pages differ by a permutation of the pages. -/
+theorem fun_of_orbits {n M : Nat} (h0 : 0 < n) {L R : List (BookDrawing n 3)} (l1 : ∀ D, D ∈ L → (∀ i, D.pos i = i.val) ∧ IsCrossingNumber n 3 (crossings D))
+    (l3 : ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ D', D' ∈ L ∧ SamePages D D')
+    (r1 : ∀ D, D ∈ R → D ∈ L) (r2 : R.Pairwise fun D D' => rots h0 D D' + refs h0 D D' = 0) (r3 : ∀ D, D ∈ L → ∃ D', D' ∈ R ∧ rots h0 D' D + refs h0 D' D ≠ 0) (len : R.length = M)
+    (perm : ∀ {D D' : BookDrawing n 3}, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → SamePages D D' →
+      ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j))
+    (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
+    (hS : ∀ D D', S D D' ↔ ∃ (σ : Fin n → Fin n) (π : Fin 3 → Fin 3), ((∃ s, ∀ i, (σ i).val = (i.val + s) % n) ∨ (∃ s, ∀ i, ((σ i).val + i.val) % n = s)) ∧
+      (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page (σ i) (σ j) = π (D.page i j)) :
+    ∃ f : Fin M → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
+      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, S (f a) D := by
+  have s1 : ∀ {D D' : BookDrawing n 3}, S D D' → rots h0 D D' + refs h0 D D' ≠ 0 := by
+    intro D D' h
+    obtain ⟨σ, π, g1, g2, g3⟩ := (hS D D').1 h
+    have same : SamePages D (D'.pull σ) := fun i j x y a1 a2 a3 a4 => by
+      show _ ↔ D'.page (σ i) (σ j) = D'.page (σ x) (σ y)
+      rw [g3 i j a1 a2, g3 x y a3 a4]
+      exact ⟨fun e => by rw [e], fun e => g2 _ _ e⟩
+    rcases g1 with ⟨s, hs⟩ | ⟨s, hs⟩
+    · have : σ = turn h0 (s % n) := funext fun i => Fin.ext (by rw [hs i]; exact (Nat.add_mod_mod _ _ _).symm)
+      have : rots h0 D D' ≠ 0 := cntN_pos.2 ⟨s % n, Nat.mod_lt _ h0, by rw [← this]; exact same⟩
+      omega
+    · have lt : s < n := by rw [← hs ⟨0, h0⟩]; exact Nat.mod_lt _ h0
+      have : σ = mirr h0 s := funext fun i => Fin.ext (by
+        show _ = (s + (n - i.val)) % n
+        rw [← Nat.mod_eq_of_lt (σ i).isLt]
+        refine cancel_mod (s := i.val) ?_
+        have := i.isLt
+        rw [hs i, show s + (n - i.val) + i.val = s + n by omega, Nat.add_mod_right, Nat.mod_eq_of_lt lt])
+      have : refs h0 D D' ≠ 0 := cntN_pos.2 ⟨s, lt, by rw [← this]; exact same⟩
+      omega
+  have s2 : ∀ {D D' : BookDrawing n 3} {σ : Fin n → Fin n}, (∀ i, D.pos i = i.val) ∧ IsCrossingNumber n 3 (crossings D) → ((∃ s, ∀ i, (σ i).val = (i.val + s) % n) ∨ (∃ s, ∀ i, ((σ i).val + i.val) % n = s)) → SamePages D (D'.pull σ) → S D D' := by
+    intro D D' σ h1 h2 h4
+    obtain ⟨π, g1, g2⟩ := perm h1.1 h1.2 h4
+    exact (hS D D').2 ⟨σ, π, h2, g1, g2⟩
+  subst len
+  refine ⟨fun a => R[a.val], fun a => l1 _ (r1 _ (List.getElem_mem a.isLt)), fun a b h => ?_, fun D d1 d2 => ?_⟩
+  · have h4 := List.pairwise_iff_getElem.1 r2
+    rcases Nat.lt_trichotomy a.val b.val with h5 | h5 | h5
+    · exact absurd (h4 _ _ a.isLt b.isLt h5) (s1 h)
+    · exact Fin.ext h5
+    · exact absurd (h4 _ _ b.isLt a.isLt h5) (maps_symm h0 (s1 h))
+  · obtain ⟨D', e1, e2⟩ := l3 D d1 d2
+    obtain ⟨D'', e3, e4⟩ := r3 D' e1
+    obtain ⟨i, h6, h7⟩ := List.getElem_of_mem e3
+    refine ⟨⟨i, h6⟩, ?_⟩
+    show S R[i] D
+    rw [h7]
+    have g := l1 _ (r1 _ e3)
+    rcases (by omega : rots h0 D'' D' ≠ 0 ∨ refs h0 D'' D' ≠ 0) with e5 | e5
+    · obtain ⟨a, _, e6⟩ := cntN_pos.1 e5
+      exact s2 g (Or.inl ⟨a, fun _ => rfl⟩) (e6.trans (e2.symm.pull (turn_dih h0 a)))
+    · obtain ⟨a, ha, e6⟩ := cntN_pos.1 e5
+      refine s2 g (Or.inr ⟨a, fun i => ?_⟩) (e6.trans (e2.symm.pull (mirr_dih h0 a)))
+      show ((a + (n - i.val)) % n + i.val) % n = a
+      have := i.isLt
+      rw [Nat.mod_add_mod, show a + (n - i.val) + i.val = a + n by omega, Nat.add_mod_right, Nat.mod_eq_of_lt ha]
+
+/-- `optimal_drawings_three_pages_count_symmetry` for `n ≥ 10` -/
+theorem three_pages_count_symmetry {n m N N' M : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
     (hN : N + (if n % 3 = 1 then 2 * m + 13 else 5 * m + 17) * 2 ^ (m - 2) = if n % 2 = 1 then 3 * 2 ^ ((n - 1) / 2) else 17 * 2 ^ ((n - 6) / 2))
     (hN' : if n % 2 = 1 then N' = 2 ^ ((m - 1) / 2) else 2 * N' + (if n % 3 = 1 then 8 else 7) * 2 ^ (m / 2) = 3 * 2 ^ (n / 4) + 4 * 2 ^ ((n - 2) / 4))
     (hM : 2 * M = N + N') (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
@@ -156,51 +213,5 @@ theorem optimal_drawings_three_pages_count_symmetry {n m N N' M : Nat} (hn : 10 
       rw [symc_odd hs h3 c, ← hN', ← Nat.mul_add, ← hM, Nat.mul_comm 2 n, Nat.mul_assoc] at r4
       have := Nat.eq_of_mul_eq_mul_left h0 r4
       omega
-  -- the relation `S`
-  have s1 : ∀ {D D' : BookDrawing n 3}, S D D' → rots h0 D D' + refs h0 D D' ≠ 0 := by
-    intro D D' h
-    obtain ⟨σ, π, g1, g2, g3⟩ := (hS D D').1 h
-    have same : SamePages D (D'.pull σ) := fun i j x y a1 a2 a3 a4 => by
-      show _ ↔ D'.page (σ i) (σ j) = D'.page (σ x) (σ y)
-      rw [g3 i j a1 a2, g3 x y a3 a4]
-      exact ⟨fun e => by rw [e], fun e => g2 _ _ e⟩
-    rcases g1 with ⟨s, hs⟩ | ⟨s, hs⟩
-    · have : σ = turn h0 (s % n) := funext fun i => Fin.ext (by rw [hs i]; exact (Nat.add_mod_mod _ _ _).symm)
-      have : rots h0 D D' ≠ 0 := cntN_pos.2 ⟨s % n, Nat.mod_lt _ h0, by rw [← this]; exact same⟩
-      omega
-    · have lt : s < n := by rw [← hs ⟨0, h0⟩]; exact Nat.mod_lt _ h0
-      have : σ = mirr h0 s := funext fun i => Fin.ext (by
-        show _ = (s + (n - i.val)) % n
-        rw [← Nat.mod_eq_of_lt (σ i).isLt]
-        refine cancel_mod (s := i.val) ?_
-        have := i.isLt
-        rw [hs i, show s + (n - i.val) + i.val = s + n by omega, Nat.add_mod_right, Nat.mod_eq_of_lt lt])
-      have : refs h0 D D' ≠ 0 := cntN_pos.2 ⟨s, lt, by rw [← this]; exact same⟩
-      omega
-  have s2 : ∀ {D D' : BookDrawing n 3} {σ : Fin n → Fin n}, (∀ i, D.pos i = i.val) ∧ IsCrossingNumber n 3 (crossings D) → ((∃ s, ∀ i, (σ i).val = (i.val + s) % n) ∨ (∃ s, ∀ i, ((σ i).val + i.val) % n = s)) → SamePages D (D'.pull σ) → S D D' := by
-    intro D D' σ h1 h2 h4
-    obtain ⟨π, g1, g2⟩ := h4.exists_perm h0 h3 (by omega) ((col h1.1).1 h1.2)
-    exact (hS D D').2 ⟨σ, π, h2, g1, g2⟩
-  subst len
-  refine ⟨fun a => R[a.val], fun a => l1 _ (r1.subset (List.getElem_mem a.isLt)), fun a b h => ?_, fun D d1 d2 => ?_⟩
-  · have h4 := List.pairwise_iff_getElem.1 r2
-    rcases Nat.lt_trichotomy a.val b.val with h5 | h5 | h5
-    · exact absurd (h4 _ _ a.isLt b.isLt h5) (s1 h)
-    · exact Fin.ext h5
-    · exact absurd (h4 _ _ b.isLt a.isLt h5) (maps_symm h0 (s1 h))
-  · obtain ⟨D', e1, e2⟩ := l3 D ⟨d1, d2⟩
-    obtain ⟨D'', e3, e4⟩ := r3 D' e1
-    obtain ⟨i, h6, h7⟩ := List.getElem_of_mem e3
-    refine ⟨⟨i, h6⟩, ?_⟩
-    show S R[i] D
-    rw [h7]
-    have g := l1 _ (r1.subset e3)
-    rcases (by omega : rots h0 D'' D' ≠ 0 ∨ refs h0 D'' D' ≠ 0) with e5 | e5
-    · obtain ⟨a, _, e6⟩ := cntN_pos.1 e5
-      exact s2 g (Or.inl ⟨a, fun _ => rfl⟩) (e6.trans (e2.symm.pull (turn_dih h0 a)))
-    · obtain ⟨a, ha, e6⟩ := cntN_pos.1 e5
-      refine s2 g (Or.inr ⟨a, fun i => ?_⟩) (e6.trans (e2.symm.pull (mirr_dih h0 a)))
-      show ((a + (n - i.val)) % n + i.val) % n = a
-      have := i.isLt
-      rw [Nat.mod_add_mod, show a + (n - i.val) + i.val = a + n by omega, Nat.add_mod_right, Nat.mod_eq_of_lt ha]
+  exact fun_of_orbits h0 l1 (fun D d1 d2 => l3 D ⟨d1, d2⟩) (fun D h => r1.subset h) r2 r3 len (fun h1 h2 h => h.exists_perm h0 h3 (by omega) ((col h1).1 h2)) S hS
 end KPageCrossing

@@ -3,21 +3,29 @@ import KPageCrossing.ThreeSpots
 /-! Three pages and `n ≥ 10` vertices, where `n` is not divisible by `3`: the number of all drawings with the least possible number of crossings. -/
 namespace KPageCrossing
 
-/-- a list of all drawings, without repetitions, as a function -/
+/-- A list of all drawings, without repetitions, as a function. Drawings with the same pages differ by a permutation of the pages, and `S` is this relation. -/
 theorem fun_of_list {n N : Nat} (L : List (BookDrawing n 3)) (hN : L.length = N) (h1 : ∀ D, D ∈ L → (∀ i, D.pos i = i.val) ∧ IsCrossingNumber n 3 (crossings D)) (h2 : L.Pairwise fun D D' => ¬ SamePages D D')
-    (h3 : ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ D', D' ∈ L ∧ SamePages D D') :
-    ∃ f : Fin N → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, SamePages (f a) (f b) → a = b) ∧
-      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, SamePages D (f a) := by
+    (h3 : ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ D', D' ∈ L ∧ SamePages D D')
+    (h4 : ∀ {D D' : BookDrawing n 3}, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → SamePages D D' →
+      ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j))
+    (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
+    (hS : ∀ D D', S D D' ↔ ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j)) :
+    ∃ f : Fin N → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
+      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, S (f a) D := by
   subst hN
   refine ⟨fun a => L[a.val], fun a => h1 _ (List.getElem_mem a.isLt), fun a b h => ?_, fun D d1 d2 => ?_⟩
-  · have h4 := List.pairwise_iff_getElem.1 h2
+  · have h : SamePages L[a.val] L[b.val] := fun i j x y a1 a2 a3 a4 => by
+      obtain ⟨π, h5, h6⟩ := (hS _ _).1 h
+      rw [h6 i j a1 a2, h6 x y a3 a4]
+      exact ⟨fun e => by rw [e], fun e => h5 _ _ e⟩
+    have h4 := List.pairwise_iff_getElem.1 h2
     rcases Nat.lt_trichotomy a.val b.val with h5 | h5 | h5
     · exact absurd h (h4 _ _ a.isLt b.isLt h5)
     · exact Fin.ext h5
     · exact absurd h.symm (h4 _ _ b.isLt a.isLt h5)
-  · obtain ⟨D', h4, h5⟩ := h3 D d1 d2
-    obtain ⟨i, h6, h7⟩ := List.getElem_of_mem h4
-    exact ⟨⟨i, h6⟩, by show SamePages D L[i]; rw [h7]; exact h5⟩
+  · obtain ⟨D', h5, h6⟩ := h3 D d1 d2
+    obtain ⟨i, h7, h8⟩ := List.getElem_of_mem h5
+    exact ⟨⟨i, h7⟩, by show S L[i] D; rw [h8]; exact (hS _ _).2 (h4 (h1 _ h5).1 (h1 _ h5).2 h6.symm)⟩
 
 /-- all sorted drawings -/
 def sortedList (n δ : Nat) (σ : Bool) : List (BookDrawing n 3) := (List.range n).flatMap fun t => (tcodes n δ t).map (tdraw n δ σ t)
@@ -183,16 +191,8 @@ theorem mem_moved {D : BookDrawing n 3} : D ∈ movedList n m h0 ↔ ∃ a t u k
 end
 
 /-- drawings with the same pages differ by a permutation of the pages, if all pages occur -/
-theorem SamePages.exists_perm {n m : Nat} (h0 : 0 < n) (hm : 3 ≤ m) (hn : 2 * m + 1 ≤ n) {D D' : BookDrawing n 3} (C : Colouring (D.col h0) (D.leaf h0) n 3 m) (h : SamePages D D') :
+theorem SamePages.perm_of_all {n : Nat} (h0 : 0 < n) {D D' : BookDrawing n 3} (h : SamePages D D') (ex : ∀ q : Fin 3, ∃ x : Nat × Nat, x.1 + 2 ≤ x.2 ∧ x.2 + 2 ≤ x.1 + n ∧ D.col h0 x.1 x.2 = q.val) :
     ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j) := by
-  -- all pages occur
-  have ex : ∀ q : Fin 3, ∃ x : Nat × Nat, x.1 + 2 ≤ x.2 ∧ x.2 + 2 ≤ x.1 + n ∧ D.col h0 x.1 x.2 = q.val := by
-    intro q
-    obtain ⟨_, ge⟩ := poles h0 hm hn C Perm3.id (D.col_lt h0 (0 + 1) (0 + 3)) rfl (f := fun j => D.col h0 (0 + 2) (0 + 2 + j)) fun j _ _ => ⟨D.col_lt h0 _ _, rfl⟩
-    by_cases e : q.val = D.col h0 (0 + 1) (0 + 3)
-    · exact ⟨(0 + 1, 0 + 3), by omega, by omega, e.symm⟩
-    · obtain ⟨j, j1, j2, j3⟩ := dg_pos (by omega) (show dg (fun j => D.col h0 (0 + 2) (0 + 2 + j)) n q.val ≠ 0 by have := ge q.val q.isLt e; omega)
-      exact ⟨(0 + 2, 0 + 2 + j), by omega, by omega, j3⟩
   obtain ⟨g, hg⟩ := Classical.axiomOfChoice ex
   refine ⟨fun q => ⟨D'.col h0 (g q).1 (g q).2, D'.col_lt h0 _ _⟩, fun p q e => ?_, fun i j a1 a2 => Fin.ext ?_⟩
   · obtain ⟨p1, p2, p3⟩ := hg p
@@ -203,6 +203,14 @@ theorem SamePages.exists_perm {n m : Nat} (h0 : 0 < n) (hm : 3 ≤ m) (hn : 2 * 
     show (D'.page i j).val = D'.col h0 (g (D.page i j)).1 (g (D.page i j)).2
     rw [← D'.col_val h0 i j]
     exact (h.col h0 a1 a2 p1 p2).1 (by rw [p3, D.col_val])
+theorem SamePages.exists_perm {n m : Nat} (h0 : 0 < n) (hm : 3 ≤ m) (hn : 2 * m + 1 ≤ n) {D D' : BookDrawing n 3} (C : Colouring (D.col h0) (D.leaf h0) n 3 m) (h : SamePages D D') :
+    ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j) := by
+  refine h.perm_of_all h0 fun q => ?_
+  obtain ⟨_, ge⟩ := poles h0 hm hn C Perm3.id (D.col_lt h0 (0 + 1) (0 + 3)) rfl (f := fun j => D.col h0 (0 + 2) (0 + 2 + j)) fun j _ _ => ⟨D.col_lt h0 _ _, rfl⟩
+  by_cases e : q.val = D.col h0 (0 + 1) (0 + 3)
+  · exact ⟨(0 + 1, 0 + 3), by omega, by omega, e.symm⟩
+  · obtain ⟨j, j1, j2, j3⟩ := dg_pos (by omega) (show dg (fun j => D.col h0 (0 + 2) (0 + 2 + j)) n q.val ≠ 0 by have := ge q.val q.isLt e; omega)
+    exact ⟨(0 + 2, 0 + 2 + j), by omega, by omega, j3⟩
 
 theorem three_pages_count {n m N : Nat} (hm : 3 ≤ m)
     (hN : (n = 3 * m + 1 ∧ N = 2 ^ (m - 2) * ((if m % 2 = 0 then 12 else 17) * 2 ^ (m / 2) - (2 * m + 13))) ∨ (n = 3 * m + 2 ∧ N = 2 ^ (m - 2) * ((if m % 2 = 0 then 17 else 24) * 2 ^ (m / 2) - (5 * m + 17))))
@@ -211,39 +219,31 @@ theorem three_pages_count {n m N : Nat} (hm : 3 ≤ m)
     ∃ f : Fin (n * N) → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
       ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, S (f a) D := by
   have h0 : 0 < n := by omega
-  have key : ∃ f : Fin (n * N) → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, SamePages (f a) (f b) → a = b) ∧
-      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, SamePages D (f a) := by
-    have len := total_length hm h0 hN
-    rcases hN with ⟨hn, _⟩ | ⟨hn, _⟩
-    · have hs : (true = true ∧ n = 3 * m + 1 ∧ m = m) ∨ (true = false ∧ n = 3 * m + 2 ∧ m = m + 1) := Or.inl ⟨rfl, hn, rfl⟩
-      refine fun_of_list (sortedList n m true ++ movedList n m h0) (by rw [List.length_append]; exact len.1 hn) (fun D hD => ?_) (List.pairwise_append.2 ⟨sorted_pairwise hs (by omega), moved_pairwise hm hn h0, fun D hD D' hD' h => ?_⟩) fun D d1 d2 => ?_
-      · rcases List.mem_append.1 hD with hD | hD
-        · obtain ⟨t, k, _, h2, rfl⟩ := mem_sorted.1 hD
-          exact ⟨fun _ => rfl, tdraw_optimal hs (by omega) h2⟩
-        · obtain ⟨a, t, u, k, y, p, hp, M, rfl⟩ := (mem_moved hm hn h0).1 hD
-          exact ⟨fun _ => rfl, M.optimal hm hn h0 hp⟩
-      · obtain ⟨t, k, _, h2, rfl⟩ := mem_sorted.1 hD
-        obtain ⟨a, t, u, k, y, p, hp, M, rfl⟩ := (mem_moved hm hn h0).1 hD'
-        exact M.loose hm hn h0 hp ((h.tidy h0 (by omega) a).1 (tdraw_tidy hm hn h0 _ h2 a))
-      · rcases three_cases hs hm h0 d1 d2 with ⟨t, k, h1, h2, h3⟩ | ⟨_, a, t, u, k, y, p, hp, M, h3⟩
-        · exact ⟨_, List.mem_append.2 (Or.inl (mem_sorted.2 ⟨t, k, h1, h2, rfl⟩)), h3⟩
-        · exact ⟨_, List.mem_append.2 (Or.inr ((mem_moved hm hn h0).2 ⟨a, t, u, k, y, p, hp, M, rfl⟩)), h3⟩
-    · have hs : (false = true ∧ n = 3 * m + 1 ∧ m + 1 = m) ∨ (false = false ∧ n = 3 * m + 2 ∧ m + 1 = m + 1) := Or.inr ⟨rfl, hn, rfl⟩
-      refine fun_of_list (sortedList n (m + 1) false) (len.2 hn) (fun D hD => ?_) (sorted_pairwise hs (by omega)) fun D d1 d2 => ?_
+  have len := total_length hm h0 hN
+  have perm : ∀ {D D' : BookDrawing n 3}, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → SamePages D D' →
+      ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j) := fun h1 h2 h =>
+    h.exists_perm h0 hm (by omega) ((optimal_iff_colouring (k := 3) (by decide) (by omega) (by omega) (by omega) _ h1 h0).1 h2)
+  rcases hN with ⟨hn, _⟩ | ⟨hn, _⟩
+  · have hs : (true = true ∧ n = 3 * m + 1 ∧ m = m) ∨ (true = false ∧ n = 3 * m + 2 ∧ m = m + 1) := Or.inl ⟨rfl, hn, rfl⟩
+    refine fun_of_list (sortedList n m true ++ movedList n m h0) (by rw [List.length_append]; exact len.1 hn) (fun D hD => ?_) (List.pairwise_append.2 ⟨sorted_pairwise hs (by omega), moved_pairwise hm hn h0, fun D hD D' hD' h => ?_⟩) (fun D d1 d2 => ?_) perm S hS
+    · rcases List.mem_append.1 hD with hD | hD
       · obtain ⟨t, k, _, h2, rfl⟩ := mem_sorted.1 hD
         exact ⟨fun _ => rfl, tdraw_optimal hs (by omega) h2⟩
-      · rcases three_cases hs hm h0 d1 d2 with ⟨t, k, h1, h2, h3⟩ | ⟨h, _⟩
-        · exact ⟨_, mem_sorted.2 ⟨t, k, h1, h2, rfl⟩, h3⟩
-        · exact absurd h (by decide)
-  obtain ⟨f, f1, f2, f3⟩ := key
-  refine ⟨f, f1, fun a b h => f2 a b ?_, fun D d1 d2 => ?_⟩
-  · obtain ⟨π, h1, h2⟩ := (hS _ _).1 h
-    intro i j x y a1 a2 a3 a4
-    rw [h2 i j a1 a2, h2 x y a3 a4]
-    exact ⟨fun e => by rw [e], fun e => h1 _ _ e⟩
-  · obtain ⟨a, h⟩ := f3 D d1 d2
-    refine ⟨a, (hS _ _).2 (h.symm.exists_perm (m := m) h0 hm (by omega) ?_)⟩
-    exact (optimal_iff_colouring (k := 3) (by decide) (by omega) (by omega) (by omega) _ (f1 a).1 h0).1 (f1 a).2
+      · obtain ⟨a, t, u, k, y, p, hp, M, rfl⟩ := (mem_moved hm hn h0).1 hD
+        exact ⟨fun _ => rfl, M.optimal hm hn h0 hp⟩
+    · obtain ⟨t, k, _, h2, rfl⟩ := mem_sorted.1 hD
+      obtain ⟨a, t, u, k, y, p, hp, M, rfl⟩ := (mem_moved hm hn h0).1 hD'
+      exact M.loose hm hn h0 hp ((h.tidy h0 (by omega) a).1 (tdraw_tidy hm hn h0 _ h2 a))
+    · rcases three_cases hs hm h0 d1 d2 with ⟨t, k, h1, h2, h3⟩ | ⟨_, a, t, u, k, y, p, hp, M, h3⟩
+      · exact ⟨_, List.mem_append.2 (Or.inl (mem_sorted.2 ⟨t, k, h1, h2, rfl⟩)), h3⟩
+      · exact ⟨_, List.mem_append.2 (Or.inr ((mem_moved hm hn h0).2 ⟨a, t, u, k, y, p, hp, M, rfl⟩)), h3⟩
+  · have hs : (false = true ∧ n = 3 * m + 1 ∧ m + 1 = m) ∨ (false = false ∧ n = 3 * m + 2 ∧ m + 1 = m + 1) := Or.inr ⟨rfl, hn, rfl⟩
+    refine fun_of_list (sortedList n (m + 1) false) (len.2 hn) (fun D hD => ?_) (sorted_pairwise hs (by omega)) (fun D d1 d2 => ?_) perm S hS
+    · obtain ⟨t, k, _, h2, rfl⟩ := mem_sorted.1 hD
+      exact ⟨fun _ => rfl, tdraw_optimal hs (by omega) h2⟩
+    · rcases three_cases hs hm h0 d1 d2 with ⟨t, k, h1, h2, h3⟩ | ⟨h, _⟩
+      · exact ⟨_, mem_sorted.2 ⟨t, k, h1, h2, rfl⟩, h3⟩
+      · exact absurd h (by decide)
 
 /-- two forms of the number of drawings -/
 theorem count_form {n m N : Nat} (hm : 3 ≤ m) (hn : n = 3 * m + 1 ∨ n = 3 * m + 2)
@@ -266,16 +266,5 @@ theorem count_form {n m N : Nat} (hm : 3 ≤ m) (hn : n = 3 * m + 1 ∨ n = 3 * 
     rcases Nat.mod_two_eq_zero_or_one m with h | h
     · rw [ite_eq_right (by omega), ite_eq_left h, pw _ (by omega)]
     · rw [ite_eq_left (by omega), ite_eq_right (by omega), show (n - 1) / 2 = m - 2 + m / 2 + 3 by omega, Nat.pow_add, pw _ rfl]; omega
-
-/-- Three pages and `n ≥ 10` vertices, where `3` does not divide `n`. With `m = ⌊(n - 1) / 3⌋` and `a = 3 * 2 ^ ((n - 1) / 2)` for odd `n` and `a = 17 * 2 ^ ((n - 6) / 2)` for even `n`, let `N = a - (2 m + 13) 2 ^ (m - 2)` if `n = 3 m + 1` and `N = a - (5 m + 17) 2 ^ (m - 2)` if `n = 3 m + 2`.
-Then there are exactly `n N` drawings of `K_n` with the vertices `0, …, n - 1` in this order and with the least possible number of crossings.
-Here `S D D'` means that `D` and `D'` are the same drawing up to a permutation of the pages, if edges between consecutive vertices on the circle are not considered. -/
-theorem optimal_drawings_three_pages_count {n m N : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
-    (hN : N + (if n % 3 = 1 then 2 * m + 13 else 5 * m + 17) * 2 ^ (m - 2) = if n % 2 = 1 then 3 * 2 ^ ((n - 1) / 2) else 17 * 2 ^ ((n - 6) / 2))
-    (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
-    (hS : ∀ D D', S D D' ↔ ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j)) :
-    ∃ f : Fin (n * N) → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
-      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, S (f a) D :=
-  three_pages_count (by omega) (count_form (by omega) (by omega) hN) S hS
 
 end KPageCrossing

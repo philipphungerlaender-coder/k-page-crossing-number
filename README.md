@@ -26,13 +26,13 @@ This was conjectured by de Klerk, Pasechnik and Salazar ([arXiv:1207.5701](https
 
 **Optimal drawings (Theorem 16).** Let n > 2k and k ≥ 2. If k divides n, then a drawing has Z_k(n) crossings if and only if every page consists of n/k consecutive classes of parallel edges (with the vertices on a circle, and up to the pages of the n sides of the polygon, which do not cross any other edge). So the optimal drawing is essentially unique. If k does not divide n, then there is an optimal drawing in which the edges of one class of parallel edges can be divided arbitrarily between two pages. So for n ≥ 7 there are several essentially different optimal drawings. For k = 2 both statements were known.
 
-**Two pages (Theorem 20).** For k = 2 and odd n = 2m + 1 ≥ 7 we describe all optimal drawings. For fixed vertices there are n(3m − 4)2^(m − 3) of them (not counting the order of the pages and the pages of the sides). Up to symmetry there are (3m − 4)2^(m − 4) + 2^((m − 4)/2) if m is even, and (3m − 4)2^(m − 4) + 3 · 2^((m − 5)/2) if m is odd. Before, these numbers were known for n ≤ 37 by computation (Ábrego, Aichholzer, Fernández-Merchant, Ramos and Salazar, [arXiv:1206.5669](https://arxiv.org/abs/1206.5669)). The formula also proves a recurrence that was conjectured for them in the On-Line Encyclopedia of Integer Sequences ([A226917](https://oeis.org/A226917)).
+**Two pages (Theorem 20).** For k = 2 and odd n = 2m + 1 ≥ 7 we describe all optimal drawings. For fixed vertices there are n(3m − 4)2^(m − 3) of them (not counting the order of the pages and the pages of the sides). Up to symmetry there are (3m − 4)2^(m − 4) + 2^((m − 4)/2) if m is even, and (3m − 4)2^(m − 4) + 3 · 2^((m − 5)/2) if m is odd. Before, these numbers were known for n ≤ 37 by computation (Ábrego, Aichholzer, Fernández-Merchant, Ramos and Salazar, [arXiv:1206.5669](https://arxiv.org/abs/1206.5669)). Together with the case n = 5, the formula also proves a recurrence that was conjectured for them in the On-Line Encyclopedia of Integer Sequences ([A226917](https://oeis.org/A226917)).
 
 **All optimal drawings for n ≥ 3k (Theorem 22).** After moving some edges between vertices at distance two, the pages follow each other in the same cyclic order at all vertices, and a simple condition says how wide the pages are. For k = 3 this means: there are three classes of parallel edges with m − 1 or m classes between any two of them, where m = ⌊(n − 1)/3⌋. The classes in between lie on three pages, and the edges of the three chosen classes are divided between the two neighbouring pages, such that a condition for crossing edges holds.
 
 **The case n ≤ 3k (Proposition 23).** For 2k < n ≤ 3k a drawing is optimal if and only if every page contains a triangulation of the polygon and every other diagonal on this page crosses exactly one diagonal on this page. For n ≤ 2k there are drawings without crossings.
 
-**The number of drawings on three pages (Theorem 24).** If n ≥ 10 is not divisible by 3 and m = ⌊(n − 1)/3⌋, then for fixed vertices there are exactly n · (a − (2m + 13) · 2^(m − 2)) optimal drawings if n = 3m + 1, and n · (a − (5m + 17) · 2^(m − 2)) if n = 3m + 2, where a = 3 · 2^((n − 1)/2) for odd n and a = 17 · 2^((n − 6)/2) for even n. If n ≥ 9 is divisible by 3, there are n/3 of them.
+**The number of drawings on three pages (Theorem 24).** If n ≥ 7 is not divisible by 3 and m = ⌊(n − 1)/3⌋, then for fixed vertices there are exactly n · (a − (2m + 13) · 2^(m − 2)) optimal drawings if n = 3m + 1, and n · (a − (5m + 17) · 2^(m − 2)) if n = 3m + 2, where a = 3 · 2^((n − 1)/2) for odd n and a = 17 · 2^((n − 6)/2) for even n. If n ≥ 9 is divisible by 3, there are n/3 of them.
 
 Up to rotations, reflections and permutations of the pages there are exactly (N + N′)/2 drawings, where n · N is the number above, N′ = 2^⌊(m − 1)/2⌋ if n is odd, and N′ = (3 · 2^⌊n/4⌋ + 4 · 2^⌊(n − 2)/4⌋ − c · 2^⌊m/2⌋)/2 if n is even, with c = 8 for n = 3m + 1 and c = 7 for n = 3m + 2.
 
@@ -44,7 +44,7 @@ where r is the distance from n to the nearest multiple of k.
 
 **Graphs with few missing edges (Proposition 21).** Let k ≥ 2, n > k and m = ⌊(n − 1)/k⌋. If a graph with n vertices has all but t of the possible edges, then its k-page crossing number is at least Z_k(n) − t · m(m − 1)/2. This is sharp for t ≤ (n − km)(n − 2m + 1)/2.
 
-**Theorem 3 (crossing lemma for books).** A graph with n vertices and e ≥ (k + 1)n edges satisfies
+**Theorem 3(a) (crossing lemma for books).** A graph with n vertices and e ≥ (k + 1)n edges satisfies
 
 > ν_k(G) ≥ e (e − (k + 1)n)(2e − (k + 1)n) / (3(k + 1)²n²).
 
@@ -54,9 +54,13 @@ For many edges this is about 2/(3(k + 1)²) · e³/n². Before, the constant 1/(
 
 crossings, where e/n and n²/e are arbitrarily large (Proposition 4).
 
-**One page.** For k = 1 the best constant lies between 0.23 and 0.25, below the conjectured value 1/3. So a lower bound with the constant 512/2025 ≈ 0.2528, announced in an extended abstract in 2019, does not hold as stated (see the remark in Section 5 of the paper). The upper bound is Proposition 4, and the lower bound is (Theorem 5)
+**Two pages.** For k = 2 the best constant lies between 0.08 and 5/54 ≈ 0.0926. Theorem 3(a) only gives 2/27 ≈ 0.0741. The upper bound is Proposition 4, and the lower bound is Theorem 3(b):
 
-> ν₁(G) ≥ 0.23 · e³/n² − 2e²/n for every graph G with n vertices and e edges.
+> ν₂(G) ≥ 0.08 · e³/n² − ½ · e²/n for every graph G with n vertices and e edges.
+
+**One page.** For k = 1 the best constant lies between 0.24 and 0.25, below the conjectured value 1/3. So a lower bound with the constant 512/2025 ≈ 0.2528, announced in an extended abstract in 2019, does not hold as stated (see the remark in Section 5 of the paper). The upper bound is Proposition 4, and the lower bound is (Theorem 5)
+
+> ν₁(G) ≥ 0.24 · e³/n² − 2e²/n for every graph G with n vertices and e edges.
 
 For graphs whose maximum degree is close to the average degree 2e/n, the best constant is 1/4. More precisely, for graphs with maximum degree at most 4w + 1 and n ≥ w vertices (Theorem 6(a)),
 
@@ -66,11 +70,17 @@ and this bound is sharp up to a number that depends only on w. For interval grap
 
 > ν₁(G) ≥ e³/(4n²) − 3e²/n for every interval graph G with n vertices and e edges.
 
+A graph is chordal if every cycle with at least four vertices has a chord, and it is d-connected if it has more than d vertices and stays connected whenever we delete fewer than d of them. Among all d-connected chordal graphs with n vertices, the d-th power P of a path has the smallest one-page crossing number (Theorem 6(c)): for γ = ⌈d(d − 2)(2d − 1)/8⌉,
+
+> ν₁(G) ≥ ν₁(P) for every d-connected chordal graph G with n vertices, and γ(n − 2d) ≤ ν₁(P) ≤ γn.
+
+In P, the vertices are 1, …, n, and two vertices are adjacent if and only if they differ by at most d. The d-trees (usually called k-trees) with n > d vertices are examples of d-connected chordal graphs. They have fewer than dn edges, and so for large d and n/d this is again the constant 1/4.
+
 **Outer q-planar graphs.** A graph is outer q-planar if it has a drawing on one page in which every edge is crossed at most q times. (In the literature the letter k is used instead of q.) For every w ≥ 1 there are outer w(3w − 2)-planar graphs with
 
 > (4w + 1)n/2 − 2w(w + 1)
 
-edges (Proposition 7(a)). For large q this is about 1.155 · √q · n, before it was √q · n. In the other direction, for every s ≥ 1 and q ≤ (20s)² an outer q-planar graph has at most (28s + 3)n edges (Proposition 7(b)). For large q this is about 1.4 · √q · n, before it was 1.414 · √q · n (Pfister, [arXiv:2505.24490](https://arxiv.org/abs/2505.24490)). For q = 8 the graphs in (a) have 9n/2 − 12 edges, more than the maximum of 13n/3 + O(1) conjectured by Ábrego et al. ([arXiv:1607.00131v3](https://arxiv.org/abs/1607.00131v3), Conjecture 14). For q = 5, Büngener, Franz, Kaufmann and Pfister had already found graphs with more edges than conjectured ([arXiv:2505.24364](https://arxiv.org/abs/2505.24364), Theorem 2).
+edges (Proposition 7(a)). For large q this is about 1.155 · √q · n, before it was √q · n. In the other direction, for every s ≥ 1 and q ≤ (20s)² an outer q-planar graph has at most (28s + 3)n edges (Proposition 7(b)). For large q this is about 1.4 · √q · n, before it was 1.414 · √q · n (Pfister, [arXiv:2505.24490](https://arxiv.org/abs/2505.24490)). But the additive term in his bound is smaller, so the new bound is better for all q ≥ 4 · 10⁶, and for smaller q only in some intervals that end at numbers of the form (20s)². For q = 8 the graphs in (a) have 9n/2 − 12 edges, more than the maximum of 13n/3 + O(1) conjectured by Ábrego et al. ([arXiv:1607.00131v3](https://arxiv.org/abs/1607.00131v3), Conjecture 14). For q = 5, Büngener, Franz, Kaufmann and Pfister had already found graphs with more edges than conjectured ([arXiv:2505.24364](https://arxiv.org/abs/2505.24364), Theorem 2).
 
 **Two layers.** For two-layer drawings of bipartite graphs the best constant is 2/3. This was proved by Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)). Their proof gives a bound that depends on the sizes of the two classes and on the degrees. In terms of n and e alone, Proposition 8(a) gives a short proof with a smaller error term: for every integer d ≥ 0 there are at least
 
@@ -80,13 +90,13 @@ crossings. If every edge is crossed at most q times and the two classes have a a
 
 > √(2qab) + a + b + min{a, b}
 
-edges (Proposition 8(b)), that is, at most (√(q/2) + 3/2)n. The constant √(1/2) ≈ 0.707 is best possible by drawings of Angelini, Da Lozzo, Förster and Schneck ([arXiv:2008.09329](https://arxiv.org/abs/2008.09329), Theorem 12). Their upper bound has the constant 1.302.
+edges (Proposition 8(b)), that is, at most (√(q/2) + 3/2)n. The constant √(1/2) ≈ 0.707 is best possible by drawings of Angelini, Da Lozzo, Förster and Schneck ([arXiv:2008.09329](https://arxiv.org/abs/2008.09329), Theorem 12). Their upper bound has the constant 1.302, and from the crossing lemma of Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)) one gets about 0.87.
 
 **Complete bipartite graphs.** For all k ≥ 2 and all a, b ≥ 1 (Theorem 15),
 
 > ν_k(K_{a,b}) ≥ (4k − 1)/(24k³) · a²b² − ab(a + b − 1)/4.
 
-De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 8/5 for k ≥ 4 and tends to 3/2 for large k. Before, the best factor for large k was about 4.1, from a bound of Büngener and Pfister for drawings in several planes ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)). (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture, and for k = 3 they are asymptotically optimal by the related work below.) The bound follows from an inequality for all triangle-free graphs (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
+De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 8/5 for k ≥ 4 and tends to 3/2 for large k. Before, the best factor for large k was about 4. It follows from bounds for drawings in several planes: a bound of Büngener and Pfister ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)) gives 4.1, and with the constant for bipartite graphs in a recent preprint of Uyar ([doi:10.5281/zenodo.24852165](https://doi.org/10.5281/zenodo.24852165)) their proof gives 3.9. (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture. For k = 3 they are asymptotically optimal by the related work below, which also contains better lower bounds for 4 ≤ k ≤ 8.) The bound follows from an inequality for all triangle-free graphs (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
 
 The paper is in [`paper/`](paper/k-page-crossing-number.pdf).
 
@@ -100,7 +110,7 @@ lake comparator
 
 `lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Each of them takes a few minutes. The library does not depend on Mathlib.
 
-To trust the results, it is enough to read `Challenge.lean`: the definitions and thirty-three statements.
+To trust the results, it is enough to read `Challenge.lean`: the definitions and thirty-five statements.
 
 | Theorem in Lean | Statement |
 |---|---|
@@ -122,12 +132,14 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `optimal_drawings_three_pages_count_symmetry` | Theorem 24(b): their number up to symmetry |
 | `optimal_drawings_growth` | Theorem 25: the order of magnitude of the number of optimal drawings for fixed k |
 | `one_page_weights`, `one_page_weights_sharp` | Theorem 2: the inequality for one page, and drawings with equality |
-| `crossing_lemma` | Theorem 3 |
+| `crossing_lemma` | Theorem 3(a) |
+| `two_page_midrange` | Theorem 3(b): the constant for two pages is at least 0.08 |
 | `book_constant` | Proposition 4: the constant for k pages is at most (2k + 1)/(3k(k + 1)²) |
-| `one_page_midrange` | Theorem 5: the constant for one page is at least 0.23 |
+| `one_page_midrange` | Theorem 5: the constant for one page is at least 0.24 |
 | `one_page_degree` | Theorem 6(a) |
 | `one_page_degree_sharp` | Theorem 6(a) is sharp up to a number that depends only on w |
 | `one_page_interval` | Theorem 6(b): interval graphs |
+| `one_page_chordal` | Theorem 6(c): d-connected chordal graphs |
 | `outer_planar_density` | Proposition 7(a) |
 | `outer_planar_edges` | Proposition 7(b): an upper bound for the number of edges |
 | `two_layer` | Proposition 8(a) |
@@ -135,7 +147,7 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `triangle_free` | Theorem 14 |
 | `complete_bipartite` | Theorem 15 |
 
-`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/check_optimal.py` does the same for Section 7 (about half a minute): for small n and k it lists all optimal drawings and counts them up to symmetry, it compares them with Theorems 20, 22, 24 and 25 and with Proposition 23, and it checks the steps of the proofs. `checks/check_outer.py` checks the steps of the proof of Proposition 7(b) (one second). `checks/hyperbola_search.py` is the search for the two numbers 25 and 108 in the proof of Theorem 5 (one second). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer q-planar graphs, and drawings on two pages with slightly fewer crossings.
+`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/check_optimal.py` does the same for Section 7 (about half a minute): for small n and k it lists all optimal drawings and counts them up to symmetry, it compares them with Theorems 20, 22, 24 and 25 and with Proposition 23, and it checks the steps of the proofs. `checks/check_outer.py` checks the steps of the proof of Proposition 7(b) (one second). `checks/staircases.py` computes the five sets and the numbers in Table 4, which are used in the proof of Theorem 5 (one second). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer q-planar graphs, and drawings on two pages with slightly fewer crossings.
 
 ## How the proof works
 
@@ -149,14 +161,15 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 8. For two pages and odd n, equality on both pages gives one local condition for any two vertices. It determines the pages of almost all edges that cross one of two axes, which are almost orthogonal. The other edges are treated by counting crossings (`Arms.lean` to `TwoPages.lean`). Then the drawings are counted (`Level.lean` to `Orbits.lean`).
 9. For n ≥ 3k, the same local conditions show that every long diagonal lies on the page of one of the two next longer diagonals. So the diagonals can be numbered by counting how often the page changes, and every page gets the numbers of one residue class modulo k (`Exact.lean` to `Three.lean`). In the paper, Theorems 16(a) and 20(a) are derived from this, and the formal proofs in 7 and 8 are independent of it.
 10. For 2k < n ≤ 3k, every page has at least as many crossings as it has diagonals outside a largest set of diagonals that do not cross each other, and this gives the optimal drawings (`Triangulations.lean`).
-11. For three pages, a sorted optimal drawing is given by three sets of diagonals, one from each of three classes of parallel edges, and these triples can be counted. In every other optimal drawing exactly one edge between two vertices at distance two has been moved to another page (`Sublists.lean` to `ThreeCount.lean`). For the number up to symmetry, Burnside's lemma is used (`Burnside.lean`, `Turn.lean` to `ThreeOrbits.lean`).
-12. The vertices of an interval graph are ordered by the left ends of their intervals. The numbers of earlier neighbours give a lower bound for the crossings that does not depend on the drawing, and a sum of squares shows that this bound is smallest if these numbers are almost equal (`Periodic.lean`, `Correlation.lean`, `Sequence.lean`, `SequenceBound.lean`, `Interval.lean`, `IntervalGraph.lean`). The paper uses integrals and Fourier series instead of the sum of squares.
+11. For three pages, a sorted optimal drawing is given by three sets of diagonals, one from each of three classes of parallel edges, and these triples can be counted. In every other optimal drawing exactly one edge between two vertices at distance two has been moved to another page (`Sublists.lean` to `ThreeCount.lean`). For the number up to symmetry, Burnside's lemma is used (`Burnside.lean`, `Turn.lean` to `ThreeOrbits.lean`). This is the proof for n ≥ 10. For n = 7 and n = 8 the kernel of Lean lists all optimal drawings (`ThreeSmall.lean`).
+12. The vertices of an interval graph are ordered by the left ends of their intervals. The numbers of earlier neighbours give a lower bound for the crossings that does not depend on the drawing, and a sum of squares shows that this bound is smallest if these numbers are almost equal (`Periodic.lean`, `Correlation.lean`, `Sequence.lean`, `SequenceBound.lean`, `Interval.lean`, `IntervalGraph.lean`). The paper uses integrals and Fourier series instead of the sum of squares. By a theorem of Dirac, the vertices of a chordal graph can be ordered such that the earlier neighbours of every vertex are pairwise adjacent. If the graph is d-connected, then every vertex except the first d ones has at least d earlier neighbours (`Chordal.lean`), and there are at least as many crossings as at the corresponding vertex of the d-th power of a path (`Trees.lean`).
 13. For fixed k, the boundaries between consecutive pages in a sorted optimal drawing pass through 2k classes of parallel edges in one turn. Two neighbouring ones of these classes together have only about as many possibilities as one class alone, and this gives the upper bound. For the lower bound, r classes are divided independently of each other (`Digits.lean` to `GrowUpper.lean` for the upper bound, `SplitMany.lean` for the lower bound, `Growth.lean`).
 14. For the upper bound for outer q-planar graphs we take a smallest counterexample. Then every set of vertices touches many edges. In a shortest interval of a certain length that is left by at most q edges, only few pairs of vertices can be non-adjacent, but the choice of the interval and the vertices in its middle give more such pairs (`OuterDelete.lean` to `OuterEdges.lean`).
+15. For the crossing lemma for two pages, every pair of vertices gets a cost from each of its two vertices. The sum of the costs from one vertex does not depend on the positions of its neighbours. For every pair, the two costs together with the number of crossings that belong to this pair are not too small. This gives another inequality for one page, in which the weight of an edge depends only on the distance of its ends (`Steep.lean`).
 
 ## Related work
 
-*Three-page crossing numbers of complete bipartite graphs*: [10.5281/zenodo.25609297](https://doi.org/10.5281/zenodo.25609297), [github.com/philipphungerlaender-coder/three-page-crossing-numbers](https://github.com/philipphungerlaender-coder/three-page-crossing-numbers)
+*Book crossing numbers of complete bipartite graphs*: [10.5281/zenodo.25609297](https://doi.org/10.5281/zenodo.25609297), [github.com/philipphungerlaender-coder/three-page-crossing-numbers](https://github.com/philipphungerlaender-coder/three-page-crossing-numbers)
 
 ## Use of AI
 

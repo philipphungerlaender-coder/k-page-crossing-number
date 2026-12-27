@@ -103,18 +103,18 @@ theorem sum_halves : ∀ m : Nat, 4 * sumN m (fun j => j / 2) + 2 * m = m * m + 
     show 4 * (sumN m (fun j => j / 2) + m / 2) + 2 * (m + 1) = _
     have : (m + 1) * (m + 1) = m * m + 2 * m + 1 := by grind
     omega
-theorem sum_shifted_squares : ∀ d : Nat, 3 * sumN d (fun j => j * (j - 2)) + 3 * (d * d) ≤ d * d * d + 2 * d
-  | 0 => by simp [sumN]
+theorem sum_shifted_squares : ∀ d : Nat, 3 * sumN d (fun j => j * (j - 1)) + 3 * (d * d) = d * d * d + 2 * d
+  | 0 => rfl
   | d + 1 => by
     have ih := sum_shifted_squares d
-    show 3 * (sumN d (fun j => j * (j - 2)) + d * (d - 2)) + 3 * ((d + 1) * (d + 1)) ≤ _
+    show 3 * (sumN d (fun j => j * (j - 1)) + d * (d - 1)) + 3 * ((d + 1) * (d + 1)) = _
     have h1 : (d + 1) * (d + 1) = d * d + 2 * d + 1 := by grind
     have h2 : (d + 1) * (d + 1) * (d + 1) = d * d * d + 3 * (d * d) + 3 * d + 1 := by grind
-    rcases Nat.lt_or_ge d 2 with h | h
-    · rcases (by omega : d = 0 ∨ d = 1) with h' | h' <;> subst h' <;> simp [sumN]
-    · obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le h
-      have h3 : (2 + c) * (2 + c - 2) + 2 * (2 + c) = (2 + c) * (2 + c) := by rw [show 2 + c - 2 = c by omega]; grind
-      omega
+    have h3 : d * (d - 1) + d = d * d := by
+      cases d with
+      | zero => rfl
+      | succ c => rw [Nat.add_sub_cancel]; grind
+    omega
 
 /-! ## The crossings with a given last vertex -/
 section
@@ -199,9 +199,13 @@ theorem many_common {i j : Nat} (hi : i < n) (hj : j < dg adj i) :
     omega
   change dg adj t + _ ≤ _ + dg adj i at h1
   omega
-/-- The number of crossings with the last vertex `i`: the key `K` gives the order of the other vertices on the circle, starting from `i`. -/
-theorem last_vertex {i : Nat} (hi : i < n) (K : Nat → Nat) (hK : ∀ y z, y < i → z < i → K y = K z → y = z) :
-    sumN (dg adj i) (fun j => dg adj (i - (dg adj i - j)) * (j - 2)) ≤ 2 * sumN i fun u => sumN i fun y => sumN i fun z => if K u < K y ∧ K y < K z then adj y i * adj u z else 0 := by
+omit hint in
+/-- The number of crossings with the last vertex `i`, where the neighbours of `i` before `i` are pairwise adjacent: the key `K` gives the order of the other vertices on the circle, starting from `i`.
+For the number `N j` of vertices that are not adjacent to `i` and have more than `j` common neighbours with `i`, there are at least `d (d - 1) (d - 2) / 6 + ∑ j, ⌊j / 2⌋ N j` crossings. -/
+theorem last_vertex_floor {i : Nat} (hcl : ∀ u z, u < i → z < i → u ≠ z → adj u i = 1 → adj z i = 1 → adj u z = 1) (N : Nat → Nat)
+    (hN : ∀ j, j < dg adj i → N j ≤ sumN i fun w => (1 - adj w i) * if j < sumN i (fun y => adj y i * adj w y) then 1 else 0) (K : Nat → Nat) (hK : ∀ y z, y < i → z < i → K y = K z → y = z) :
+    dg adj i * dg adj i * dg adj i + 2 * dg adj i + 6 * sumN (dg adj i) (fun j => j / 2 * N j) ≤
+      6 * (sumN i fun u => sumN i fun y => sumN i fun z => if K u < K y ∧ K y < K z then adj y i * adj u z else 0) + 3 * (dg adj i * dg adj i) := by
   let Q : Nat → Nat := fun y => adj y i
   let M : Nat → Nat → Nat := fun w y => adj y i * adj w y
   let E : Nat → Nat := fun w => sumN i fun y => sumN i fun z => (if K w < K y ∧ K y < K z then M w y * M w z else 0) + if K y < K z ∧ K z < K w then M w y * M w z else 0
@@ -216,7 +220,7 @@ theorem last_vertex {i : Nat} (hi : i < n) (K : Nat → Nat) (hK : ∀ y z, y < 
     by_cases ho : K u < K y ∧ K y < K z
     · simp only [ite_eq_left ho]
       have huz : u ≠ z := fun h => by subst h; omega
-      have a1 : adj u i = 1 → adj z i = 1 → adj u z = 1 := neighbours_adj hsy hint hi hu hz huz
+      have a1 : adj u i = 1 → adj z i = 1 → adj u z = 1 := hcl u z hu hz huz
       have a2 := hsy z u
       show adj u i * adj y i * adj z i + ((1 - adj u i) * (adj y i * adj u y * (adj z i * adj u z)) + (1 - adj z i) * (adj u i * adj z u * (adj y i * adj z y))) ≤ adj y i * adj u z
       rw [a2]
@@ -302,23 +306,34 @@ theorem last_vertex {i : Nat} (hi : i < n) (K : Nat → Nat) (hK : ∀ y z, y < 
   have h5 := sumN_le h4
   rw [sumN_comm] at h5
   -- the number of vertices with many common neighbours
-  have h6 : sumN d (fun j => dg adj (i - (d - j)) * (j - 2)) ≤ sumN d fun j => 2 * sumN i (fun w => j / 2 * ((1 - Q w) * if j < sumN i (M w) then 1 else 0)) + j * (j - 2) := by
-    refine sumN_le fun j hj => ?_
-    have c1 := many_common h01 hsy hint hi hj
-    rw [sumN_mul]
-    change dg adj (i - (d - j)) ≤ sumN i (fun w => (1 - Q w) * if j < sumN i (M w) then 1 else 0) + j at c1
-    generalize sumN i (fun w => (1 - Q w) * if j < sumN i (M w) then 1 else 0) = N at *
-    have c2 := Nat.mul_le_mul_right (j - 2) c1
-    have c3 := Nat.mul_le_mul_right N (show j - 2 ≤ 2 * (j / 2) by omega)
-    rw [Nat.add_mul] at c2
-    rw [Nat.mul_assoc, Nat.mul_comm (j - 2) N] at c3
-    omega
-  rw [sumN_add, sumN_mul] at h6
+  have h6 : sumN d (fun j => j / 2 * N j) ≤ sumN d fun j => sumN i fun w => j / 2 * ((1 - Q w) * if j < sumN i (M w) then 1 else 0) :=
+    sumN_le fun j hj => by rw [sumN_mul]; exact Nat.mul_le_mul_left _ (hN j hj)
   -- the triples
   have h7 := triples_of_ones K Q i (fun y _ => h01 y i) hK
-  have h8 := sum_shifted_squares d
   change 6 * _ + 3 * (d * d) = d * d * d + 2 * d at h7
-  show sumN d (fun j => dg adj (i - (d - j)) * (j - 2)) ≤ _
+  show d * d * d + 2 * d + 6 * sumN d (fun j => j / 2 * N j) ≤ 6 * _ + 3 * (d * d)
   omega
+omit hint in
+/-- a weaker bound without rounding -/
+theorem last_vertex_count {i : Nat} (hcl : ∀ u z, u < i → z < i → u ≠ z → adj u i = 1 → adj z i = 1 → adj u z = 1) (N : Nat → Nat)
+    (hN : ∀ j, j < dg adj i → N j ≤ sumN i (fun w => (1 - adj w i) * if j < sumN i (fun y => adj y i * adj w y) then 1 else 0) + j) (K : Nat → Nat) (hK : ∀ y z, y < i → z < i → K y = K z → y = z) :
+    sumN (dg adj i) (fun j => N j * (j - 1)) ≤ 2 * sumN i fun u => sumN i fun y => sumN i fun z => if K u < K y ∧ K y < K z then adj y i * adj u z else 0 := by
+  let m : Nat → Nat := fun j => sumN i fun w => (1 - adj w i) * if j < sumN i (fun y => adj y i * adj w y) then 1 else 0
+  have h1 := last_vertex_floor h01 hsy hcl m (fun _ _ => Nat.le_refl _) K hK
+  have h2 : sumN (dg adj i) (fun j => N j * (j - 1)) ≤ sumN (dg adj i) fun j => 2 * (j / 2 * m j) + j * (j - 1) := by
+    refine sumN_le fun j hj => ?_
+    have c1 := Nat.mul_le_mul_right (j - 1) (hN j hj)
+    have c2 := Nat.mul_le_mul_right (m j) (show j - 1 ≤ 2 * (j / 2) by omega)
+    change N j * (j - 1) ≤ (m j + j) * (j - 1) at c1
+    rw [Nat.add_mul] at c1
+    rw [Nat.mul_assoc, Nat.mul_comm (j - 1) (m j)] at c2
+    omega
+  rw [sumN_add, sumN_mul] at h2
+  have h3 := sum_shifted_squares (dg adj i)
+  omega
+/-- the same for the order of the left ends of the intervals -/
+theorem last_vertex {i : Nat} (hi : i < n) (K : Nat → Nat) (hK : ∀ y z, y < i → z < i → K y = K z → y = z) :
+    sumN (dg adj i) (fun j => dg adj (i - (dg adj i - j)) * (j - 2)) ≤ 2 * sumN i fun u => sumN i fun y => sumN i fun z => if K u < K y ∧ K y < K z then adj y i * adj u z else 0 :=
+  Nat.le_trans (sumN_le fun _ _ => Nat.mul_le_mul_left _ (by omega)) (last_vertex_count h01 hsy (fun _ _ hu hz huz => neighbours_adj hsy hint hi hu hz huz) _ (fun _ hj => many_common h01 hsy hint hi hj) K hK)
 end
 end KPageCrossing.Intervals

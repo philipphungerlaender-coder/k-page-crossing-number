@@ -16,16 +16,18 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
   the number of these drawings, for fixed vertices and up to symmetry.
 * `sorted_drawings`, `optimal_drawings_moves`: all drawings of `K_n` on `k ≥ 2` pages with the least possible number of crossings, for `n ≥ 3 k`. `sorted_drawings_three`: a more explicit description for three pages.
 * `optimal_drawings_triangulations`: all drawings of `K_n` on `k ≥ 2` pages with the least possible number of crossings, for `2 k < n ≤ 3 k`.
-* `optimal_drawings_three_pages_count`: the number of drawings of `K_n` on three pages with the least possible number of crossings, for fixed vertices and `n ≥ 10`, if `3` does not divide `n`. `optimal_drawings_three_pages_count_symmetry`: the number of these drawings up to symmetry.
+* `optimal_drawings_three_pages_count`: the number of drawings of `K_n` on three pages with the least possible number of crossings, for fixed vertices and `n ≥ 7`, if `3` does not divide `n`. `optimal_drawings_three_pages_count_symmetry`: the number of these drawings up to symmetry.
 * `optimal_drawings_growth`: for fixed `k ≥ 3`, the number of these drawings is `n * 2 ^ (r n / 2)` up to a factor that is bounded in terms of `k`, where `r` is the distance from `n` to the nearest multiple of `k`.
 * `dense_graphs`, `dense_graphs_sharp`: a lower bound for graphs with few missing edges, and graphs with equality.
 * `one_page_weights`: the inequality for a single page on which the proofs are based. `one_page_weights_sharp`: drawings with equality.
 * `crossing_lemma`: a lower bound for the number of crossings in a `k`-page drawing of any graph.
 * `book_constant`: the constant in such a bound cannot be larger than `(2 k + 1) / (3 k (k + 1)²)`, that is, `1 + 1 / (2 k)` times the constant in `crossing_lemma`. For one page this number is `1 / 4`.
-* `one_page_midrange`: for one page, the constant is at least `0.23`. So the best constant for one page lies between `0.23` and `0.25`.
+* `two_page_midrange`: for two pages, the constant is at least `0.08`. So the best constant for two pages lies between `0.08` and `5 / 54`, which is less than `0.093`.
+* `one_page_midrange`: for one page, the constant is at least `0.24`. So the best constant for one page lies between `0.24` and `0.25`.
 * `one_page_degree`, `one_page_degree_sharp`: for one page and graphs with maximum degree at most `4 w + 1`, a lower bound that is sharp up to a number
   that depends only on `w`. For graphs that are almost regular it gives the constant `1 / 4`.
 * `one_page_interval`: for one page and interval graphs, a lower bound with the constant `1 / 4`.
+* `one_page_chordal`: among all `d`-connected chordal graphs with `n` vertices, the `d`-th power of a path has the least number of crossings on one page. It has about `d n` edges and `d³ n / 4` crossings, so the constant is `1 / 4` again.
 * `outer_planar_density`: drawings on one page with many edges in which every edge is crossed only a few times. `outer_planar_edges`: an upper bound for the number of edges in such a drawing.
 * `two_layer`: a lower bound for the number of crossings in two-layer drawings. `two_layer_edges`: an upper bound for the number of edges in a two-layer drawing in which every edge is crossed only a few times.
 * `triangle_free`: a better lower bound for `k`-page drawings of graphs without triangles.
@@ -100,6 +102,16 @@ def GraphDrawing.between {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat 
 def GraphDrawing.weight {n k : Nat} (D : GraphDrawing n k) (m : Nat) : Nat :=
   sumFin n fun u => sumFin n fun v =>
     if D.pos u < D.pos v ∧ D.page u v ≠ none then sumFin m fun i => min (min (D.between u v) (n - 2 - D.between u v)) i.val else 0
+
+/-- A graph is chordal if every cycle with at least four vertices has a chord. Here `c 0, …, c (l - 1)` are the vertices of the cycle, and a chord is an edge between two vertices `c i` and `c j` that do not follow each other on the cycle. -/
+def GraphDrawing.Chordal {n k : Nat} (D : GraphDrawing n k) : Prop :=
+  ∀ (l : Nat) (c : Nat → Fin n), 4 ≤ l → (∀ i j, i < j → j < l → c i ≠ c j) → (∀ i, i + 1 < l → D.page (c i) (c (i + 1)) ≠ none) → D.page (c (l - 1)) (c 0) ≠ none →
+    ∃ i j, i + 2 ≤ j ∧ j < l ∧ ¬ (i = 0 ∧ j = l - 1) ∧ D.page (c i) (c j) ≠ none
+
+/-- A graph is `d`-connected if it has more than `d` vertices and one has to delete at least `d` of them to disconnect it. Here `f` divides the vertices into three classes `0`, `1` and `2`: if the classes `0` and `2` are not empty and no edge joins them,
+then the class `1` contains at least `d` vertices. In a complete graph there is no such `f`, and so it is `d`-connected for all `d < n`. -/
+def GraphDrawing.Connected {n k : Nat} (D : GraphDrawing n k) (d : Nat) : Prop :=
+  d < n ∧ ∀ f : Fin n → Fin 3, (∃ u, f u = 0) → (∃ v, f v = 2) → (∀ u v, f u = 0 → f v = 2 → D.page u v = none) → d ≤ sumFin n fun v => if f v = 1 then 1 else 0
 
 /-! ## Statements -/
 
@@ -196,13 +208,16 @@ theorem one_page_weights_sharp {n m r t : Nat} (h1 : 1 ≤ m) (h2 : 2 * m + 1 �
 theorem crossing_lemma {n k : Nat} (hk : 1 ≤ k) (D : GraphDrawing n k) (h : (k + 1) * n ≤ D.edges) :
     D.edges * (D.edges - (k + 1) * n) * (2 * D.edges - (k + 1) * n) ≤ 3 * (((k + 1) * n) * ((k + 1) * n)) * D.crossings := sorry
 
+/-- Every drawing on two pages of a graph with `n` vertices and `e` edges has at least `0.08 e³ / n² - 0.5 e² / n` crossings. -/
+theorem two_page_midrange {n : Nat} (D : GraphDrawing n 2) : 8 * (D.edges * D.edges * D.edges) ≤ 100 * (n * n) * D.crossings + 50 * n * (D.edges * D.edges) := sorry
+
 /-- The constant in the crossing lemma for `k` pages is at most `(2 k + 1) / (3 k (k + 1)²)`: there are drawings on `k` pages with `n` vertices, `e` edges and at most
 `(2 k + 1) e³ / (3 k (k + 1)² n²)` crossings, where `e / n` and `n² / e` are arbitrarily large. The constant in `crossing_lemma` is `2 / (3 (k + 1)²)`. For one page the two numbers are `1 / 4` and `1 / 6`, see also `one_page_midrange`. -/
 theorem book_constant (k B : Nat) (hk : 1 ≤ k) : ∃ (n : Nat) (D : GraphDrawing n k), 0 < n ∧ B * n ≤ D.edges ∧ B * D.edges ≤ n * n ∧
     3 * k * ((k + 1) * (k + 1)) * (n * n) * D.crossings ≤ (2 * k + 1) * (D.edges * D.edges * D.edges) := sorry
 
-/-- Every drawing on one page of a graph with `n` vertices and `e` edges has at least `0.23 e³ / n² - 2 e² / n` crossings. -/
-theorem one_page_midrange {n : Nat} (D : GraphDrawing n 1) : 23 * (D.edges * D.edges * D.edges) ≤ 100 * (n * n) * D.crossings + 200 * n * (D.edges * D.edges) := sorry
+/-- Every drawing on one page of a graph with `n` vertices and `e` edges has at least `0.24 e³ / n² - 2 e² / n` crossings. -/
+theorem one_page_midrange {n : Nat} (D : GraphDrawing n 1) : 24 * (D.edges * D.edges * D.edges) ≤ 100 * (n * n) * D.crossings + 200 * n * (D.edges * D.edges) := sorry
 
 /-- Every drawing on one page of a graph with `n ≥ w` vertices, `e` edges and maximum degree at most `4 w + 1` has at least
 `4 w² e - w (12 w² + 6 w + 1) n / 2 + w (w + 1) (2 w + 1)² / 4` crossings. -/
@@ -217,6 +232,13 @@ theorem one_page_degree_sharp (w M : Nat) : ∃ D : GraphDrawing (2 * M) 1, (∀
 `e³ / (4 n²) - 3 e² / n` crossings. The ladders are interval graphs, so the constant `1 / 4` is best possible. -/
 theorem one_page_interval {n : Nat} (D : GraphDrawing n 1) (l r : Fin n → Nat) (hlr : ∀ v, l v ≤ r v) (h : ∀ u v, u ≠ v → (D.page u v ≠ none ↔ l u ≤ r v ∧ l v ≤ r u)) :
     D.edges * D.edges * D.edges ≤ 4 * (n * n) * D.crossings + 12 * n * (D.edges * D.edges) := sorry
+
+/-- Among all `d`-connected chordal graphs with `n` vertices, the `d`-th power of a path has the least number of crossings on one page. In this graph, two vertices are adjacent if and only if they differ by at most `d`. It is itself chordal and `d`-connected.
+It has a drawing `P` such that every drawing `D` of a `d`-connected chordal graph with `n` vertices has at least as many crossings. For `c = ⌈d (d - 2) (2 d - 1) / 8⌉`, the number of crossings of `P` lies between `c (n - 2 d)` and `c n`.
+In Lean, `(a + 7) / 8` is the number `a / 8`, rounded up, and `a - b` is `0` for `a < b`. -/
+theorem one_page_chordal {n d : Nat} (h : d < n) : ∃ P : GraphDrawing n 1, (∀ u v : Fin n, P.page u v ≠ none ↔ u ≠ v ∧ u.val ≤ v.val + d ∧ v.val ≤ u.val + d) ∧ P.Chordal ∧ P.Connected d ∧
+    (∀ D : GraphDrawing n 1, D.Chordal → D.Connected d → P.crossings ≤ D.crossings) ∧
+    (d * (d - 2) * (2 * d - 1) + 7) / 8 * (n - 2 * d) ≤ P.crossings ∧ P.crossings ≤ (d * (d - 2) * (2 * d - 1) + 7) / 8 * n := sorry
 
 /-- There are drawings on one page with `2 M` vertices and at least `M (4 w + 1) - 2 w (w + 1)` edges in which every edge is crossed at most `w (3 w - 2)` times. -/
 theorem outer_planar_density (w M : Nat) : ∃ D : GraphDrawing (2 * M) 1, M * (4 * w + 1) ≤ D.edges + 2 * (w * (w + 1)) ∧
@@ -310,10 +332,10 @@ theorem optimal_drawings_triangulations {n k : Nat} (hk : 2 ≤ k) (h1 : 2 * k <
       ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D.page i j = p → T i j = false →
         ∃ x y, C i j x y ∧ D.page x y = p ∧ ∀ x' y', C i j x' y' → D.page x' y' = p → x' = x ∧ y' = y := sorry
 
-/-- Three pages and `n ≥ 10` vertices, where `3` does not divide `n`. With `m = ⌊(n - 1) / 3⌋` and `a = 3 * 2 ^ ((n - 1) / 2)` for odd `n` and `a = 17 * 2 ^ ((n - 6) / 2)` for even `n`, let `N = a - (2 m + 13) 2 ^ (m - 2)` if `n = 3 m + 1` and `N = a - (5 m + 17) 2 ^ (m - 2)` if `n = 3 m + 2`.
+/-- Three pages and `n ≥ 7` vertices, where `3` does not divide `n`. With `m = ⌊(n - 1) / 3⌋` and `a = 3 * 2 ^ ((n - 1) / 2)` for odd `n` and `a = 17 * 2 ^ ((n - 6) / 2)` for even `n`, let `N = a - (2 m + 13) 2 ^ (m - 2)` if `n = 3 m + 1` and `N = a - (5 m + 17) 2 ^ (m - 2)` if `n = 3 m + 2`.
 Then there are exactly `n N` drawings of `K_n` with the vertices `0, …, n - 1` in this order and with the least possible number of crossings.
 Here `S D D'` means that `D` and `D'` are the same drawing up to a permutation of the pages, if edges between consecutive vertices on the circle are not considered. -/
-theorem optimal_drawings_three_pages_count {n m N : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
+theorem optimal_drawings_three_pages_count {n m N : Nat} (hn : 7 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
     (hN : N + (if n % 3 = 1 then 2 * m + 13 else 5 * m + 17) * 2 ^ (m - 2) = if n % 2 = 1 then 3 * 2 ^ ((n - 1) / 2) else 17 * 2 ^ ((n - 6) / 2))
     (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
     (hS : ∀ D D', S D D' ↔ ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j)) :
@@ -322,7 +344,7 @@ theorem optimal_drawings_three_pages_count {n m N : Nat} (hn : 10 ≤ n) (hd : �
 
 /-- The same as `optimal_drawings_three_pages_count`, but now the drawings are also counted only once if they differ by a rotation or a reflection of the circle: Here `S D D'` means that a rotation or a reflection of the vertices `0, …, n - 1` and a permutation of the pages map `D` to `D'`, if edges between consecutive vertices on the circle are not considered.
 The number of the drawings is `(N + N') / 2`, where `N` is the number in `optimal_drawings_three_pages_count`. If `n` is odd, then `N' = 2 ^ ⌊(m - 1) / 2⌋`. If `n` is even, then `N' = (3 * 2 ^ ⌊n / 4⌋ + 4 * 2 ^ ⌊(n - 2) / 4⌋ - c * 2 ^ ⌊m / 2⌋) / 2`, where `c = 8` if `n = 3 m + 1` and `c = 7` if `n = 3 m + 2`. -/
-theorem optimal_drawings_three_pages_count_symmetry {n m N N' M : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
+theorem optimal_drawings_three_pages_count_symmetry {n m N N' M : Nat} (hn : 7 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
     (hN : N + (if n % 3 = 1 then 2 * m + 13 else 5 * m + 17) * 2 ^ (m - 2) = if n % 2 = 1 then 3 * 2 ^ ((n - 1) / 2) else 17 * 2 ^ ((n - 6) / 2))
     (hN' : if n % 2 = 1 then N' = 2 ^ ((m - 1) / 2) else 2 * N' + (if n % 3 = 1 then 8 else 7) * 2 ^ (m / 2) = 3 * 2 ^ (n / 4) + 4 * 2 ^ ((n - 2) / 4))
     (hM : 2 * M = N + N') (S : BookDrawing n 3 → BookDrawing n 3 → Prop)

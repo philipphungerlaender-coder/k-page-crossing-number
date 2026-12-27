@@ -1,13 +1,15 @@
 """Independent checks for the paper "The k-page crossing number of the complete graph".
 
 Python standard library only, all computations in exact integers or fractions. Run:  python3 check.py
-The numbering of theorems, lemmas and equations is that of the paper. The program does not use the Lean proof.
+The numbering of theorems, lemmas and equations is that of the paper. The program does not use the Lean proof. The numbers in Table 4 come from staircases.py.
 """
 import itertools
 import random
 import time
 from fractions import Fraction
 from math import comb
+
+from staircases import TABLE, difference, in_B, numbers
 
 
 def F(r, n):
@@ -125,34 +127,38 @@ def crossings_fast(edges, n):
     return sum(before[c][b] * behind[b][c] for b in range(1, n + 1) for c in range(b + 1, n + 1))
 
 
-def hyperbola_sets(t):
+def block_sets(B, M, t):
     """the sets R and E_j of Section 5.4 for blocks of length t, as lists of pairs"""
-    up = lambda z: (z + t - 1) // t
-    side = range(1, 54 * t + 1)
-    R = [(i, k) for i in side for k in side if up(i) * up(k) <= 25]
-    E = {j: [(i, k) for i in side for k in side if up(i) * up(k) > 25 and (up(i) + up(j)) * (up(k) + up(j)) <= 108] for j in range(1, 6 * t + 1)}
+    side = range((M + 1) * t)
+    R = [(i, k) for i in side for k in side if (i // t, k // t) in B]
+    E = {}
+    for j in range(1, M * t + 1):
+        J = (j + t - 1) // t
+        E[j] = [(i, k) for i in side for k in side if (i // t, k // t) not in B and (i // t + J) * (k // t + J) <= M]
     return R, {j: S for j, S in E.items() if S}
 
 
-def check_hyperbola():
-    """Lemma 13: the numbers a_c in the table and the function Psi"""
-    R, E = hyperbola_sets(1)
-    assert len(R) == 87 and [len(E[j]) for j in sorted(E)] == [226, 121, 56, 23, 2]
-    a = [sum(i <= c for i, _ in R) + sum(i + j == c + 1 for j in E for i, _ in E[j]) for c in range(60)]
-    assert a == [0, 53, 69, 76, 82, 87, 87, 87, 90, 86, 86, 90, 88, 86, 88, 86, 88, 89, 86, 87, 88, 86, 87, 88, 89, 90, 91] + [90] * 9 + [88] * 18 + [87] * 6
-    s = [155 + sum(a[:c]) - 87 * c for c in range(61)]
-    assert min(s) == 0 and s[23:] == sorted(s[23:])
-    for t in (1, 2, 3):
-        R, E = hyperbola_sets(t)
-        assert len(R) == 87 * t * t and sum(map(len, E.values())) == 428 * t ** 3
+def check_lemma_13(B, M, blocks):
+    """the numbers a_c, L, D and s by definition, and the function Psi for blocks of the given lengths"""
+    R, E = block_sets(B, M, 1)
+    L, D = len(R), sum(map(len, E.values()))
+    a = [sum(i < c for i, _ in R) + sum(i + j == c for j in E for i, _ in E[j]) for c in range(M + 4)]
+    s0 = max(L * c - sum(a[:c]) for c in range(M + 5))
+    s = [s0 + sum(a[:c]) - L * c for c in range(M + 5)]
+    mu = D + 2 * s0 - L
+    assert a[0] == 0 and min(s) == 0 and a[M + 1:] == [L] * 3
+    for t in blocks:
+        R, E = block_sets(B, M, t)
+        assert len(R) == L * t * t and sum(map(len, E.values())) == D * t ** 3
         assert all((k, i) in set(S) for S in [R] + list(E.values()) for i, k in S) and not any(set(R) & set(S) for S in E.values())
-        upto = lambda S: [sum(i <= x for i, _ in S) for x in range(58 * t)]
+        upto = lambda S: [sum(i < x for i, _ in S) for x in range((M + 2) * t + 1)]
         NR, NE = upto(R), {j: upto(S) for j, S in E.items()}
-        for p in range(56 * t):
+        for p in range((M + 2) * t):
             psi2 = 2 * sum(NR[:p]) - len(R) * p + sum(2 * NE[j][max(p - j, 0)] - len(E[j]) for j in E)       # 2 Psi(p)
             c, r = divmod(p, t)
             q = (t - r) * (t - r + 1) * s[c] + (t * (t - 1) + 2 * r * (t - r + 1)) * s[c + 1] + r * (r - 1) * s[c + 2]
-            assert psi2 == 87 * t * t * (p - 1) - 651 * t ** 3 + t * q and q >= 0
+            assert psi2 == L * t * t * (p - 1) - mu * t ** 3 + t * q and q >= 0
+    return L, D, s0, mu
 
 
 def exact(n, k):
@@ -221,7 +227,7 @@ def two_layer(h):
 
 
 def interval_steps(d):
-    """Section 5.5 for the numbers d = [d_1, ..., d_n] of earlier neighbours: twice the sum of the numbers (20), and Step 3 with exact integrals"""
+    """Section 5.5 for the numbers d = [d_1, ..., d_n] of earlier neighbours: twice the sum of the numbers in Step 1, and Step 3 with exact integrals"""
     n, e = len(d), sum(d)
     total, integral, area = 0, 0, 0
     for i in range(n):
@@ -242,6 +248,25 @@ def interval_steps(d):
     return total
 
 
+def largest_end(Q, place):
+    """Section 5.5 for a graph with the vertices 1, ..., n (n = len(Q) - 1), where Q[i] is the set of all neighbours of i with smaller numbers, and a drawing on one page in which
+    the vertex i is on the position place[i]. For every i the program checks that any two vertices of Q[i] are adjacent and that the general bound for the number of crossings
+    with the largest end i holds. It returns the list of the pairs (number of crossings with the largest end i, list of the numbers N_j)."""
+    n, result = len(Q) - 1, [None]
+    G = [(h, i) for i in range(1, n + 1) for h in Q[i]]
+    last = [0] * (n + 1)
+    for (f, u), (g, v) in itertools.combinations([(tuple(sorted((place[h], place[i]))), (h, i)) for h, i in G], 2):
+        if crosses(f, g):
+            last[max(u + v)] += 1
+    for i in range(1, n + 1):
+        assert all(a in Q[b] for a, b in itertools.combinations(sorted(Q[i]), 2))
+        common = [sum(h in Q[v] or v in Q[h] for h in Q[i]) for v in range(1, i) if v not in Q[i]]
+        N = [None] + [sum(m >= j for m in common) for j in range(1, len(Q[i]) + 1)]
+        assert last[i] >= comb(len(Q[i]), 3) + sum((j - 1) // 2 * N[j] for j in range(1, len(N)))
+        result.append((last[i], N))
+    return result
+
+
 def interval_graphs():
     """Theorem 6(b) and the steps of its proof"""
     for M, w in [(5, 1), (7, 2), (9, 4)]:                        # ladders are interval graphs
@@ -251,24 +276,174 @@ def interval_graphs():
         n = random.randint(3, 15)
         left = sorted(random.randint(0, 30) for _ in range(n))
         right = [x + random.randint(0, random.choice([3, 8, 20, 40])) for x in left]
-        G = [(h, i) for i in range(n) for h in range(i) if right[h] >= left[i]]
-        d = [sum(j == i for _, j in G) for i in range(n)]
-        place = random.sample(range(n), n)
-        drawn = [tuple(sorted((place[a], place[b]))) for a, b in G]
-        last = [0] * n
-        for (f, u), (g, v) in itertools.combinations(zip(drawn, G), 2):
-            if crosses(f, g):
-                last[max(u + v)] += 1
-        for i in range(n):                                       # Step 1
-            assert 2 * last[i] >= sum(d[i - s] * plus(d[i] - 1 - s) for s in range(1, d[i] + 1))
-        interval_steps(d)
-        assert 4 * n * n * sum(last) >= len(G) ** 3 - 12 * n * len(G) ** 2
+        Q = [set()] + [{h + 1 for h in range(i) if right[h] >= left[i]} for i in range(n)]
+        d, e, total = [len(q) for q in Q], sum(len(q) for q in Q), 0
+        for i, x in enumerate(largest_end(Q, [None] + random.sample(range(n), n))):
+            if x:                                                # Step 1
+                assert all(x[1][d[i] + 1 - s] >= d[i - s] - (d[i] - s) for s in range(1, d[i] + 1))
+                assert 2 * x[0] >= sum(d[i - s] * plus(d[i] - 1 - s) for s in range(1, d[i] + 1))
+                total += x[0]
+        interval_steps(d[1:])
+        assert 4 * n * n * total >= e ** 3 - 12 * n * e * e
     for _ in range(1500):                                        # Steps 2 and 3 for longer sequences
         d, top, q = [0], random.choice([3, 6, 12, 25]), random.random()
         while len(d) < 60:
             d.append(min(d[-1] + 1, top) if random.random() < q else random.randint(0, d[-1] + 1))
         interval_steps(d[:random.randint(1, 60)])
     print("Theorem 6(b): 300 random drawings of interval graphs and 1500 sequences, all steps of the proof hold")
+
+
+def chordal_graph(n, d, kind):
+    """a d-connected chordal graph with the vertices 1, ..., n: every vertex i has at least min(i - 1, d) neighbours before it, and they are pairwise adjacent; the sets of these neighbours"""
+    Q = [set()] + [set(range(1, i)) for i in range(1, min(n, d + 1) + 1)]
+    while len(Q) <= n:
+        i = len(Q)
+        if kind == "path":                                       # the d-th power of a path
+            Q.append(set(range(i - d, i)))
+        elif kind == "star":                                     # all vertices are joined to the first complete graph
+            Q.append(set(range(1, d + 1)))
+        else:                                                    # d vertices of a complete graph (then the graph is a d-tree) or more
+            v = random.randint(d + 1 if kind == "random" else max(d + 1, i - 3), i - 1)
+            size = d if kind != "more" or random.random() < 0.5 else random.randint(d, len(Q[v]) + 1)
+            Q.append(set(random.sample(sorted(Q[v] | {v}), size)))
+    return Q
+
+
+def chordal_graphs():
+    """Theorem 6(c) and the steps of its proof"""
+    def factor(d):
+        return comb(d, 3) + sum((j - 1) // 2 * (d + 1 - j) for j in range(1, d + 1))
+
+    def best(d, i):                                              # crossings with the largest end i in the drawing of the d-th power of a path
+        return comb(min(i - 1, d), 3) + sum((j - 1) // 2 * min(d + 1 - j, plus(i - 1 - d)) for j in range(1, d + 1))
+
+    for d in range(1, 60):
+        assert 2 * factor(d) == 2 * comb(d, 3) + comb(d + 1, 3) - d * d // 4 and 8 * factor(d) == d * (d - 2) * (2 * d - 1) + d % 2
+        assert all(best(d, i) <= factor(d) and (i < 2 * d or best(d, i) == factor(d)) for i in range(1, 3 * d))
+    for _ in range(500):
+        d = random.randint(1, 7)
+        n = random.randint(d + 1, 18)
+        total, Q = 0, chordal_graph(n, d, random.choice(["path", "star", "near", "random", "more", "more"]))
+        for i, x in enumerate(largest_end(Q, [None] + random.sample(range(n), n))):
+            if x:
+                R = set(random.sample(sorted(Q[i]), min(i - 1, d)))                        # d elements of Q_i
+                common = [sum(h in Q[v] or v in Q[h] for h in R) for v in range(1, i) if v not in R]
+                N = [None] + [sum(m >= j for m in common) for j in range(1, len(R) + 1)]
+                assert all(N[j] >= min(d + 1 - j, i - 1 - d) for j in range(1, len(N)))
+                assert x[0] >= comb(len(R), 3) + sum((j - 1) // 2 * N[j] for j in range(1, len(N))) >= best(d, i)
+                total += x[0]
+        assert total >= sum(best(d, i) for i in range(1, n + 1)) >= factor(d) * (n - 2 * d)
+    for d in range(1, 9):                                        # the drawing of the d-th power of a path
+        n = 3 * d + 4
+        order = list(range(1, n + 1, 2)) + list(range(n - n % 2, 0, -2))
+        for i, x in enumerate(largest_end(chordal_graph(n, d, "path"), [None] + [order.index(i) for i in range(1, n + 1)])):
+            assert not x or x[0] == best(d, i)
+    for d, n in [(3, 5), (3, 6), (4, 6), (4, 7)]:                # all d-connected chordal graphs with n vertices and all drawings
+        graphs = {frozenset(itertools.combinations(range(1, d + 2), 2))}
+        for i in range(d + 2, n + 1):
+            graphs = {G | {(h, i) for h in q} for G in graphs for size in range(d, i) for q in itertools.combinations(range(1, i), size) if all(f in G for f in itertools.combinations(q, 2))}
+        least = min(crossings_fast({(min(o[a - 1], o[b - 1]), max(o[a - 1], o[b - 1])) for a, b in G}, n) for G in graphs for o in ((1,) + o for o in itertools.permutations(range(2, n + 1))))
+        assert least == sum(best(d, i) for i in range(1, n + 1))
+    for _ in range(300):                                         # chordal graphs in the sense of the definition: no cycle without a chord, and a set that separates the graph has at least d elements
+        d = random.randint(1, 4)
+        n = random.randint(d + 1, 8)
+        Q = chordal_graph(n, d, "more")
+        adjacent = [[a in Q[b] or b in Q[a] for a in range(n + 1)] for b in range(n + 1)]
+        for size in range(4, n + 1):
+            for c in itertools.combinations(range(1, n + 1), size):
+                assert any(sum(adjacent[a][b] for b in c) != 2 for a in c) or not connected(c, adjacent)
+        assert all(connected([v for v in range(1, n + 1) if v not in S], adjacent) for size in range(d) for S in itertools.combinations(range(1, n + 1), size))
+    print("Theorem 6(c): 500 random drawings of d-connected chordal graphs, the powers of a path with d <= 8, and all drawings of all these graphs for d = 3, n <= 6 and d = 4, n <= 7, no error")
+
+
+def steep():
+    """Section 5.6 and Theorem 3(b)"""
+    def T(v):
+        return v * (v + 1) // 2 if v > 0 else 0
+
+    def choice(s, h, t=3):                                       # the numbers r_j, w_j and L, and the function g; steps of t as in the remark
+        r = [None] + [h + t * (s - j) if j <= s else h + s - j for j in range(1, s + h)] + [0] * 60
+        w = [None] + [(h + t * s) * (j - 1) - T(j - 1) for j in range(1, s + 1)]
+        L = w[s] + T(h)
+        w += [L - T(v) for v in r[s + 1:]]
+        assert L - T(r[s]) == w[s] and all(v <= L for v in w[1:])
+        return r, w, L, lambda x: (t - 1) * (s - x) * (s - x - 1) // 2 if x <= s else 0
+
+    def cost(r, g, j, x, edge):
+        return T(r[j] - x) + (sum(plus(v - x) for v in r[1:j]) + g(x) if edge else 0)
+
+    for s, t in [(s, 3) for s in range(1, 6)] + [(s, t) for s in range(1, 4) for t in (1, 2, 4, 5)]:
+        for h in range(s, 3 * s + 3):
+            r, w, L, g = choice(s, h, t)
+            assert t != 3 or all(w[j] == sum(min(j - 1, i) for i in range(h + s)) + 2 * s * min(j - 1, s - 1) for j in range(1, h + s + 5))
+            for j in range(1, s + h + 3):                        # (32)
+                for x, y in itertools.combinations_with_replacement(range(r[1] + 3), 2):
+                    assert x * y + cost(r, g, j, x, False) + cost(r, g, j, y, False) >= T(r[j])
+                    assert x * y + cost(r, g, j, x, True) + cost(r, g, j, y, True) >= T(r[j]) + w[j]
+            for _ in range(20):                                  # (31)
+                l, q = random.randint(1, 40), random.random()
+                near = {j for j in range(1, l + 1) if random.random() < q}
+                assert sum(cost(r, g, j, sum(i > j for i in near), j in near) for j in range(1, l + 1)) == sum(map(T, r[1:l + 1])) + sum(map(g, range(len(near))))
+    for s in range(1, 40):                                       # (34), and the choice t = 4, h = 3s in the remark
+        r, w, L, g = choice(s, 3 * s, 4)
+        assert L == 11 * s * s - 5 * s
+        assert 2 * (sum(L - v for v in w[1:]) + 2 * sum(map(T, r[1:])) + 4 * sum(map(g, range(s)))) == 99 * s ** 3 - 33 * s * s - 6 * s
+        r, w, L, g = choice(s, 2 * s)
+        sums = [sum(L - v for v in w[1:]), sum(map(T, r[1:])), sum(map(g, range(s)))]
+        assert 2 * L == 13 * s * s - 7 * s
+        assert [2 * sums[0], 6 * sums[1], 3 * sums[2]] == [11 * s ** 3 - 2 * s * s - s, 47 * s ** 3 - 21 * s * s - 2 * s, s ** 3 - s]
+        assert 2 * (sums[0] + 2 * sums[1] + 4 * sums[2]) == 45 * s ** 3 - 16 * s * s - 5 * s
+
+    def f(s, z):
+        return Fraction((13 * s * s - 7 * s) * z - (45 * s ** 3 - 16 * s * s - 5 * s), 2) - Fraction(2, 25) * z ** 3 + z * z / 2
+
+    assert f(1, Fraction(25, 4)) == Fraction(27, 4) and f(1, Fraction(41, 5)) > 2
+    for s in range(2, 500):
+        ends = [321 * s ** 3 + 20607 * s * s - 45502 * s + 20449, 321 * s ** 3 + 20945 * s * s - 22700 * s + 14625]
+        assert [f(s, Fraction(26 * s - 11, 5)), f(s, Fraction(26 * s + 15, 5))] == [Fraction(v, 6250) for v in ends] and min(ends) > 0
+    for run in range(1500):                                      # (30) for random graphs and ladders, (33) and Theorem 3(b) for their drawings on k pages
+        k = random.randint(1, 4)
+        if run % 3:
+            n, q = random.randint(3, 24), random.random()
+            pages = [set() for _ in range(k)]
+            for a, b in itertools.combinations(range(1, n + 1), 2):
+                if random.random() < q:
+                    pages[random.randrange(k) if run % 3 == 1 else (a + b) * k // (2 * n + 1)].add((a, b))
+        else:
+            n, S = random.randint(10, 40), random.randint(1, 4)
+            pages = [{f for f in page if 1 <= f[0] < f[1] <= n} for page in book(n, k, S, n - random.randint(0, 2 * S))]
+        s = random.randint(1, 4)
+        r, w, L, g = choice(s, random.randint(s, 3 * s + 2), random.choice((3, 3, 3, 1, 2, 4, 5)))
+        cr, loss = [crossings_fast(page, n) for page in pages], sum(map(T, r[1:])) + 2 * sum(map(g, range(s)))
+        for page, v in zip(pages, cr):
+            assert v >= sum(w[b - a] for a, b in page) - n * loss
+        e = sum(map(len, pages))
+        assert sum(cr) >= L * e - n * (sum(L - v for v in w[1:]) + k * loss)
+        assert k != 2 or 100 * n * n * sum(cr) >= 8 * e ** 3 - 50 * n * e * e
+    for p, q, value in ((Fraction(13, 2), Fraction(45, 2), Fraction(4394, 54675)), (11, Fraction(99, 2), Fraction(176, 2187))):
+        assert 4 * Fraction(p) ** 3 / (27 * Fraction(q) ** 2) == value     # the largest value of p s^2 z - q s^3 is 4p^3/(27q^2) z^3
+    for k in range(1, 200):                                      # the remark at the end of the section
+        p, q = k * k + 4 * k + 8, k ** 4 + 7 * k ** 3 + 24 * k * k + 38 * k + 14
+        assert Fraction(2 * p ** 3, 3 * q * q) > Fraction(2, 3 * (k + 1) ** 2)
+        s = 1000
+        r, w, L, g = choice(s, (k + 1) * s) if k < 4 else (None,) * 4
+        if r:
+            D = sum(L - v for v in w[1:]) + k * (sum(map(T, r[1:])) + 2 * sum(map(g, range(s))))
+            assert abs(2 * L / s ** 2 / p - 1) < 0.01 and abs(6 * D / s ** 3 / q - 1) < 0.01
+    print("Section 5.6: all steps for s <= 5 and h <= 3s + 2, 1500 drawings on up to four pages, no error; Theorem 3(b): the intervals in the proof for s < 500")
+
+
+def connected(c, adjacent):
+    """is the subgraph with the vertices c connected?"""
+    c = list(c)
+    reached, todo = {c[0]}, [c[0]]
+    while todo:
+        a = todo.pop()
+        for b in c:
+            if adjacent[a][b] and b not in reached:
+                reached.add(b)
+                todo.append(b)
+    return len(reached) == len(c)
 
 
 def main():
@@ -368,7 +543,7 @@ def main():
             assert most <= w * (3 * w - 2) and (M < 5 * w or most == w * (3 * w - 2))
     print("Proposition 7: ladders with w <= 6, every edge is crossed at most w(3w - 2) times")
 
-    for d in range(8):                                           # inequality (12)
+    for d in range(8):                                           # the two inequalities for T(x, y) in Section 5.3
         for x in range(20):
             for y in range(20):
                 T = plus(x + y - d) ** 2 - plus(x - d) ** 2 - plus(y - d) ** 2
@@ -390,6 +565,8 @@ def main():
         assert crossings_fast(G, n) >= degree_bound(n, len(G), w)
     print("Theorem 6(a), random graphs with maximum degree 4w + 1: 3000 graphs, no error")
     interval_graphs()
+    chordal_graphs()
+    steep()
     for _ in range(3000):                                        # Proposition 8
         n, q = random.randint(2, 24), random.random()
         side = [random.random() < 0.5 for _ in range(n + 1)] if random.random() < 0.5 else [a <= n // 2 for a in range(n + 1)]
@@ -410,11 +587,22 @@ def main():
             assert q <= s * (2 * s - 1) and e == (2 * s + 1) * M - s * (s + 1)
     print(f"Proposition 8(b): all {count} two-layer drawings with small classes, 3000 random ones and ladder-like graphs, no error")
 
-    check_hyperbola()                                            # Theorem 5
-    assert 400 * 87 ** 3 >= 23 * 27 * 651 ** 2
-    print(f"Lemma 13, the table and the function Psi for t = 1, 2, 3: no error, constant {4 * 87 ** 3 / (27 * 651 ** 2):.5f}")
+    constants = []                                               # Theorem 5
+    for M, N, _, _ in TABLE:
+        L, D, s, mu, _ = numbers(M, N)
+        constants.append((L, mu))
+        if M < 100:
+            assert check_lemma_13({(i, k) for i in range(N) for k in range(N) if in_B(i, k, M, N)}, M, (1, 2)) == (L, D, s, mu)
+    assert 400 * constants[-1][0] ** 3 >= 24 * 27 * constants[-1][1] ** 2 and all(difference(*x, z - 1) > 0 for x, row in zip(constants, TABLE) for z in row[2:] if z)
+    for _ in range(40):
+        M, size = random.randint(1, 9), random.randint(1, 5)
+        B = {(i, k) for i in range(size) for k in range(i + 1) if random.random() < 0.6}
+        B |= {(k, i) for i, k in B}
+        L, _, _, mu = check_lemma_13({(i, k) for i, k in B if i <= M}, M, (1, 2, 3))
+        constants.append((L, mu))
+    print(f"Lemma 13, the function Psi for the first set in Table 4 and for 40 random sets: no error; constant in Theorem 5: {4 * constants[4][0] ** 3 / (27 * constants[4][1] ** 2):.5f}")
     for run in range(600):
-        t, n = random.randint(1, 3), random.randint(2, 60)
+        n = random.randint(2, 60)
         if run % 3 == 0:
             M, w = random.randint(8, 60), random.randint(1, 14)
             G, n = ladder(M, w), 2 * M
@@ -425,7 +613,7 @@ def main():
             q = random.random()
             G = {(a, b) for a, b in itertools.combinations(range(1, n + 1), 2) if random.random() < q}
         c, e = crossings_fast(G, n), len(G)
-        assert c >= max(87 * t * t * (e - n) - 651 * t ** 3 * n for t in range(12)) and 100 * n * n * c + 200 * n * e * e >= 23 * e ** 3
+        assert c >= max(L * t * t * (e - n) - mu * t ** 3 * n for L, mu in constants for t in range(12)) and 100 * n * n * c + 200 * n * e * e >= 24 * e ** 3
     print("Lemma 13 and Theorem 5, random graphs and ladders: 600 graphs, no error")
 
     least = None
@@ -484,8 +672,19 @@ def main():
         assert all(Z(k, n) == v for n, v in row.items())
     print("values computed by de Klerk, Pasechnik and Salazar: agree with Z_k(n)")
 
+    values = {2: [18, 36, 60, 100, 150, 225, 315, 441, 588, 784, 1008, 1296, 1620],                                          # Table 1, n = 8, ..., 20
+              3: [5, 9, 20, 34, 51, 83, 121, 165, 235, 315, 405, 535, 680],
+              4: [0, 3, 7, 12, 18, 34, 53, 75, 100, 146, 198, 256, 320],
+              5: [0, 0, 0, 4, 9, 15, 22, 30, 51, 75, 102, 132, 165],
+              6: [0, 0, 0, 0, 0, 5, 11, 18, 26, 35, 45, 71, 100]}
+    for k, row in values.items():
+        assert row == [Z(k, n) for n in range(8, 21)]
+    rows = [(20, 53, 21, 75), (148, 1259, 160, 1431), (766, 15817, 826, 16703), (2935, 121696, 3122, 125005), (15003, 1426241, 16234, 1443706)]
+    assert rows == [numbers(M, N)[:4] for M, N, _, _ in TABLE]   # Table 4: L, D, s and mu
+    print("Tables 1 and 4: no error")
+
     count = 0
-    while count < 1000:                                          # Theorem 3
+    while count < 1000:                                          # Theorem 3(a)
         n, k, q = random.randint(5, 14), random.randint(1, 3), random.random()
         pages = [set() for _ in range(k)]
         for f in itertools.combinations(range(1, n + 1), 2):
@@ -495,7 +694,7 @@ def main():
         if e >= M:
             assert sum(crossings(G, n) for G in pages) * 3 * M * M >= e * (e - M) * (2 * e - M)
             count += 1
-    print(f"Theorem 3, random drawings: {count} drawings, no error")
+    print(f"Theorem 3(a), random drawings: {count} drawings, no error")
     print(f"all checks passed ({time.time() - start:.0f} seconds)")
 
 

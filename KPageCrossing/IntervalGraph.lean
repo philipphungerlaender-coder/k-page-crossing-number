@@ -33,38 +33,54 @@ theorem quad_cube (n : Nat) (F : Nat → Nat → Nat → Nat → Nat) :
   · rw [ite_eq_right h1]
     refine (sumN_congr fun y _ => ?_).trans (sumN_zero n)
     exact (sumN_congr fun z _ => ite_eq_right fun (h : u < i ∧ y < i ∧ z < i) => h1 h.1).trans (sumN_zero n)
-theorem quad_split (n : Nat) (G : Nat → Nat → Nat → Nat → Nat) :
-    sumN n (fun i => sumN i fun u => sumN i fun y => sumN i fun z => G i u y z + G z i u y + G y z i u + G u y z i) ≤ quad n G := by
+/-- the quadruples in which one of the four numbers is larger than the three others -/
+theorem quad_corners (n : Nat) (G : Nat → Nat → Nat → Nat → Nat) :
+    quad n (fun a b c d => (if b < a ∧ c < a ∧ d < a then G a b c d else 0) + (if c < b ∧ d < b ∧ a < b then G a b c d else 0) + (if d < c ∧ a < c ∧ b < c then G a b c d else 0) +
+      if a < d ∧ b < d ∧ c < d then G a b c d else 0) = sumN n fun i => sumN i fun u => sumN i fun y => sumN i fun z => G i u y z + G z i u y + G y z i u + G u y z i := by
   let C : (Nat → Nat → Nat → Nat → Nat) → Nat → Nat → Nat → Nat → Nat := fun F i u y z => if u < i ∧ y < i ∧ z < i then F i u y z else 0
   let F2 : Nat → Nat → Nat → Nat → Nat := fun i u y z => G z i u y
   let F3 : Nat → Nat → Nat → Nat → Nat := fun i u y z => G y z i u
   let F4 : Nat → Nat → Nat → Nat → Nat := fun i u y z => G u y z i
-  have h1 : quad n (fun a b c d => C G a b c d + C F2 b c d a + C F3 c d a b + C F4 d a b c) ≤ quad n G := by
-    refine sumN_le fun a _ => sumN_le fun b _ => sumN_le fun c _ => sumN_le fun d _ => ?_
-    show (if b < a ∧ c < a ∧ d < a then G a b c d else 0) + (if c < b ∧ d < b ∧ a < b then G a b c d else 0) + (if d < c ∧ a < c ∧ b < c then G a b c d else 0) + (if a < d ∧ b < d ∧ c < d then G a b c d else 0) ≤ G a b c d
-    split <;> split <;> split <;> split <;> omega
   have h2 : quad n (fun a b c d => C F2 b c d a) = quad n (C F2) := quad_rotate n _
   have h3 : quad n (fun a b c d => C F3 c d a b) = quad n (C F3) := (quad_rotate n fun a b c d => C F3 b c d a).trans (quad_rotate n _)
   have h4 : quad n (fun a b c d => C F4 d a b c) = quad n (C F4) := (quad_rotate n fun a b c d => C F4 c d a b).trans ((quad_rotate n fun a b c d => C F4 b c d a).trans (quad_rotate n _))
   have h5 : quad n (fun a b c d => C G a b c d + C F2 b c d a + C F3 c d a b + C F4 d a b c) = quad n (C G) + quad n (fun a b c d => C F2 b c d a) + quad n (fun a b c d => C F3 c d a b) + quad n fun a b c d => C F4 d a b c := by
     simp only [quad, sumN_add]
-  rw [h5, h2, h3, h4, quad_cube, quad_cube, quad_cube, quad_cube, ← sumN_add, ← sumN_add, ← sumN_add] at h1
-  refine Nat.le_trans (Nat.le_of_eq (sumN_congr fun i _ => ?_)) h1
+  refine Eq.trans h5 ?_
+  rw [h2, h3, h4, quad_cube, quad_cube, quad_cube, quad_cube, ← sumN_add, ← sumN_add, ← sumN_add]
+  refine sumN_congr fun i _ => ?_
   simp only [sumN_add]; rfl
+theorem quad_split (n : Nat) (G : Nat → Nat → Nat → Nat → Nat) :
+    sumN n (fun i => sumN i fun u => sumN i fun y => sumN i fun z => G i u y z + G z i u y + G y z i u + G u y z i) ≤ quad n G := by
+  rw [← quad_corners]
+  refine sumN_le fun a _ => sumN_le fun b _ => sumN_le fun c _ => sumN_le fun d _ => ?_
+  show (if b < a ∧ c < a ∧ d < a then G a b c d else 0) + (if c < b ∧ d < b ∧ a < b then G a b c d else 0) + (if d < c ∧ a < c ∧ b < c then G a b c d else 0) + (if a < d ∧ b < d ∧ c < d then G a b c d else 0) ≤ G a b c d
+  split <;> split <;> split <;> split <;> omega
+/-- If only quadruples of different numbers count, then these are all quadruples. -/
+theorem quad_split_ge (n : Nat) (G : Nat → Nat → Nat → Nat → Nat) (hG : ∀ a b c d, G a b c d ≠ 0 → a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d) :
+    quad n G ≤ sumN n fun i => sumN i fun u => sumN i fun y => sumN i fun z => G i u y z + G z i u y + G y z i u + G u y z i := by
+  rw [← quad_corners]
+  refine sumN_le fun a _ => sumN_le fun b _ => sumN_le fun c _ => sumN_le fun d _ => ?_
+  show G a b c d ≤ (if b < a ∧ c < a ∧ d < a then G a b c d else 0) + (if c < b ∧ d < b ∧ a < b then G a b c d else 0) + (if d < c ∧ a < c ∧ b < c then G a b c d else 0) + (if a < d ∧ b < d ∧ c < d then G a b c d else 0)
+  by_cases h : G a b c d = 0
+  · rw [h]; exact Nat.zero_le _
+  · have := hG a b c d h
+    split <;> split <;> split <;> split <;> omega
 
 /-! ## The crossings of a drawing -/
 section
 variable {n : Nat} {adj : Nat → Nat → Nat} (h01 : ∀ a b, adj a b ≤ 1) (hsy : ∀ a b, adj a b = adj b a) (hint : ∀ h i j, h < i → i < j → j < n → adj h j = 1 → adj h i = 1)
-include h01 hsy hint
-/-- A lower bound for the number of crossings that depends only on the numbers `dg adj i`. Here `P i` is the position of the vertex `i` in the drawing. -/
-theorem crossings_ordered (P : Nat → Nat) (hP : ∀ a b, a < n → b < n → P a = P b → a = b) :
-    sumN n (fun i => sumN (dg adj i) fun j => dg adj (i - (dg adj i - j)) * (j - 2)) ≤ 2 * quad n fun a b c d => if P a < P b ∧ P b < P c ∧ P c < P d then adj a c * adj b d else 0 := by
+include hsy
+/-- A sum of lower bounds for the numbers of crossings with a given last vertex. Here `P i` is the position of the vertex `i` in the drawing. -/
+theorem crossings_by_last (P : Nat → Nat) (hP : ∀ a b, a < n → b < n → P a = P b → a = b) (B : Nat → Nat)
+    (hB : ∀ i, i < n → ∀ K : Nat → Nat, (∀ y z, y < i → z < i → K y = K z → y = z) → B i ≤ 2 * sumN i fun u => sumN i fun y => sumN i fun z => if K u < K y ∧ K y < K z then adj y i * adj u z else 0) :
+    sumN n B ≤ 2 * quad n fun a b c d => if P a < P b ∧ P b < P c ∧ P c < P d then adj a c * adj b d else 0 := by
   refine Nat.le_trans ?_ (Nat.mul_le_mul_left 2 (quad_split n _))
   rw [← sumN_mul]
   refine sumN_le fun i hi => ?_
   have hM : ∀ v, v < n → P v ≤ sumN n P := fun v hv => Nat.le_trans (Nat.le_add_left _ _) (sumN_mono P (show v + 1 ≤ n by omega))
   let K : Nat → Nat := fun v => if P i < P v then P v else P v + (sumN n P + 1)
-  refine Nat.le_trans (last_vertex h01 hsy hint hi K fun y z hy hz h => ?_) (Nat.mul_le_mul_left 2 (sumN_le fun u hu => sumN_le fun y hy => sumN_le fun z hz => ?_))
+  refine Nat.le_trans (hB i hi K fun y z hy hz h => ?_) (Nat.mul_le_mul_left 2 (sumN_le fun u hu => sumN_le fun y hy => sumN_le fun z hz => ?_))
   · have a1 := hM y (by omega)
     have a2 := hM z (by omega)
     refine hP y z (by omega) (by omega) ?_
@@ -88,6 +104,11 @@ theorem crossings_ordered (P : Nat → Nat) (hP : ∀ a b, a < n → b < n → P
       · rw [ite_eq_left h]; omega
       · rw [ite_eq_left h]; omega
     · rw [ite_eq_right ho]; exact Nat.zero_le _
+include h01 hint
+/-- A lower bound for the number of crossings that depends only on the numbers `dg adj i`. -/
+theorem crossings_ordered (P : Nat → Nat) (hP : ∀ a b, a < n → b < n → P a = P b → a = b) :
+    sumN n (fun i => sumN (dg adj i) fun j => dg adj (i - (dg adj i - j)) * (j - 2)) ≤ 2 * quad n fun a b c d => if P a < P b ∧ P b < P c ∧ P c < P d then adj a c * adj b d else 0 :=
+  crossings_by_last hsy P hP _ fun _ hi K hK => last_vertex h01 hsy hint hi K hK
 omit hsy in
 /-- the lower bound for a graph whose vertices are sorted by the left ends of the intervals -/
 theorem interval_ordered (h0 : 0 < n) {c : Nat} (hc : sumN n (fun i => sumN (dg adj i) fun j => dg adj (i - (dg adj i - j)) * (j - 2)) ≤ 2 * c) {m : Nat} (hm : 2 ≤ m) :
@@ -186,6 +207,26 @@ end KPageCrossing.Intervals
 
 namespace KPageCrossing
 open Intervals in
+/-- the crossings of a drawing on one page as a sum over all quadruples of vertices -/
+theorem crossings_quad {n : Nat} (D : GraphDrawing n 1) (s : Nat → Fin n) (hs : ∀ F : Fin n → Nat, sumFin n F = sumN n fun i => F (s i)) :
+    D.crossings = quad n fun a b c d => if D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d) then
+      (if D.page (s a) (s c) ≠ none then 1 else 0) * (if D.page (s b) (s d) ≠ none then 1 else 0) else 0 := by
+  unfold GraphDrawing.crossings quad
+  simp only [hs]
+  refine sumN_congr fun a _ => sumN_congr fun b _ => sumN_congr fun c _ => sumN_congr fun d _ => ?_
+  by_cases c1 : D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d)
+  · rw [ite_eq_left (c := D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d)) c1]
+    generalize D.page (s a) (s c) = o
+    generalize D.page (s b) (s d) = o'
+    cases o with
+    | none => simp
+    | some z =>
+      cases o' with
+      | none => simp
+      | some z' =>
+        rw [ite_eq_left ⟨c1, by simp, congrArg some (Fin.ext (by omega))⟩]; simp
+  · rw [ite_eq_right fun h' => c1 h'.1, ite_eq_right c1]
+open Intervals in
 /-- Interval graphs: let two different vertices `u` and `v` be adjacent if and only if the intervals from `l u` to `r u` and from `l v` to `r v` have a common point. Then every drawing on one page has at least
 `e³ / (4 n²) - 3 e² / n` crossings. The ladders are interval graphs, so the constant `1 / 4` is best possible. -/
 theorem one_page_interval {n : Nat} (D : GraphDrawing n 1) (l r : Fin n → Nat) (hlr : ∀ v, l v ≤ r v) (h : ∀ u v, u ≠ v → (D.page u v ≠ none ↔ l u ≤ r v ∧ l v ≤ r u)) :
@@ -256,25 +297,7 @@ theorem one_page_interval {n : Nat} (D : GraphDrawing n 1) (l r : Fin n → Nat)
     have e5 : sumN n (fun a => sumN n fun b => F b a) = D.edges := by rw [e2, e1]
     rw [e5] at e3
     omega
-  -- the number of crossings
-  have hc : D.crossings = quad n fun a b c d => if P a < P b ∧ P b < P c ∧ P c < P d then adj a c * adj b d else 0 := by
-    unfold GraphDrawing.crossings quad
-    simp only [h1]
-    refine sumN_congr fun a _ => sumN_congr fun b _ => sumN_congr fun c _ => sumN_congr fun d _ => ?_
-    by_cases c1 : D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d)
-    · show _ = if D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d) then (if D.page (s a) (s c) ≠ none then 1 else 0) * (if D.page (s b) (s d) ≠ none then 1 else 0) else 0
-      rw [ite_eq_left (c := D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d)) c1]
-      generalize D.page (s a) (s c) = o
-      generalize D.page (s b) (s d) = o'
-      cases o with
-      | none => simp
-      | some z =>
-        cases o' with
-        | none => simp
-        | some z' =>
-          rw [ite_eq_left ⟨c1, by simp, congrArg some (Fin.ext (by omega))⟩]; simp
-    · show _ = if D.pos (s a) < D.pos (s b) ∧ D.pos (s b) < D.pos (s c) ∧ D.pos (s c) < D.pos (s d) then _ else 0
-      rw [ite_eq_right fun h' => c1 h'.1, ite_eq_right c1]
+  have hc := crossings_quad D s h1
   have h3 := crossings_ordered h01 hsy hint P hP
   rw [← hc] at h3
   have h4 : sumN n (dg adj) ≤ sumN n (fun i => dg adj i - 2) + 2 * n := by
