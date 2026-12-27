@@ -15,6 +15,9 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
 * `optimal_drawings_two_pages`: all drawings of `K_n` on two pages with the least possible number of crossings, for odd `n ≥ 7`. `optimal_drawings_two_pages_count`, `optimal_drawings_two_pages_count_symmetry`:
   the number of these drawings, for fixed vertices and up to symmetry.
 * `sorted_drawings`, `optimal_drawings_moves`: all drawings of `K_n` on `k ≥ 2` pages with the least possible number of crossings, for `n ≥ 3 k`. `sorted_drawings_three`: a more explicit description for three pages.
+* `optimal_drawings_triangulations`: all drawings of `K_n` on `k ≥ 2` pages with the least possible number of crossings, for `2 k < n ≤ 3 k`.
+* `optimal_drawings_three_pages_count`: the number of drawings of `K_n` on three pages with the least possible number of crossings, for fixed vertices and `n ≥ 10`, if `3` does not divide `n`. `optimal_drawings_three_pages_count_symmetry`: the number of these drawings up to symmetry.
+* `optimal_drawings_growth`: for fixed `k ≥ 3`, the number of these drawings is `n * 2 ^ (r n / 2)` up to a factor that is bounded in terms of `k`, where `r` is the distance from `n` to the nearest multiple of `k`.
 * `dense_graphs`, `dense_graphs_sharp`: a lower bound for graphs with few missing edges, and graphs with equality.
 * `one_page_weights`: the inequality for a single page on which the proofs are based. `one_page_weights_sharp`: drawings with equality.
 * `crossing_lemma`: a lower bound for the number of crossings in a `k`-page drawing of any graph.
@@ -22,6 +25,9 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
 * `one_page_midrange`: for one page, the constant is at least `0.23`. So the best constant for one page lies between `0.23` and `0.25`.
 * `one_page_degree`, `one_page_degree_sharp`: for one page and graphs with maximum degree at most `4 w + 1`, a lower bound that is sharp up to a number
   that depends only on `w`. For graphs that are almost regular it gives the constant `1 / 4`.
+* `one_page_interval`: for one page and interval graphs, a lower bound with the constant `1 / 4`.
+* `outer_planar_density`: drawings on one page with many edges in which every edge is crossed only a few times. `outer_planar_edges`: an upper bound for the number of edges in such a drawing.
+* `two_layer`: a lower bound for the number of crossings in two-layer drawings. `two_layer_edges`: an upper bound for the number of edges in a two-layer drawing in which every edge is crossed only a few times.
 * `triangle_free`: a better lower bound for `k`-page drawings of graphs without triangles.
 * `complete_bipartite`: a lower bound for the `k`-page crossing number of the complete bipartite graph `K_{a,b}`. For large `a` and `b` it is `(4 k - 1) / (6 k)` times the
   number of crossings in the drawings of de Klerk, Pasechnik and Salazar (arXiv:1210.2918).
@@ -207,14 +213,30 @@ theorem one_page_degree {n : Nat} (w : Nat) (hw : w ≤ n) (D : GraphDrawing n 1
 theorem one_page_degree_sharp (w M : Nat) : ∃ D : GraphDrawing (2 * M) 1, (∀ v, D.degree v ≤ 4 * w + 1) ∧ M * (4 * w + 1) ≤ D.edges + 2 * (w * (w + 1)) ∧
     4 * D.crossings + 2 * w * (12 * (w * w) + 6 * w + 1) * (2 * M) ≤ 16 * (w * w) * D.edges + 32 * (w * w * w) * (w + 1) := sorry
 
+/-- Interval graphs: let two different vertices `u` and `v` be adjacent if and only if the intervals from `l u` to `r u` and from `l v` to `r v` have a common point. Then every drawing on one page has at least
+`e³ / (4 n²) - 3 e² / n` crossings. The ladders are interval graphs, so the constant `1 / 4` is best possible. -/
+theorem one_page_interval {n : Nat} (D : GraphDrawing n 1) (l r : Fin n → Nat) (hlr : ∀ v, l v ≤ r v) (h : ∀ u v, u ≠ v → (D.page u v ≠ none ↔ l u ≤ r v ∧ l v ≤ r u)) :
+    D.edges * D.edges * D.edges ≤ 4 * (n * n) * D.crossings + 12 * n * (D.edges * D.edges) := sorry
+
 /-- There are drawings on one page with `2 M` vertices and at least `M (4 w + 1) - 2 w (w + 1)` edges in which every edge is crossed at most `w (3 w - 2)` times. -/
 theorem outer_planar_density (w M : Nat) : ∃ D : GraphDrawing (2 * M) 1, M * (4 * w + 1) ≤ D.edges + 2 * (w * (w + 1)) ∧
     ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeCrossings u v ≤ w * (3 * w - 2) := sorry
+
+/-- An upper bound for the number of edges of outer `q`-planar graphs: if every edge is crossed at most `q` times and
+`q ≤ (20 s)²`, then there are at most `(28 s + 3) n` edges. For large `q` this is about `(7 / 5) √q n`. -/
+theorem outer_planar_edges {n q s : Nat} (hs : 1 ≤ s) (hq : q ≤ (20 * s) * (20 * s)) (D : GraphDrawing n 1)
+    (h : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeCrossings u v ≤ q) : D.edges ≤ (28 * s + 3) * n := sorry
 
 /-- If no vertex has neighbours on both sides, then a drawing on one page with `n` vertices and `e` edges has at least
 `d² e / 2 - d (d + 1) (2 d + 1) n / 12` crossings, for every `d`. This covers two-layer drawings of bipartite graphs. -/
 theorem two_layer {n : Nat} (d : Nat) (D : GraphDrawing n 1) (h : ∀ a b c, D.pos a < D.pos b → D.pos b < D.pos c → D.page a b = none ∨ D.page b c = none) :
     6 * (d * d) * D.edges ≤ 12 * D.crossings + d * (d + 1) * (2 * d + 1) * n := sorry
+
+/-- Two-layer drawings with few crossings on every edge. The first `a` vertices and the last `b` vertices are the two classes, and on the spine the first class comes before the second one.
+If every edge is crossed at most `q` times, then there are at most `√(2 q a b) + a + b + min (a, b)` edges: for `a + b + min (a, b) + r` edges we have `r² ≤ 2 q a b`. -/
+theorem two_layer_edges {a b q r : Nat} (D : GraphDrawing (a + b) 1) (h1 : ∀ u v, u.val < a → a ≤ v.val → D.pos u < D.pos v)
+    (h2 : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → u.val < a ∧ a ≤ v.val) (h3 : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeCrossings u v ≤ q)
+    (hr : D.edges = a + b + min a b + r) : r * r ≤ 2 * q * (a * b) := sorry
 
 /-- A drawing on `k` pages of a graph without triangles with `n` vertices and `e` edges has at least
 `m (m - 1) e / 2 - m (m + 1) (2 m + 1) n / 24 - k n (m + 1) m (m - 1) / 6 + k (m + 2) (m + 1) m (m - 1) / 8` crossings, for every `m` with `1 ≤ m ≤ (n - 1) / 2`. -/
@@ -275,5 +297,46 @@ theorem sorted_drawings_three {n m : Nat} (hn : 6 < n) (hm : m = (n - 1) / 3) (D
       ∀ (l : Fin 3) (i i' j j' : Fin n), i < i' → i' < j → j < j' →
         (((i.val + j.val + t) % n = c l.val ∧ (i'.val + j'.val + t) % n = c (l.val + 1) % n) ∨ ((i.val + j.val + t) % n = c (l.val + 1) % n ∧ (i'.val + j'.val + t) % n = c l.val)) →
         (c (l.val + 1) = c l.val + m + 1 → D.page i j ≠ p l ∨ D.page i' j' ≠ p l) ∧ (c (l.val + 1) = c l.val + m → D.page i j = p l ∨ D.page i' j' = p l) := sorry
+
+/-- The optimal drawings for `2 k < n ≤ 3 k`. A drawing of `K_n` on `k ≥ 2` pages with the vertices `0, …, n - 1` in this order has the least possible number of crossings if and only if every page `p` satisfies the following.
+There is a set `T` of `n - 3` diagonals on the page `p` that do not cross each other, and every other diagonal on this page crosses exactly one diagonal on this page.
+Here a diagonal is an edge between two vertices that are not consecutive on the circle, and `C i j x y` means that the diagonals `i, j` and `x, y` cross. -/
+theorem optimal_drawings_triangulations {n k : Nat} (hk : 2 ≤ k) (h1 : 2 * k < n) (h2 : n ≤ 3 * k) (D : BookDrawing n k) (hpos : ∀ i, D.pos i = i.val)
+    (C : Fin n → Fin n → Fin n → Fin n → Prop) (hC : ∀ i j x y, C i j x y ↔ (i < x ∧ x < j ∧ j < y) ∨ (x < i ∧ i < y ∧ y < j)) :
+    IsCrossingNumber n k (crossings D) ↔ ∀ p : Fin k, ∃ T : Fin n → Fin n → Bool,
+      (∀ i j, T i j = true → i.val + 2 ≤ j.val ∧ j.val + 2 ≤ i.val + n ∧ D.page i j = p) ∧
+      (sumFin n fun i => sumFin n fun j => if T i j = true then 1 else 0) = n - 3 ∧
+      (∀ i j x y, T i j = true → T x y = true → ¬ C i j x y) ∧
+      ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D.page i j = p → T i j = false →
+        ∃ x y, C i j x y ∧ D.page x y = p ∧ ∀ x' y', C i j x' y' → D.page x' y' = p → x' = x ∧ y' = y := sorry
+
+/-- Three pages and `n ≥ 10` vertices, where `3` does not divide `n`. With `m = ⌊(n - 1) / 3⌋` and `a = 3 * 2 ^ ((n - 1) / 2)` for odd `n` and `a = 17 * 2 ^ ((n - 6) / 2)` for even `n`, let `N = a - (2 m + 13) 2 ^ (m - 2)` if `n = 3 m + 1` and `N = a - (5 m + 17) 2 ^ (m - 2)` if `n = 3 m + 2`.
+Then there are exactly `n N` drawings of `K_n` with the vertices `0, …, n - 1` in this order and with the least possible number of crossings.
+Here `S D D'` means that `D` and `D'` are the same drawing up to a permutation of the pages, if edges between consecutive vertices on the circle are not considered. -/
+theorem optimal_drawings_three_pages_count {n m N : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
+    (hN : N + (if n % 3 = 1 then 2 * m + 13 else 5 * m + 17) * 2 ^ (m - 2) = if n % 2 = 1 then 3 * 2 ^ ((n - 1) / 2) else 17 * 2 ^ ((n - 6) / 2))
+    (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
+    (hS : ∀ D D', S D D' ↔ ∃ π : Fin 3 → Fin 3, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j)) :
+    ∃ f : Fin (n * N) → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
+      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, S (f a) D := sorry
+
+/-- The same as `optimal_drawings_three_pages_count`, but now the drawings are also counted only once if they differ by a rotation or a reflection of the circle: Here `S D D'` means that a rotation or a reflection of the vertices `0, …, n - 1` and a permutation of the pages map `D` to `D'`, if edges between consecutive vertices on the circle are not considered.
+The number of the drawings is `(N + N') / 2`, where `N` is the number in `optimal_drawings_three_pages_count`. If `n` is odd, then `N' = 2 ^ ⌊(m - 1) / 2⌋`. If `n` is even, then `N' = (3 * 2 ^ ⌊n / 4⌋ + 4 * 2 ^ ⌊(n - 2) / 4⌋ - c * 2 ^ ⌊m / 2⌋) / 2`, where `c = 8` if `n = 3 m + 1` and `c = 7` if `n = 3 m + 2`. -/
+theorem optimal_drawings_three_pages_count_symmetry {n m N N' M : Nat} (hn : 10 ≤ n) (hd : ¬ 3 ∣ n) (hm : m = (n - 1) / 3)
+    (hN : N + (if n % 3 = 1 then 2 * m + 13 else 5 * m + 17) * 2 ^ (m - 2) = if n % 2 = 1 then 3 * 2 ^ ((n - 1) / 2) else 17 * 2 ^ ((n - 6) / 2))
+    (hN' : if n % 2 = 1 then N' = 2 ^ ((m - 1) / 2) else 2 * N' + (if n % 3 = 1 then 8 else 7) * 2 ^ (m / 2) = 3 * 2 ^ (n / 4) + 4 * 2 ^ ((n - 2) / 4))
+    (hM : 2 * M = N + N') (S : BookDrawing n 3 → BookDrawing n 3 → Prop)
+    (hS : ∀ D D', S D D' ↔ ∃ (σ : Fin n → Fin n) (π : Fin 3 → Fin 3), ((∃ s, ∀ i, (σ i).val = (i.val + s) % n) ∨ (∃ s, ∀ i, ((σ i).val + i.val) % n = s)) ∧
+      (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page (σ i) (σ j) = π (D.page i j)) :
+    ∃ f : Fin M → BookDrawing n 3, (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n 3 (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
+      ∀ D : BookDrawing n 3, (∀ i, D.pos i = i.val) → IsCrossingNumber n 3 (crossings D) → ∃ a, S (f a) D := sorry
+
+/-- For every `k ≥ 3` there is a number `C` such that the following holds for all `n > 2 k`. Let `r` be the distance from `n` to the nearest multiple of `k`, and let `N` be the number of drawings of `K_n` on `k` pages with the vertices `0, …, n - 1` in this order and with the least possible number of crossings.
+Then `n ^ 2 * 2 ^ (r n) ≤ C * N ^ 2` and `N ^ 2 ≤ C * (n ^ 2 * 2 ^ (r n))`. So `N` is `n * 2 ^ (r n / 2)` up to a factor that is bounded in terms of `k`.
+Here `S D D'` means that `D` and `D'` are the same drawing up to a permutation of the pages, if edges between consecutive vertices on the circle are not considered, and such drawings are counted only once. -/
+theorem optimal_drawings_growth {k : Nat} (hk : 3 ≤ k) : ∃ C : Nat, ∀ n r : Nat, 2 * k < n → r = min (n % k) (k - n % k) →
+    ∀ S : BookDrawing n k → BookDrawing n k → Prop, (∀ D D', S D D' ↔ ∃ π : Fin k → Fin k, (∀ p q, π p = π q → p = q) ∧ ∀ i j, i.val + 2 ≤ j.val → j.val + 2 ≤ i.val + n → D'.page i j = π (D.page i j)) →
+    ∃ (N : Nat) (f : Fin N → BookDrawing n k), (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n k (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
+      (∀ D : BookDrawing n k, (∀ i, D.pos i = i.val) → IsCrossingNumber n k (crossings D) → ∃ a, S (f a) D) ∧ n ^ 2 * 2 ^ (r * n) ≤ C * N ^ 2 ∧ N ^ 2 ≤ C * (n ^ 2 * 2 ^ (r * n)) := sorry
 
 end KPageCrossing

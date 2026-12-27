@@ -21,13 +21,20 @@
     "KPageCrossing.one_page_midrange",
     "KPageCrossing.one_page_degree",
     "KPageCrossing.one_page_degree_sharp",
+    "KPageCrossing.one_page_interval",
     "KPageCrossing.outer_planar_density",
+    "KPageCrossing.outer_planar_edges",
     "KPageCrossing.two_layer",
+    "KPageCrossing.two_layer_edges",
     "KPageCrossing.triangle_free",
     "KPageCrossing.complete_bipartite",
     "KPageCrossing.sorted_drawings",
     "KPageCrossing.optimal_drawings_moves",
-    "KPageCrossing.sorted_drawings_three"
+    "KPageCrossing.sorted_drawings_three",
+    "KPageCrossing.optimal_drawings_triangulations",
+    "KPageCrossing.optimal_drawings_three_pages_count",
+    "KPageCrossing.optimal_drawings_three_pages_count_symmetry",
+    "KPageCrossing.optimal_drawings_growth"
   ],
   "permitted_axioms": [
     "propext",

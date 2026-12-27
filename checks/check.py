@@ -109,7 +109,7 @@ def degrees(edges, n):
 
 
 def degree_bound(n, e, w):
-    """right-hand side of Theorem 6"""
+    """right-hand side of Theorem 6(a)"""
     return 4 * w * w * e - Fraction(w * (12 * w * w + 6 * w + 1) * n, 2) + Fraction(w * (w + 1) * (2 * w + 1) ** 2, 4)
 
 
@@ -205,6 +205,72 @@ def distribute(G, n, k):
     return pages
 
 
+def two_layer(h):
+    """a two-layer drawing with the 0/1 matrix h: the bound in Proposition 8(b), and the main step of its proof for both classes"""
+    a, b = len(h), len(h[0])
+    E = [(i, j) for i in range(a) for j in range(b) if h[i][j]]
+    q = max((sum((x - i) * (y - j) < 0 for x, y in E) for i, j in E), default=0)
+    r = len(E) - a - b - min(a, b)
+    assert r <= 0 or r * r <= 2 * q * a * b
+    for g in (h, list(zip(*h))):
+        deg = [sum(column) for column in zip(*g)]
+        for row in g:
+            neighbours = [j for j, x in enumerate(row) if x]
+            assert sum(deg[j] - 1 for j in neighbours[1:-1]) <= 2 * q
+    return q, len(E)
+
+
+def interval_steps(d):
+    """Section 5.5 for the numbers d = [d_1, ..., d_n] of earlier neighbours: twice the sum of the numbers (20), and Step 3 with exact integrals"""
+    n, e = len(d), sum(d)
+    total, integral, area = 0, 0, 0
+    for i in range(n):
+        summand = sum(d[i - s] * plus(d[i] - 1 - s) for s in range(1, d[i] + 1))
+        x, part = d[i] - 3, 0                                    # p rises from x to x + 1 on the interval that belongs to i
+        if x >= 0:
+            part = Fraction(x * x, 2) + Fraction(x, 3) + Fraction(1, 12)
+            for r in range(1, x + 1):
+                y, z = d[i - r] - 3, x - r
+                if y >= 0:
+                    part += y * z + Fraction(y + z, 2) + Fraction(1, 3)
+            area += x + Fraction(1, 2)
+        assert part <= Fraction(plus(d[i] - 2) ** 2, 2) + sum(plus(d[i - r] - 2) * plus(d[i] - 2 - r) for r in range(1, d[i] + 1)) <= summand
+        total, integral = total + summand, integral + part
+    assert 2 * n * n * integral >= area ** 3 and area >= e - Fraction(5 * n, 2)
+    if e:
+        assert 8 * n * n * Fraction(total, 2) >= 2 * e ** 3 - 15 * e * e * n
+    return total
+
+
+def interval_graphs():
+    """Theorem 6(b) and the steps of its proof"""
+    for M, w in [(5, 1), (7, 2), (9, 4)]:                        # ladders are interval graphs
+        rung = [min(a, 2 * M + 1 - a) for a in range(1, 2 * M + 1)]
+        assert ladder(M, w) == {(a, b) for a, b in itertools.combinations(range(1, 2 * M + 1), 2) if max(rung[a - 1], rung[b - 1]) <= min(rung[a - 1], rung[b - 1]) + w}
+    for _ in range(300):
+        n = random.randint(3, 15)
+        left = sorted(random.randint(0, 30) for _ in range(n))
+        right = [x + random.randint(0, random.choice([3, 8, 20, 40])) for x in left]
+        G = [(h, i) for i in range(n) for h in range(i) if right[h] >= left[i]]
+        d = [sum(j == i for _, j in G) for i in range(n)]
+        place = random.sample(range(n), n)
+        drawn = [tuple(sorted((place[a], place[b]))) for a, b in G]
+        last = [0] * n
+        for (f, u), (g, v) in itertools.combinations(zip(drawn, G), 2):
+            if crosses(f, g):
+                last[max(u + v)] += 1
+        for i in range(n):                                       # Step 1
+            assert 2 * last[i] >= sum(d[i - s] * plus(d[i] - 1 - s) for s in range(1, d[i] + 1))
+        interval_steps(d)
+        assert 4 * n * n * sum(last) >= len(G) ** 3 - 12 * n * len(G) ** 2
+    for _ in range(1500):                                        # Steps 2 and 3 for longer sequences
+        d, top, q = [0], random.choice([3, 6, 12, 25]), random.random()
+        while len(d) < 60:
+            d.append(min(d[-1] + 1, top) if random.random() < q else random.randint(0, d[-1] + 1))
+        interval_steps(d[:random.randint(1, 60)])
+    print("Theorem 6(b): 300 random drawings of interval graphs and 1500 sequences, all steps of the proof hold")
+
+
 def main():
     random.seed(2026)
     start = time.time()
@@ -281,7 +347,7 @@ def main():
                 assert e >= 4 * w * M and 4 * n * n * cr <= e ** 3
             assert max(degrees(G, n)) <= 4 * w + 1
             assert degree_bound(n, e, w) <= cr <= degree_bound(n, e, w) + 8 * w ** 3 * (w + 1)
-    print("Section 5, ladders with w <= 6: number of edges, degrees, crossings and distance to Theorem 6, no error")
+    print("Section 5, ladders with w <= 6: number of edges, degrees, crossings and distance to Theorem 6(a), no error")
     G = {(a, b) for a, b in ladder(8, 2) if 1 < b - a < 15}       # the remark on Abrego and Fernandez-Merchant (2019)
     n, e, r = 16, len(G), 7
     assert e == 44 and r == -(-2 * (e + 1) // (n - 2)) and crossings(G, n) == 125
@@ -307,7 +373,7 @@ def main():
             for y in range(20):
                 T = plus(x + y - d) ** 2 - plus(x - d) ** 2 - plus(y - d) ** 2
                 assert 2 * x * y >= T >= 0 and 2 * x * y >= d * d - plus(d - x) ** 2 - plus(d - y) ** 2 + T
-    for _ in range(3000):                                        # Theorem 6
+    for _ in range(3000):                                        # Theorem 6(a)
         w = random.randint(1, 4)
         n = random.randint(w, 30)
         pairs = list(itertools.combinations(range(1, n + 1), 2))
@@ -322,13 +388,27 @@ def main():
                 deg[a] += 1
                 deg[b] += 1
         assert crossings_fast(G, n) >= degree_bound(n, len(G), w)
-    print("Theorem 6, random graphs with maximum degree 4w + 1: 3000 graphs, no error")
+    print("Theorem 6(a), random graphs with maximum degree 4w + 1: 3000 graphs, no error")
+    interval_graphs()
     for _ in range(3000):                                        # Proposition 8
         n, q = random.randint(2, 24), random.random()
         side = [random.random() < 0.5 for _ in range(n + 1)] if random.random() < 0.5 else [a <= n // 2 for a in range(n + 1)]
         G = {(a, b) for a, b in itertools.combinations(range(1, n + 1), 2) if side[a] and not side[b] and random.random() < q}
         assert all(12 * crossings_fast(G, n) >= 6 * d * d * len(G) - d * (d + 1) * (2 * d + 1) * n for d in range(n + 1))
-    print("Proposition 8, random graphs without vertices that have neighbours on both sides: 3000 graphs, no error")
+    print("Proposition 8(a), random graphs without vertices that have neighbours on both sides: 3000 graphs, no error")
+    count = 0
+    for a, b in [(1, 1), (1, 4), (2, 2), (2, 3), (2, 4), (2, 5), (3, 3), (3, 4), (3, 5), (4, 4)]:
+        for bits in range(1 << a * b):
+            two_layer([[bits >> i * b + j & 1 for j in range(b)] for i in range(a)])
+            count += 1
+    for _ in range(3000):
+        a, b, p, s = random.randint(2, 9), random.randint(2, 9), random.random(), random.randint(1, 9)
+        two_layer([[int(random.random() < p and abs(i * b - j * a) <= s * max(a, b)) for j in range(b)] for i in range(a)])
+    for s in range(1, 7):
+        for M in (3 * s, 20):
+            q, e = two_layer([[int(abs(i - j) <= s) for j in range(M)] for i in range(M)])
+            assert q <= s * (2 * s - 1) and e == (2 * s + 1) * M - s * (s + 1)
+    print(f"Proposition 8(b): all {count} two-layer drawings with small classes, 3000 random ones and ladder-like graphs, no error")
 
     check_hyperbola()                                            # Theorem 5
     assert 400 * 87 ** 3 >= 23 * 27 * 651 ** 2

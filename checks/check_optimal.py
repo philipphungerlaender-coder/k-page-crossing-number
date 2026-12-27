@@ -366,11 +366,77 @@ def three_classes(n):
 
 
 def number_three_pages(n):
-    """the conjectured number of drawings on three pages for fixed vertices"""
+    """the number of drawings on three pages for fixed vertices, by the theorem"""
+    m = (n - 1) // 3
+    a = 3 * 2 ** ((n - 1) // 2) if n % 2 else 17 * 2 ** ((n - 6) // 2)
+    return n * (a - (2 * m + 13 if n % 3 == 1 else 5 * m + 17) * 2 ** m // 4)
+
+
+def three_sets(n, c):
+    """the triples (X, Y, W) in the proof of the theorem on the number of drawings on three pages, as sets of lengths"""
     m, s = (n - 1) // 3, n - 3 * ((n - 1) // 3)
-    if s == 1:
-        return n * ((3 * 2 ** (3 * m // 2) if m % 2 == 0 else 17 * 2 ** ((3 * m - 5) // 2)) - (2 * m + 13) * 2 ** m // 4)
-    return n * ((17 * 2 ** ((3 * m - 4) // 2) if m % 2 == 0 else 6 * 2 ** ((3 * m - 1) // 2)) - (5 * m + 17) * 2 ** m // 4)
+    d = m + s - 1                                                                                  # delta
+    lengths, others = [range(2 + e % 2, n - 1, 2) for e in (c, c + d)]                             # the lengths in class c and in the classes c - d and c + d
+    meet = lambda x, y, d: abs(x - y) < d < x + y < 2 * n - d
+    subsets = lambda C: [frozenset(S) for r in range(len(C) + 1) for S in itertools.combinations(C, r)]
+    for Y in subsets(others)[1:]:
+        for W in subsets(others):
+            if not any(meet(y, w, 2 * d) for y in Y for w in W):
+                no, yes = [{x for x in lengths if any(meet(x, y, d) for y in S)} for S in (Y, W)]
+                if not no & yes:
+                    for S in subsets([x for x in lengths if x not in no | yes]):
+                        yield S | yes, Y, W
+
+
+def three_page_drawings(n):
+    """all optimal drawings on three pages for n >= 10, where 3 does not divide n, as in the proof of the theorem on their number, for fixed vertices"""
+    m, s = (n - 1) // 3, n - 3 * ((n - 1) // 3)
+    d, D = m + s - 1, diagonals(n)
+    bit, found, others = {f: 1 << i for i, f in enumerate(D)}, [], []
+    A, B, C = range(3)
+    for c0 in range(n):
+        for X, Y, W in three_sets(n, c0):
+            page = {}
+            for e in range(c0 - d, c0 - d + n):
+                for l in range(2 + e % 2, n - 1, 2):
+                    if e == c0 - d:
+                        p = (C if l in W else A) if s == 1 else (A if l in Y else C)
+                    elif e == c0 + d:
+                        p = (C if l in Y else B) if s == 1 else (B if l in W else C)
+                    else:
+                        p = A if e < c0 or (e == c0 and l in X) else B if e < c0 + d else C
+                    page[tuple(sorted(((e - l) // 2 % n, (e + l) // 2 % n)))] = p
+            assert len(page) == len(D)
+            found.append(tuple(sorted(sum(bit[f] for f in D if page[f] == p) for p in range(3))))
+            on = lambda a, b: page[tuple(sorted((a % n, b % n)))]
+            degree = lambda v: Counter(on(v, v + l) for l in range(2, n - 1))
+            for v in range(n):
+                # can we move {v - 1, v + 1} to the page H of none of the two next longer diagonals?
+                deg, Q = degree(v), on(v - 1, v + 1)
+                possible = [H for H in range(3) if H != Q and H not in (on(v - 2, v + 1), on(v - 1, v + 2)) and deg[H] == deg[Q]]
+                # the integer c with 2 v = c + m + y and 0 <= y < n; for c = c0 + n the lengths l become n - l
+                y = (2 * v - c0 - m) % (2 * n)
+                y, X1, Y1, W1 = (y, X, Y, W) if y < n else (y - n, *({n - l for l in S} for S in (X, Y, W)))
+                good = s == 1 and 2 <= y <= m + 1 and y in Y1 and (2 * m + y in W1 if y <= m - 1 else m + y in X1)
+                assert possible == ([B if m + y in X1 else A] if good else [])
+                if not good:
+                    continue
+                H = possible[0]
+                assert sorted(deg.values()) == [m - 1, m - 1, m] and max(Y1) == y
+                assert min(W1) == 2 * m + y if y <= m - 1 else not W1 and min(X1) == m + y
+                others.append((v, y, tuple(sorted(sum(bit[f] for f in D if (H if f == tuple(sorted(((v - 1) % n, (v + 1) % n))) else page[f]) == p) for p in range(3)))))
+                f = tuple(sorted(((v - 1) % n, (v + 1) % n)))
+                page[f] = H
+                for w in (v - 1, v + 1):                                                           # then {w - 1, w + 1} cannot be moved
+                    e = degree(w)
+                    assert any(e[p] <= m - 2 for p in range(3) if p != H)
+                page[f] = Q
+    assert len(found) == len(set(found)) == number_three_pages(n) - (n * m * 2 ** (m - 2) if s == 1 else 0)
+    assert n > 14 or set(found) == three_classes(n)
+    assert Counter((v, y) for v, y, _ in others) == {(v, y): 2 ** (m - 2) for v in range(n) for y in range(2, m + 2) if s == 1}
+    result = set(found) | {G for _, _, G in others}
+    assert len(result) == len(found) + len(others) == number_three_pages(n)
+    return result
 
 
 def count_drawings():
@@ -394,10 +460,11 @@ def count_drawings():
                 assert (all_moves == drawings) == ((n, k) != (9, 4))
             if k == 3 and n % 3:
                 assert len(drawings) == number_three_pages(n)
+                assert n < 10 or drawings == three_page_drawings(n)                                # the theorem on the number of drawings on three pages
         print(f"k = {k}: optimal drawings up to symmetry:", ", ".join(f"{v} for n = {n}" for n, v in numbers.items()))
     print("k = 2 and n = 5, 7, 9, 11, 13: these are exactly the drawings in the theorem on two pages")
     print("k = 2 and k = 3: these are exactly the drawings in the theorem on three and more pages; for k = 4 and n = 9 there are more")
-    print("k = 3 and n = 7, 8, 10, 11, 13, 14: the formula in the question on three pages gives the number of drawings for fixed vertices")
+    print("k = 3 and n = 7, 8, 10, 11, 13, 14: the formula in the theorem on three pages gives the number of drawings for fixed vertices")
 
 
 def two_pages():
@@ -568,6 +635,228 @@ def more_pages():
     print("four pages: there is a sorted optimal drawing of K_14 in which five classes are divided between two pages")
 
 
+def three_pages():
+    """the steps of the proof of the theorem on the number of drawings on three pages"""
+    for n in range(10, 63):
+        if n % 3 == 0:
+            continue
+        m, s = (n - 1) // 3, n - 3 * ((n - 1) // 3)
+        d, total, sums = m + s - 1, 0, [0, 0]                                                      # d is the number delta
+        meet = lambda x, y, d: abs(x - y) < d < x + y < 2 * n - d
+        for c in (0, 1):
+            L = [list(range(2 + e % 2, n - 1, 2)) for e in (c, c + d)]                             # the lengths in class c and in the classes c - d and c + d
+            if n <= 26:
+                diagonal = lambda e, l: tuple(sorted(((e - l) // 2 % n, (e + l) // 2 % n)))
+                cr = lambda e, x, f, y: crosses(diagonal(e, x), diagonal(f, y))
+                assert all(cr(c, x, e, y) == meet(x, y, d) for x in L[0] for y in L[1] for e in (c - d, c + d))
+                assert all(abs(y - w) >= 2 * d or cr(c - d, y, c + d, w) or any(cr(c, x, c - d, y) and cr(c, x, c + d, w) for x in L[0]) for y in L[1] for w in L[1])
+            low, high, middle = [[l for l in M if l <= d] for M in L], [[l for l in M[::-1] if l >= n - d] for M in L], [[l for l in M if d < l < n - d] for M in L]
+            a, b = len(low[0]), len(high[0])
+            assert (a, b) == (len(low[1]), len(high[1])) and a + b == d - 1
+            assert all(meet(x, y, d) for x in middle[0] for y in middle[1]) and all(meet(x, y, 2 * d) for x in middle[1] for y in middle[1])
+            t = {}
+            for p in (0, 1):                                                                       # p = 0: the numbers t_ij, p = 1: the numbers t'_ij
+                for i, y in enumerate(low[1 - p], 1):
+                    assert [x for x in low[p] + high[p] if meet(x, y, d)] == low[p][a - i:]
+                for j, y in enumerate(high[1 - p], 1):
+                    assert [x for x in low[p] + high[p] if meet(x, y, d)] == high[p][b - j:]
+                for i in range(a + 1):
+                    for j in range(b + 1):
+                        t[p, i, j] = sum(not (i and meet(x, low[1 - p][i - 1], d)) and not (j and meet(x, high[1 - p][j - 1], d)) for x in middle[p])
+                        mu, nu = i and i - (low[1 - p][0] == 2), j and j - (high[1 - p][0] == n - 2)
+                        assert t[p, i, j] == max(0, t[p, 0, 0] - mu - nu)
+            pairs = [(i, j) for i in range(a + 1) for j in range(b + 1)]
+            first = sum((1 + (i == 0)) * (1 + (j == 0)) * (2 ** t[0, i, j] + 2 ** t[1, i, j] - 1) for i, j in pairs)
+            other = 2 * sum(2 ** t[0, i, j] for i, j in pairs if i and j and t[0, i, j]) - 4 * 2 ** t[0, 0, 0]
+            S, h, sums = first + other, d // 2, [sums[0] + first, sums[1] + other]
+            if c == 0:                                                                             # the numbers for even c in the proof
+                assert (d, a, b, t[0, 0, 0], t[1, 0, 0]) == ((2 * h, h, h - 1, h + 1 - s, h + 1 - s) if n % 2 else (2 * h + 1, h, h, h + 2 - s, h + 1 - s))
+            number = S * 2 ** d // 8
+            assert n > 17 or number == sum(1 for _ in three_sets(n, c))
+            total += number
+        table = {(1, 1): (24, 8, 22, 4, 4), (1, 2): (12, 6, 12, 4, 0), (0, 1): (34, 8, 26, 4, 6), (0, 2): (17, 6, 15, 4, 2)}[n % 2, s]
+        assert sums == [2 * (table[0] * 2 ** h - table[1] * h - table[2]), 2 * (-table[3] * h - table[4])]
+        assert n * total == 2 * (number_three_pages(n) - (n * m * 2 ** (m - 2) if s == 1 else 0))  # the average for c = 0 and c = 1
+    for n in (16, 17):
+        three_page_drawings(n)
+    print("three pages: the steps in the proof of the number of drawings hold (n <= 17), and the formulas agree for n <= 62")
+
+
+def three_pages_symmetry():
+    """the number of drawings on three pages up to equivalence, and the steps of the proof"""
+    def numbers(n):                                                                                # the numbers N and N' in the theorem
+        m, s = (n - 1) // 3, n - 3 * ((n - 1) // 3)
+        N = number_three_pages(n) // n
+        M = 2 ** ((m - 1) // 2) * 2 if n % 2 else 3 * 2 ** (n // 4) + 4 * 2 ** ((n - 2) // 4) - (9 - s) * 2 ** (m // 2)
+        assert M > 0 and M % 2 == 0 and (N + M // 2) % 2 == 0
+        return m, s, N, M // 2
+    expected = {7: 4, 8: 5, 10: 18, 11: 17, 13: 55, 14: 69, 16: 192, 17: 218}
+    assert all((N + N1) // 2 == expected[n] for n in expected for _, _, N, N1 in [numbers(n)])
+    # all rotations and reflections for all drawings
+    for n in (10, 11, 13, 14):
+        D, drawings, ordered = diagonals(n), three_page_drawings(n), three_classes(n)
+        index, total = {f: i for i, f in enumerate(D)}, 0
+        for reflection, r in itertools.product((0, 1), range(n)):
+            if reflection or r:
+                image = [1 << index[tuple(sorted(((r - a if reflection else a + r) % n, (r - b if reflection else b + r) % n)))] for a, b in D]
+                for d in drawings:
+                    if tuple(sorted(sum(x for i, x in enumerate(image) if G >> i & 1) for G in d)) == d:
+                        assert d in ordered and (r % 2 or n % 2 if reflection else 2 * r == n)     # only sorted drawings, half turns, and odd r for even n
+                        total += 1
+        assert total == n * numbers(n)[3] and number_of_classes(D, drawings, n) == expected[n]
+    # the numbers of pairs for a class c
+    for n in range(10, 63):
+        if n % 3 == 0:
+            continue
+        m, s, N, N1 = numbers(n)
+        d, turned, reflected = m + s - 1, 0, 0                                                     # d is the number delta
+        h, low = d // 2, {l for l in range(2, n - 1) if 2 * l <= d or 2 * l >= 2 * n - d}
+        meet = lambda x, y: abs(x - y) < d < x + y < 2 * n - d
+        assert low == {l for l in range(2, n - 1) if not meet(l, l)} and not any(meet(x, y) for x in low for y in low)
+        for c in (0, 1):
+            L = [range(2 + e % 2, n - 1, 2) for e in (c, c + d)]                                   # the lengths in class c and in the class of Y
+            sets = list(three_sets(n, c)) if n <= 17 else []
+            if n % 2:
+                assert len(low & set(L[0])) == h - 1
+                reflected += 2 ** (h - 1)
+                if sets:                                                                           # no divided class, or X and Y with the same lengths
+                    pairs = [(X, Y) for X, Y, W in sets if not W and (X == Y or (not X and set(Y) == set(L[1])))]
+                    assert len(pairs) == 2 ** (h - 1) and all(l in low for X, _ in pairs for l in X)
+                continue
+            assert all(any(meet(p, q) for p in (x, n - x) for q in (y, n - y)) == (x + y > d and abs(x - y) < d) for x in L[0] for y in L[1] if 2 * x <= n and 2 * y <= n)
+            t = [sum(d < l and 2 * l <= n for l in M) for M in L]
+            assert t == [(n // 4 if e % 2 == 0 else (n - 2) // 4) - h for e in (c, c + 1)] and all(sum(l <= d for l in M) == h for M in L)
+            T = [[t[p]] + [max(0, t[p] - i + (c + p) % 2) for i in range(1, h + 1)] for p in (0, 1)]
+            half = 2 ** (h - 1) * (sum((1 + (i == 0)) * (2 ** T[0][i] + 2 ** T[1][i] - 1) for i in range(h + 1)) - 2 * 2 ** t[0])
+            turned += half
+            one = 2 ** ((n - 2) // 4) if (c + d - n // 2) % 2 else 0                               # one divided class
+            longest = [y for y in L[1] if y <= n // 2 - d]
+            three = 2 * sum(2 ** i * 2 ** ((n - 2) // 4 - y + 1) for i, y in enumerate(longest)) if (c - n // 2) % 2 else 0    # three divided classes
+            assert three in (0, 2 ** (n // 4) - 2 ** (h + 1))
+            reflected += one + three
+            if sets:
+                assert half == sum(all({n - l for l in S} == S for S in t) for t in sets)
+                assert one == sum(not X and not W and all((l in Y) != (n - l in Y) for l in L[1]) for X, Y, W in sets)
+                assert three == sum(len(W) > 0 and {n - l for l in Y} == W and all((l in X) != (n - l in X) for l in L[0]) for X, Y, W in sets)
+        assert n % 2 or turned == 2 * 2 ** (n // 4) + 3 * 2 ** ((n - 2) // 4) - (7 - s) * 2 ** h
+        assert turned + reflected == 2 * N1
+    print("three pages up to equivalence: the formula agrees with counting the drawings (n <= 14), and the steps in the proof hold (n <= 17, sums for n <= 62)")
+
+
+def growth(sample=30):
+    """the theorem on the growth of the number of drawings: the lower bound, the numbers for four pages and the steps of the proof of the upper bound, for some of the optimal drawings.
+    With sample = None the program checks all of them (one minute)."""
+    # the lower bound: r classes are divided at random, and the first page begins with a random class
+    rng = random.Random(25)
+    def blocks(n, k):
+        m, s = (n - 1) // k, n % k
+        r = min(s, k - s)
+        size = [m + 1, m] * r + [m + 1 if s > r else m] * (k - 2 * r)
+        assert sum(size) == n
+        block = [p for p in range(k) for _ in range(size[p])]
+        divided = {sum(size[:2 * j + 1]) - 1: 2 * j for j in range(r)}                             # the last class of every page 2 j
+        return r, block, divided
+    for n, k in [(7, 3), (11, 4), (14, 4), (15, 4), (17, 5), (18, 5), (22, 5), (21, 6), (26, 6), (33, 6)]:
+        r, block, divided = blocks(n, k)
+        assert all(sum((a + b) % n == c for a, b in diagonals(n)) >= (n - 4) / 2 for c in range(n))
+        for _ in range(5):
+            first = rng.randrange(n)
+            page = {f: block[(sum(f) - first) % n] for f in diagonals(n)}
+            for f in page:
+                if (sum(f) - first) % n in divided and rng.random() < 0.5:
+                    page[f] += 1
+            assert total_crossings(page) == Z(k, n)
+    # every drawing is obtained at most r times
+    for n, k in [(8, 3), (10, 3), (11, 4), (10, 4)]:
+        r, block, divided = blocks(n, k)
+        times = {}
+        for first in range(n):
+            parts = [[f for f in diagonals(n) if (sum(f) - first) % n == c] for c in divided]
+            for sets in itertools.product(*[range(1, 2 ** len(p) - 1) for p in parts]):
+                page = {f: block[(sum(f) - first) % n] for f in diagonals(n)}
+                for p, x in zip(parts, sets):
+                    for i, f in enumerate(p):
+                        page[f] += x >> i & 1
+                key = frozenset(frozenset(f for f in page if page[f] == p) for p in range(k))
+                times[key] = times.get(key, 0) + 1
+        assert max(times.values()) <= r and len(times) >= n / r * (2 ** ((n - 4) / 2) - 2) ** r
+    # the number of pairs of sets in the first window: a set is given by its smallest element and its changes
+    for m in range(8, 15):
+        for beta in {(3 * m + 1) // 2, 2 * m - 4}:
+            for p, q in itertools.product(range(2), repeat=2):
+                x, y = [l for l in range(3, beta - 1) if l % 2 == p], [l for l in range(3, beta - 1) if l % 2 == q]
+                fits = [sum(1 << j for j, l2 in enumerate(y) if l + l2 <= m + 1 or abs(l - l2) >= m - 2) for l in x]
+                pairs = 0
+                for w in range(1 << len(x)):
+                    left = (1 << len(y)) - 1
+                    for i, z in enumerate(fits):
+                        if w >> i & 1:
+                            left &= z
+                    pairs += 4 << bin(left).count("1")
+                    assert not w or not left or min(x[w.bit_length() - 1], y[left.bit_length() - 1]) <= m
+                assert pairs <= 6 * 2 ** (beta / 2)
+    # the upper bound
+    some = lambda L: L if sample is None or len(L) <= sample else rng.sample(L, sample)
+    numbers = {}
+    for n, k in [(9, 2), (11, 2), (13, 2), (13, 3), (14, 3), (16, 3), (13, 4), (15, 4)] + ([(15, 2), (17, 3), (17, 4)] if sample is None else []):
+        m, s = (n - 1) // k, n % k
+        drawings, D = numberings(n, k), diagonals(n)
+        windows = []
+        if m >= 4:
+            windows = [(m - 1, 3, min(2 * m - 4, n // 2))]
+            while windows[-1][2] < n // 2:
+                end = windows[-1][2]
+                windows.append((end - 1, end + 1, min(end + m - 2, n // 2)))
+        for P in some(drawings) if windows else []:
+            N = {(c, l): number(P, n, k, (c - l) // 2, (c + l) // 2) for l in range(3, n // 2 + 2) for c in range(l % 2, 7 * n, 2)}
+            for lam, alpha, beta in windows:
+                zigzag = [N[c, lam + (c + lam) % 2] for c in range(7 * n)]
+                assert zigzag == sorted(zigzag)
+                low = zigzag[2 * n] + 1
+                first = [next(c for c in range(7 * n) if zigzag[c] >= low + i) for i in range(2 * k + 3)]
+                e = [first[i + 1] - m - 1 for i in range(2 * k + 2)]
+                assert sum(first[i + 1] - first[i] == m + 1 for i in range(2 * k)) == 2 * s
+                changes = []
+                for i in range(2 * k + 2):
+                    assert first[i + 1] - first[i] in (m, m + 1)
+                    assert all((N[c, l] >= low + i) == (c > e[i]) for c, l in N if alpha <= l <= beta and c != e[i] and n <= c <= 5 * n)
+                    changes.append([l for l in range(alpha, beta - 1) if (e[i], l) in N and (N[e[i], l] >= low + i) != (N[e[i], l + 2] >= low + i)])
+                for i in range(2 * k + 1):
+                    assert not changes[i + 1] or first[i + 2] - first[i] == 2 * m + 1
+                    assert all(l + l2 <= m + 1 or abs(l - l2) >= m - 2 for l in changes[i] for l2 in changes[i + 1])
+                    if changes[i] and changes[i + 1]:                                              # both i and i + 1 are free: the first window, and t <= m
+                        t, larger = min(changes[i][-1], changes[i + 1][-1]), max(changes[i:i + 2], key=lambda x: x[-1])
+                        assert alpha == 3 and t <= m and all(l <= m + 1 - t or l >= m + t - 2 for l in larger)
+        every = moves(n, k, {pages_of(P, n, k) for P in drawings})
+        numbers[n, k] = len(every)
+        # the diagonals {v - 1, v + 1} that do not lie on the page of {v - 2, v + 1}
+        if m < 4:
+            continue
+        for d in some(sorted(every)):
+            page = {f: next(p for p in range(k) if d[p] >> i & 1) for i, f in enumerate(D)}
+            pg = lambda a, b: page[tuple(sorted((a % n, b % n)))]
+            Q = {(0, 3): 0}                                                                        # numbers of the long diagonals: count the changes of the page
+            for a in range(3 * n):
+                if a:
+                    Q[a, a + 3] = Q[a - 1, a + 2] + (pg(a, a + 3) != pg(a - 1, a + 2))
+                for b in range(a + 4, a + n - 2):
+                    Q[a, b] = Q[a, b - 1] + (pg(a, b) != pg(a, b - 1))
+            special = []                                                                           # vertices with exactly m - 1 long diagonals with the same number
+            for v in range(n, 2 * n):
+                at = [Q[v, t] for t in range(v + 3, v + n - 2)]
+                special += [(v, v + 3 + at.index(j), j) for j in set(at) if at.count(j) == m - 1]
+                p = pg(v - 1, v + 1)
+                if p != pg(v - 2, v + 1) and Q[v - 2, v + 1] == Q[v - 1, v + 2]:
+                    assert any(v == v2 and pg(v, w) == p for v2, w, _ in special)
+            for (v, w, i), (v2, w2, j) in itertools.combinations(special, 2):
+                if i == j and v < v2 and abs((w - v) - (w2 - v2)) <= m - 4:
+                    assert w2 <= w and 1 <= v2 + w2 - v - w <= 2
+    assert (numbers[13, 4], numbers[15, 4]) == (3367, 4530)
+    assert all(N == (n * (3 * ((n - 1) // 2) - 4) * 2 ** ((n - 1) // 2 - 3) if k == 2 else number_three_pages(n)) for (n, k), N in numbers.items() if k < 4)
+    assert all(n ** 2 * 2 ** (min(n % k, k - n % k) * n) <= 4 * N ** 2 <= 36 * n ** 2 * 2 ** (min(n % k, k - n % k) * n) for (n, k), N in numbers.items() if k > 2)
+    print("k pages: r classes can be divided at the same time, and the steps of the proof of the upper bound hold for", "all" if sample is None else "some of the", "optimal drawings for k = 2, 3, 4 and small n; for four pages there are", ", ".join(f"{numbers[n, 4]} (n = {n})" for n in (13, 15)), "drawings")
+
+
 def uniqueness():
     """the steps of the proof of Theorem 16(a)"""
     for k in range(3, 8):
@@ -602,6 +891,39 @@ def divided_class():
     print(f"standard drawings for k <= 6 and n <= 21, and {count} drawings with a divided class: Z_k(n) crossings")
 
 
+def triangulations(i, j, n):
+    """all triangulations of the polygon with the corners i, ..., j, as sets of diagonals of the n-gon"""
+    if j - i < 2:
+        return [frozenset()]
+    sides = lambda *edges: frozenset(e for e in edges if 2 <= e[1] - e[0] <= n - 2)
+    return [S | T | sides((i, c), (c, j)) for c in range(i + 1, j) for S in triangulations(i, c, n) for T in triangulations(c, j, n)]
+
+
+def few_vertices():
+    """the proposition on 2k < n <= 3k: a page has equality in Theorem 2 for m = 2 if and only if it contains a triangulation and every other diagonal crosses exactly one diagonal on the page"""
+    number = {5: 10, 6: 38, 7: 154, 8: 654, 9: 2871, 10: 12925}
+    for n in number:
+        D, equal = equality_graphs(n, 2)
+        bit, pages = {f: 1 << i for i, f in enumerate(D)}, set()
+        for T in triangulations(0, n - 1, n):
+            assert len(T) == n - 3
+            other = [f for f in D if f not in T and sum(crosses(f, g) for g in T) == 1]
+
+            def choose(i, chosen):
+                if i == len(other):
+                    pages.add(sum(bit[f] for f in T) + sum(bit[f] for f in chosen))
+                    return
+                choose(i + 1, chosen)
+                if not any(crosses(other[i], g) for g in chosen):
+                    choose(i + 1, chosen + [other[i]])
+            choose(0, [])
+        assert pages == set(equal) and len(pages) == number[n]
+        assert all(Z(k, n) == comb(n, 2) - n - k * (n - 3) for k in range(1, n) if 2 * k < n <= 3 * k)
+    for n, k, count in [(5, 2, 5), (7, 3, 49), (8, 3, 56), (9, 3, 3), (9, 4, 885)]:
+        assert len(optimal_drawings(*equality_graphs(n, 2), k)) == count
+    print("2k < n <= 3k: for n <= 10 the pages with equality in Theorem 2 for m = 2 are exactly the pages in the proposition; for k = 4 and n = 9 they give 885 drawings")
+
+
 def dense_graphs():
     """drawings of graphs with few missing edges"""
     count = 0
@@ -629,7 +951,11 @@ if __name__ == "__main__":
     count_drawings()
     two_pages()
     more_pages()
+    three_pages()
+    three_pages_symmetry()
+    growth()
     uniqueness()
     divided_class()
     dense_graphs()
+    few_vertices()
     print(f"all checks passed ({time.time() - start:.0f} seconds)")
