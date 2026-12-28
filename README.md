@@ -2,7 +2,7 @@
 
 [![Lean proofs](https://github.com/philipphungerlaender-coder/k-page-crossing-number/actions/workflows/verify.yml/badge.svg)](https://github.com/philipphungerlaender-coder/k-page-crossing-number/actions/workflows/verify.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25621739.svg)](https://doi.org/10.5281/zenodo.25621739)
 
-**Status: proved.** All theorems below have a complete proof in Lean 4. The proofs use only the three standard axioms of Lean, and `lake comparator` confirms that they show exactly the statements in [`Challenge.lean`](Challenge.lean). The remarks and the asymptotic consequences that are mentioned between the theorems of the paper are not part of the formal proof.
+**Status: proved.** All theorems below have a complete proof in Lean 4. The proofs use only the three standard axioms of Lean, and `lake comparator` confirms that they show exactly the statements in [`Challenge.lean`](Challenge.lean). The remarks, the consequences that are mentioned between the theorems of the paper, the numbers from computer searches and the comparisons with earlier work are not part of the formal proof. Section 8 of the paper contains the complete list.
 
 In a k-page drawing of a graph, all vertices lie on a line and every edge lies in one of k half-planes bounded by this line. The k-page crossing number ν_k(G), also called book crossing number, is the least number of crossings in such a drawing.
 
@@ -80,7 +80,7 @@ In P, the vertices are 1, …, n, and two vertices are adjacent if and only if t
 
 > (4w + 1)n/2 − 2w(w + 1)
 
-edges (Proposition 7(a)). For large q this is about 1.155 · √q · n, before it was √q · n. In the other direction, for every s ≥ 1 and q ≤ (20s)² an outer q-planar graph has at most (28s + 3)n edges (Proposition 7(b)). For large q this is about 1.4 · √q · n, before it was 1.414 · √q · n (Pfister, [arXiv:2505.24490](https://arxiv.org/abs/2505.24490)). But the additive term in his bound is smaller, so the new bound is better for all q ≥ 4 · 10⁶, and for smaller q only in some intervals that end at numbers of the form (20s)². For q = 8 the graphs in (a) have 9n/2 − 12 edges, more than the maximum of 13n/3 + O(1) conjectured by Ábrego et al. ([arXiv:1607.00131v3](https://arxiv.org/abs/1607.00131v3), Conjecture 14). For q = 5, Büngener, Franz, Kaufmann and Pfister had already found graphs with more edges than conjectured ([arXiv:2505.24364](https://arxiv.org/abs/2505.24364), Theorem 2).
+edges (Proposition 7(a)). For large q this is about 1.155 · √q · n, before it was √q · n. In the other direction, for every s ≥ 1 and q ≤ (20s)² an outer q-planar graph has at most (28s + 3)n edges (Proposition 7(b)). For large q this is about 1.4 · √q · n, before it was 1.414 · √q · n (Pfister, [arXiv:2505.24490](https://arxiv.org/abs/2505.24490)). But the additive term in his bound is smaller, so the new bound is better for all q ≥ 4 · 10⁶, and for smaller q only in some intervals that end at numbers of the form (20s)². For q = 8 the graphs in (a) have 9n/2 − 12 edges, more than the maximum of 13n/3 + O(1) conjectured by Ábrego et al. in version 2 of their paper on arXiv ([arXiv:1607.00131v2](https://arxiv.org/abs/1607.00131v2), Conjecture 14; version 3 does not contain this conjecture). For q = 5, Büngener, Franz, Kaufmann and Pfister had already found graphs with more edges than conjectured ([arXiv:2505.24364](https://arxiv.org/abs/2505.24364), Theorem 2).
 
 **Two layers.** For two-layer drawings of bipartite graphs the best constant is 2/3. This was proved by Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)). Their proof gives a bound that depends on the sizes of the two classes and on the degrees. In terms of n and e alone, Proposition 8(a) gives a short proof with a smaller error term: for every integer d ≥ 0 there are at least
 
@@ -96,7 +96,7 @@ edges (Proposition 8(b)), that is, at most (√(q/2) + 3/2)n. The constant √(1
 
 > ν_k(K_{a,b}) ≥ (4k − 1)/(24k³) · a²b² − ab(a + b − 1)/4.
 
-De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 8/5 for k ≥ 4 and tends to 3/2 for large k. Before, the best factor for large k was about 4. It follows from bounds for drawings in several planes: a bound of Büngener and Pfister ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)) gives 4.1, and with the constant for bipartite graphs in a recent preprint of Uyar ([doi:10.5281/zenodo.24852165](https://doi.org/10.5281/zenodo.24852165)) their proof gives 3.9. (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture. For k = 3 they are asymptotically optimal by the related work below, which also contains better lower bounds for 4 ≤ k ≤ 8.) The bound follows from an inequality for all triangle-free graphs (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
+De Klerk, Pasechnik and Salazar ([arXiv:1210.2918](https://arxiv.org/abs/1210.2918)) found drawings with at most a(a − 1)b(b − 1)/(4k²) crossings. So for a, b → ∞ these drawings are optimal up to a factor of at most 6k/(4k − 1) + o(1), where 6k/(4k − 1) is at most 8/5 for k ≥ 4 and tends to 3/2 for large k. The best factor for large k that follows from the work of other authors is about 4. One gets it from bounds for drawings in several planes: a bound of Büngener and Pfister ([doi:10.4230/LIPIcs.GD.2024.28](https://doi.org/10.4230/LIPIcs.GD.2024.28)) gives about 4.1, and with the constant for bipartite graphs in a recent preprint of Uyar ([doi:10.5281/zenodo.24852165](https://doi.org/10.5281/zenodo.24852165)) the same method gives about 3.9. (With the constant 4/27 for bipartite graphs in the first related work below one gets 27/16 in the same way, which is still larger than 3/2.) (For k = 2 the drawings are optimal by the recent proof of the Zarankiewicz conjecture. For k = 3 they are asymptotically optimal by the second related work below, which also contains better lower bounds for 4 ≤ k ≤ 8.) The bound follows from an inequality for all triangle-free graphs (Theorem 14), which also improves the constant in the crossing lemma for such graphs to 2/(3(k + 1/2)²).
 
 The paper is in [`paper/`](paper/k-page-crossing-number.pdf).
 
@@ -169,11 +169,13 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 
 ## Related work
 
+*A crossing lemma with constant 2/27*: [10.5281/zenodo.25688183](https://doi.org/10.5281/zenodo.25688183), [github.com/philipphungerlaender-coder/crossing-lemma](https://github.com/philipphungerlaender-coder/crossing-lemma)
+
 *Book crossing numbers of complete bipartite graphs*: [10.5281/zenodo.25609297](https://doi.org/10.5281/zenodo.25609297), [github.com/philipphungerlaender-coder/three-page-crossing-numbers](https://github.com/philipphungerlaender-coder/three-page-crossing-numbers)
 
 ## Use of AI
 
-This work is the result of a cooperation between the author and a large language model, Claude (Anthropic), with Claude Opus 5.6 at the effort level Max as the main model. The author chose the research direction and decided on the steps of the work. The model was used substantially in all parts, that is, for the mathematical arguments, the programs, the formal proofs, the literature search and the text. See the section "Tool and computational resource disclosure" of the paper.
+The author initiated and directed this work and is responsible for all content. The large language model Claude Opus 5.6 (Anthropic) developed most of the mathematical arguments, wrote the programs and the Lean proof, searched the literature and drafted the text. Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) checked earlier versions and drafts in separate sessions. See the section "Tool and computational resource disclosure" of the paper.
 
 ## License
 
