@@ -28,11 +28,14 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
   that depends only on `w`. For graphs that are almost regular it gives the constant `1 / 4`.
 * `one_page_interval`: for one page and interval graphs, a lower bound with the constant `1 / 4`.
 * `one_page_chordal`: among all `d`-connected chordal graphs with `n` vertices, the `d`-th power of a path has the least number of crossings on one page. It has about `d n` edges and `d³ n / 4` crossings, so the constant is `1 / 4` again.
+* `one_page_nestings`: for one page and any graph, a lower bound for the number of crossings and nestings together, with the constant `1 / 2`.
 * `outer_planar_density`: drawings on one page with many edges in which every edge is crossed only a few times. `outer_planar_edges`: an upper bound for the number of edges in such a drawing.
 * `two_layer`: a lower bound for the number of crossings in two-layer drawings. `two_layer_edges`: an upper bound for the number of edges in a two-layer drawing in which every edge is crossed only a few times.
 * `triangle_free`: a better lower bound for `k`-page drawings of graphs without triangles.
 * `complete_bipartite`: a lower bound for the `k`-page crossing number of the complete bipartite graph `K_{a,b}`. For large `a` and `b` it is `(4 k - 1) / (6 k)` times the
   number of crossings in the drawings of de Klerk, Pasechnik and Salazar (arXiv:1210.2918).
+* `complete_few_crossings_total`, `complete_few_crossings`: lower bounds for the number of pages if `K_n` is drawn such that every edge is crossed at most `q` times. For large `q` and `n / √q` the least number of pages is about `n / √(2 q)`.
+* `complete_few_nestings`: the same lower bound if the edges of `K_n` are divided into `k` sets such that every edge is nested with at most `q` edges of its own set.
 -/
 namespace KPageCrossing
 
@@ -93,6 +96,16 @@ def GraphDrawing.crossings {n k : Nat} (D : GraphDrawing n k) : Nat :=
 def GraphDrawing.edgeCrossings {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat :=
   sumFin n fun a => sumFin n fun b =>
     if (D.pos u < D.pos a ∧ D.pos a < D.pos v) ∧ (D.pos b < D.pos u ∨ D.pos v < D.pos b) ∧ D.page u v ≠ none ∧ D.page a b = D.page u v then 1 else 0
+
+/-- number of nestings: pairs of edges on the same page, one of them between the ends of the other one -/
+def GraphDrawing.nestings {n k : Nat} (D : GraphDrawing n k) : Nat :=
+  sumFin n fun a => sumFin n fun b => sumFin n fun c => sumFin n fun d =>
+    if (D.pos a < D.pos b ∧ D.pos b < D.pos c ∧ D.pos c < D.pos d) ∧ D.page a d ≠ none ∧ D.page a d = D.page b c then 1 else 0
+
+/-- number of edges on the same page that are nested with the edge between `u` and `v`, for `u` before `v` on the spine: one of the two edges lies between the ends of the other one -/
+def GraphDrawing.edgeNestings {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat :=
+  sumFin n fun a => sumFin n fun b =>
+    if ((D.pos u < D.pos a ∧ D.pos a < D.pos b ∧ D.pos b < D.pos v) ∨ (D.pos a < D.pos u ∧ D.pos v < D.pos b)) ∧ D.page u v ≠ none ∧ D.page a b = D.page u v then 1 else 0
 
 /-- number of vertices between `u` and `v` on the spine, for `u` before `v` -/
 def GraphDrawing.between {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) : Nat :=
@@ -240,6 +253,10 @@ theorem one_page_chordal {n d : Nat} (h : d < n) : ∃ P : GraphDrawing n 1, (�
     (∀ D : GraphDrawing n 1, D.Chordal → D.Connected d → P.crossings ≤ D.crossings) ∧
     (d * (d - 2) * (2 * d - 1) + 7) / 8 * (n - 2 * d) ≤ P.crossings ∧ P.crossings ≤ (d * (d - 2) * (2 * d - 1) + 7) / 8 * n := sorry
 
+/-- Every drawing on one page of a graph with `n` vertices and `e` edges has together at least `e³ / (2 n²) - 6 e² / n` crossings and nestings. -/
+theorem one_page_nestings {n : Nat} (D : GraphDrawing n 1) :
+    D.edges * D.edges * D.edges ≤ 2 * (n * n) * (D.crossings + D.nestings) + 12 * n * (D.edges * D.edges) := sorry
+
 /-- There are drawings on one page with `2 M` vertices and at least `M (4 w + 1) - 2 w (w + 1)` edges in which every edge is crossed at most `w (3 w - 2)` times. -/
 theorem outer_planar_density (w M : Nat) : ∃ D : GraphDrawing (2 * M) 1, M * (4 * w + 1) ≤ D.edges + 2 * (w * (w + 1)) ∧
     ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeCrossings u v ≤ w * (3 * w - 2) := sorry
@@ -361,4 +378,16 @@ theorem optimal_drawings_growth {k : Nat} (hk : 3 ≤ k) : ∃ C : Nat, ∀ n r 
     ∃ (N : Nat) (f : Fin N → BookDrawing n k), (∀ a, (∀ i, (f a).pos i = i.val) ∧ IsCrossingNumber n k (crossings (f a))) ∧ (∀ a b, S (f a) (f b) → a = b) ∧
       (∀ D : BookDrawing n k, (∀ i, D.pos i = i.val) → IsCrossingNumber n k (crossings D) → ∃ a, S (f a) D) ∧ n ^ 2 * 2 ^ (r * n) ≤ C * N ^ 2 ∧ N ^ 2 ≤ C * (n ^ 2 * 2 ^ (r * n)) := sorry
 
+/-- Drawings of the complete graph `K_n` on `k` pages in which every edge is crossed at most `q` times: if `c` is the `k`-page crossing number of `K_n`, then `4 c ≤ q n (n - 3)`. -/
+theorem complete_few_crossings_total {n k q c : Nat} (hk : 1 ≤ k) (hc : IsCrossingNumber n k c) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : 4 * c ≤ q * (n * (n - 3)) := sorry
+
+/-- Drawings of the complete graph `K_n` on `k` pages in which every edge is crossed at most `q` times. For all numbers `s ≥ 1` and `L` with `2 s² L ≤ n` and every fraction `r / d ≥ √(2 q)` we have
+`(s² + (s - 1)²) L² ≤ k ((r / d + 3) (L + 1) + 2 q)`. If `n` is large compared with `√q`, we can choose `s` and `L` such that this gives `k ≥ (1 - o(1)) n / (√(2 q) + 3)`. -/
+theorem complete_few_crossings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := sorry
+
+/-- The same bound for nested edges: the vertices of the complete graph `K_n` lie on a line, its edges are divided into `k` sets, and every edge is nested with at most `q` edges of its own set. -/
+theorem complete_few_nestings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeNestings u v ≤ q) : d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := sorry
 end KPageCrossing

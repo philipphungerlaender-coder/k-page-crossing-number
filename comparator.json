@@ -24,6 +24,7 @@
     "KPageCrossing.one_page_degree_sharp",
     "KPageCrossing.one_page_interval",
     "KPageCrossing.one_page_chordal",
+    "KPageCrossing.one_page_nestings",
     "KPageCrossing.outer_planar_density",
     "KPageCrossing.outer_planar_edges",
     "KPageCrossing.two_layer",
@@ -36,7 +37,10 @@
     "KPageCrossing.optimal_drawings_triangulations",
     "KPageCrossing.optimal_drawings_three_pages_count",
     "KPageCrossing.optimal_drawings_three_pages_count_symmetry",
-    "KPageCrossing.optimal_drawings_growth"
+    "KPageCrossing.optimal_drawings_growth",
+    "KPageCrossing.complete_few_crossings_total",
+    "KPageCrossing.complete_few_crossings",
+    "KPageCrossing.complete_few_nestings"
   ],
   "permitted_axioms": [
     "propext",

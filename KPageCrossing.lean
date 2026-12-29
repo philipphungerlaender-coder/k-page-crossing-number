@@ -25,3 +25,5 @@ import KPageCrossing.ThreeOrbits
 import KPageCrossing.ThreeSmall
 import KPageCrossing.Growth
 import KPageCrossing.OuterEdges
+import KPageCrossing.Nestings
+import KPageCrossing.Defective
