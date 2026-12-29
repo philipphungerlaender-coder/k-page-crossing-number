@@ -40,7 +40,11 @@
     "KPageCrossing.optimal_drawings_growth",
     "KPageCrossing.complete_few_crossings_total",
     "KPageCrossing.complete_few_crossings",
-    "KPageCrossing.complete_few_nestings"
+    "KPageCrossing.complete_few_nestings",
+    "KPageCrossing.complete_triangular",
+    "KPageCrossing.bipartite_triangular",
+    "KPageCrossing.few_nestings_edges",
+    "KPageCrossing.bipartite_strips"
   ],
   "permitted_axioms": [
     "propext",

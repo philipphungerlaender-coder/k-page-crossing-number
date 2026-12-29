@@ -212,17 +212,23 @@ def distribute(G, n, k):
 
 
 def two_layer(h):
-    """a two-layer drawing with the 0/1 matrix h: the bound in Proposition 8(b), and the main step of its proof for both classes"""
-    a, b = len(h), len(h[0])
-    E = [(i, j) for i in range(a) for j in range(b) if h[i][j]]
+    """a two-layer drawing with the 0/1 matrix h: the bound in Proposition 8(b) for many t, and the steps of its proof for both classes"""
+    E = [(i, j) for i, row in enumerate(h) for j, x in enumerate(row) if x]
     q = max((sum((x - i) * (y - j) < 0 for x, y in E) for i, j in E), default=0)
-    r = len(E) - a - b - min(a, b)
-    assert r <= 0 or r * r <= 2 * q * a * b
     for g in (h, list(zip(*h))):
-        deg = [sum(column) for column in zip(*g)]
+        a, b = len(g), len(g[0])
+        r, first = [0] * b, 0                                    # r[j] = number of edges at j that are not the first edge at their other end
         for row in g:
             neighbours = [j for j, x in enumerate(row) if x]
-            assert sum(deg[j] - 1 for j in neighbours[1:-1]) <= 2 * q
+            first += bool(neighbours)
+            for j in neighbours[1:]:
+                r[j] += 1
+        assert len(E) == first + sum(r) and r[0] == 0 and sum(x * (x - 1) for x in r) <= 2 * (a - 1) * q
+        for t in range(1, 2 * a + 3):
+            assert t * sum(r) <= (a - 1) * q + (b - 1) * (t * (t + 1) // 2)
+            assert 2 * t * len(E) <= 2 * t * a + 2 * (a - 1) * q + (b - 1) * t * (t + 1)
+        s = len(E) - a - b + 1
+        assert s <= 0 or s * s <= 2 * q * (a - 1) * (b - 1)
     return q, len(E)
 
 

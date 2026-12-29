@@ -36,6 +36,9 @@ A `k`-page book drawing of a graph places all vertices on a line (the spine) and
   number of crossings in the drawings of de Klerk, Pasechnik and Salazar (arXiv:1210.2918).
 * `complete_few_crossings_total`, `complete_few_crossings`: lower bounds for the number of pages if `K_n` is drawn such that every edge is crossed at most `q` times. For large `q` and `n / √q` the least number of pages is about `n / √(2 q)`.
 * `complete_few_nestings`: the same lower bound if the edges of `K_n` are divided into `k` sets such that every edge is nested with at most `q` edges of its own set.
+* `complete_triangular`: for `q = l (l + 1) / 2` and large `n`, at least about `n / (l + 2)` pages or sets are necessary. By drawings from the literature, which are described in the paper, this is best possible. `bipartite_triangular`: the same for `K_{m,m}` with separated classes, with `2 m / (l + 2)`.
+* `bipartite_strips`: for `K_{m,m}` with separated classes and `q = l (l + 3) / 2`, a drawing with fewer than `2 m / (l + 2)` pages for large `m`.
+* `few_nestings_edges`: an upper bound for the number of edges of any graph if its edges are divided into `k` sets such that every edge is nested with at most `q` edges of its own set.
 -/
 namespace KPageCrossing
 
@@ -272,10 +275,11 @@ theorem two_layer {n : Nat} (d : Nat) (D : GraphDrawing n 1) (h : ∀ a b c, D.p
     6 * (d * d) * D.edges ≤ 12 * D.crossings + d * (d + 1) * (2 * d + 1) * n := sorry
 
 /-- Two-layer drawings with few crossings on every edge. The first `a` vertices and the last `b` vertices are the two classes, and on the spine the first class comes before the second one.
-If every edge is crossed at most `q` times, then there are at most `√(2 q a b) + a + b + min (a, b)` edges: for `a + b + min (a, b) + r` edges we have `r² ≤ 2 q a b`. -/
-theorem two_layer_edges {a b q r : Nat} (D : GraphDrawing (a + b) 1) (h1 : ∀ u v, u.val < a → a ≤ v.val → D.pos u < D.pos v)
-    (h2 : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → u.val < a ∧ a ≤ v.val) (h3 : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeCrossings u v ≤ q)
-    (hr : D.edges = a + b + min a b + r) : r * r ≤ 2 * q * (a * b) := sorry
+If every edge is crossed at most `q` times, then there are at most `a + (a - 1) q / t + (b - 1) (t + 1) / 2` edges for every `t ≥ 1`, and also with `a` and `b` exchanged.
+For `q = l (l + 1) / 2` and `t = l + 1` this is `(l + 2) (a + b) / 2 - (l + 1)` if `a, b ≥ 1`. -/
+theorem two_layer_edges {a b q : Nat} (t : Nat) (D : GraphDrawing (a + b) 1) (h1 : ∀ u v, u.val < a → a ≤ v.val → D.pos u < D.pos v)
+    (h2 : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → u.val < a ∧ a ≤ v.val) (h3 : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeCrossings u v ≤ q) :
+    2 * t * D.edges ≤ 2 * t * a + 2 * q * (a - 1) + t * (t + 1) * (b - 1) ∧ 2 * t * D.edges ≤ 2 * t * b + 2 * q * (b - 1) + t * (t + 1) * (a - 1) := sorry
 
 /-- A drawing on `k` pages of a graph without triangles with `n` vertices and `e` edges has at least
 `m (m - 1) e / 2 - m (m + 1) (2 m + 1) n / 24 - k n (m + 1) m (m - 1) / 6 + k (m + 2) (m + 1) m (m - 1) / 8` crossings, for every `m` with `1 ≤ m ≤ (n - 1) / 2`. -/
@@ -382,12 +386,34 @@ theorem optimal_drawings_growth {k : Nat} (hk : 3 ≤ k) : ∃ C : Nat, ∀ n r 
 theorem complete_few_crossings_total {n k q c : Nat} (hk : 1 ≤ k) (hc : IsCrossingNumber n k c) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
     (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : 4 * c ≤ q * (n * (n - 3)) := sorry
 
-/-- Drawings of the complete graph `K_n` on `k` pages in which every edge is crossed at most `q` times. For all numbers `s ≥ 1` and `L` with `2 s² L ≤ n` and every fraction `r / d ≥ √(2 q)` we have
-`(s² + (s - 1)²) L² ≤ k ((r / d + 3) (L + 1) + 2 q)`. If `n` is large compared with `√q`, we can choose `s` and `L` such that this gives `k ≥ (1 - o(1)) n / (√(2 q) + 3)`. -/
-theorem complete_few_crossings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
-    (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := sorry
+/-- Drawings of the complete graph `K_n` on `k` pages in which every edge is crossed at most `q` times. For all numbers `s, t ≥ 1` and `L` with `2 s² L ≤ n` we have
+`(s² + (s - 1)²) L² ≤ k (c (L + 1) + 2 q)` with `c = (t + 3) / 2 + q / t`. If `n` is large compared with `√q`, we can choose `s` and `L` such that this gives `k ≥ (1 - o(1)) n / c`.
+For `q = l (l + 1) / 2` and `t = l + 1` we have `c = l + 2`. -/
+theorem complete_few_crossings {n k q s L : Nat} (t : Nat) (hs : 1 ≤ s) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := sorry
 
 /-- The same bound for nested edges: the vertices of the complete graph `K_n` lie on a line, its edges are divided into `k` sets, and every edge is nested with at most `q` edges of its own set. -/
-theorem complete_few_nestings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
-    (hq : ∀ u v, D.pos u < D.pos v → D.edgeNestings u v ≤ q) : d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := sorry
+theorem complete_few_nestings {n k q s L : Nat} (t : Nat) (hs : 1 ≤ s) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeNestings u v ≤ q) : 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := sorry
+
+/-- If `q` is one of the numbers `0, 1, 3, 6, 10, …`, that is, `2 q = l (l + 1)`, then at least `(1 - o(1)) n / (l + 2)` pages are necessary for a drawing of `K_n` in which every edge is crossed at most `q` times,
+and at least `(1 - o(1)) n / (l + 2)` sets are necessary if every edge is nested with at most `q` edges of its own set: for every `N` and all large `n` we have `k ≥ (1 - 1 / (N + 1)) n / (l + 2)`. -/
+theorem complete_triangular (l N : Nat) : ∃ m, ∀ (n k : Nat) (D : GraphDrawing n k), m ≤ n → (∀ u v, u ≠ v → D.page u v ≠ none) →
+    ((∀ u v, D.pos u < D.pos v → 2 * D.edgeCrossings u v ≤ l * (l + 1)) ∨ (∀ u v, D.pos u < D.pos v → 2 * D.edgeNestings u v ≤ l * (l + 1))) →
+    N * n ≤ (N + 1) * ((l + 2) * k) := sorry
+
+/-- The same for `K_{m,m}` if the vertices of one class lie before those of the other class: for every `N` and all large `m` we have `k ≥ (1 - 1 / (N + 1)) 2 m / (l + 2)`. -/
+theorem bipartite_triangular (l N : Nat) : ∃ m₀, ∀ (m k : Nat) (D : GraphDrawing (m + m) k), m₀ ≤ m → (∀ u v, u.val < m → m ≤ v.val → D.pos u < D.pos v ∧ D.page u v ≠ none) →
+    ((∀ u v, D.pos u < D.pos v → 2 * D.edgeCrossings u v ≤ l * (l + 1)) ∨ (∀ u v, D.pos u < D.pos v → 2 * D.edgeNestings u v ≤ l * (l + 1))) →
+    N * (2 * m) ≤ (N + 1) * ((l + 2) * k) := sorry
+
+/-- `K_{m,m}` if the vertices of one class lie before those of the other class: for `q = l (l + 3) / 2` with `l ≥ 1`, that is, `q = 2, 5, 9, 14, …`, there is a drawing on `k` pages
+in which every edge is crossed at most `q` times if `(2 q + 1) k > (2 l + 1) (m - 1)`. So about `(2 l + 1) m / (2 q + 1)` pages are enough, and this is less than `2 m / (l + 2)`. -/
+theorem bipartite_strips {l m k : Nat} (hl : 1 ≤ l) (hk : (2 * l + 1) * (m - 1) < (l * (l + 3) + 1) * k) :
+    ∃ D : GraphDrawing (m + m) k, (∀ u v, u.val < m → m ≤ v.val → D.pos u < D.pos v ∧ D.page u v ≠ none) ∧ ∀ u v, D.pos u < D.pos v → 2 * D.edgeCrossings u v ≤ l * (l + 3) := sorry
+
+/-- Any graph with `n ≥ 2` vertices: if the vertices lie on a line and the edges are divided into `k` sets such that every edge is nested with at most `q` edges of its own set,
+then there are at most `k (c (n - 2) + 1)` edges with `c = (t + 3) / 2 + q / t`, for every `t ≥ 1`. For `q = l (l + 1) / 2` and `t = l + 1` we have `c = l + 2`. -/
+theorem few_nestings_edges {n k q : Nat} (t : Nat) (D : GraphDrawing n k) (hq : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeNestings u v ≤ q) :
+    2 * t * D.edges ≤ k * ((t * t + 3 * t + 2 * q) * (n - 2) + 2 * t) := sorry
 end KPageCrossing

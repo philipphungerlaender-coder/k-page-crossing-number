@@ -27,3 +27,4 @@ import KPageCrossing.Growth
 import KPageCrossing.OuterEdges
 import KPageCrossing.Nestings
 import KPageCrossing.Defective
+import KPageCrossing.Strips

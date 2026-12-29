@@ -44,11 +44,21 @@ where r is the distance from n to the nearest multiple of k.
 
 **Graphs with few missing edges (Proposition 21).** Let k ≥ 2, n > k and m = ⌊(n − 1)/k⌋. If a graph with n vertices has all but t of the possible edges, then its k-page crossing number is at least Z_k(n) − t · m(m − 1)/2. This is sharp for t ≤ (n − km)(n − 2m + 1)/2.
 
-**Few crossings on every edge (Theorem 26).** How many pages are necessary for K_n if every edge may be crossed at most q times? Aichholzer et al. ([SoCG 2022](https://doi.org/10.4230/LIPIcs.SoCG.2022.6)) studied this question for q ≥ 1, in the language of geometric graphs. They showed that about n/√(2q) pages are enough and asked whether this is best possible up to lower-order terms. Bekos et al. ([arXiv:2607.19968](https://arxiv.org/abs/2607.19968)) call the number the q-defective stack number of K_n. They also define a q-defective queue number, with nested edges instead of crossing edges: the vertices lie on a line, the edges are divided into k sets, and every edge may be nested with at most q edges of its own set. Here, too, about n/√(2q) sets are enough. The theorem shows that both upper bounds are asymptotically best possible if q is large, but small compared with n². More precisely, if one of these conditions holds for k pages or sets, then
+**Few crossings on every edge (Theorem 26).** How many pages are necessary for K_n if every edge may be crossed at most q times? Aichholzer et al. ([SoCG 2022](https://doi.org/10.4230/LIPIcs.SoCG.2022.6)) studied this question for q ≥ 1, in the language of geometric graphs. For q = ℓ(ℓ + 1)/2 they showed that ⌈n/(ℓ + 2)⌉ pages are enough, and they asked whether this is best possible up to lower-order terms. Bekos et al. ([arXiv:2607.19968](https://arxiv.org/abs/2607.19968)) call the number the q-defective stack number of K_n. They also define a q-defective queue number, with nested edges instead of crossing edges: the vertices lie on a line, the edges are divided into k sets, and every edge may be nested with at most q edges of its own set. Here ⌈(n − 1)/(ℓ + 2)⌉ sets are enough. The theorem shows that both upper bounds are asymptotically best possible: for every fixed ℓ ≥ 0, the smallest possible k is
 
-> (s² + (s − 1)²)L² ≤ k((√(2q) + 3)(L + 1) + 2q) for all positive integers s and L with 2s²L ≤ n.
+> (1/(ℓ + 2) + o(1)) · n for q = ℓ(ℓ + 1)/2, that is, for q = 0, 1, 3, 6, 10, …
 
-With suitable s and L, this gives k ≥ (1 − o(1)) · n/(√(2q) + 3) if n → ∞ and q/n² → 0. Before, a theorem of Pfister ([arXiv:2505.24490](https://arxiv.org/abs/2505.24490), Theorem 10) gave about half of the upper bound for pages, and for nested edges the lower bound was (n − 1)/(q + 2). For pages and n ≥ 3 we also have 4 · Z_k(n) ≤ q · n(n − 3), which is better for small fixed q.
+For ℓ ≤ 1 this was known. More generally, if one of the two conditions holds for k pages or sets and an arbitrary q, then
+
+> (s² + (s − 1)²)L² ≤ k(c(L + 1) + 2q) with c = (t + 3)/2 + q/t, for all positive integers s, t and L with 2s²L ≤ n.
+
+With suitable s and L, this gives k ≥ (1 − o(1)) · n/c if n → ∞ and q/n² → 0, and for a suitable t we have √(2q) < c ≤ √(2q) + 2. So if q is large, but small compared with n², then the smallest possible k is about n/√(2q). Before, a theorem of Pfister ([arXiv:2505.24490](https://arxiv.org/abs/2505.24490), Theorem 10) gave about half of this number for pages, and for nested edges the lower bound was (n − 1)/(q + 2). For pages and n ≥ 3 we also have 4 · Z_k(n) ≤ q · n(n − 3), which is useful for small n.
+
+**Other graphs (Proposition 27).** The same method works for the complete bipartite graph K_{m,m} if the vertices of one class come first on the line, followed by those of the other class. For q = ℓ(ℓ + 1)/2 with a fixed ℓ, at least (2/(ℓ + 2) − o(1)) · m pages or sets are necessary, and by the drawings of Bekos et al. this is asymptotically best possible. For some other q there are better drawings: for q = ℓ(ℓ + 3)/2 with ℓ ≥ 1, that is, for q = 2, 5, 9, 14, …, the edges can be divided into ⌊(2ℓ + 1)(m − 1)/(2q + 1)⌋ + 1 pages or sets. For q = 2 this is about 3m/5 instead of 2m/3, and with a bound of Angelini, Da Lozzo, Förster and Schneck it follows that this is asymptotically best possible. For nested edges there is a bound for all graphs: if the vertices of a graph with n ≥ 2 vertices lie on a line, and its edges are divided into k sets such that every edge is nested with at most q edges of its own set, then the graph has at most
+
+> k(c(n − 2) + 1) edges with c = (t + 3)/2 + q/t, for every integer t ≥ 1.
+
+For q = ℓ(ℓ + 1)/2 and t = ℓ + 1 this is k((ℓ + 2)(n − 2) + 1), which is best possible up to a number that depends only on k and ℓ.
 
 **Theorem 3(a) (crossing lemma for books).** A graph with n vertices and e ≥ (k + 1)n edges satisfies
 
@@ -100,9 +110,9 @@ edges (Proposition 7(a)). For large q this is about 1.155 · √q · n, before i
 
 crossings. If every edge is crossed at most q times and the two classes have a and b vertices, then there are at most
 
-> √(2qab) + a + b + min{a, b}
+> a + (a − 1)q/t + (b − 1)(t + 1)/2
 
-edges (Proposition 8(b)), that is, at most (√(q/2) + 3/2)n. The constant √(1/2) ≈ 0.707 is best possible by drawings of Angelini, Da Lozzo, Förster and Schneck ([arXiv:2008.09329](https://arxiv.org/abs/2008.09329), Theorem 12). Their upper bound has the constant 1.302, and from the crossing lemma of Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)) one gets about 0.87.
+edges, for every integer t ≥ 1, and the same holds with a and b exchanged (Proposition 8(b)). For q = ℓ(ℓ + 1)/2 and n = a + b, this gives at most (ℓ + 2)n/2 − ℓ − 1 edges, which is best possible up to a number that depends only on ℓ. For arbitrary q there are at most (√(q/2) + 1)n edges. The constant √(1/2) ≈ 0.707 is best possible, also by drawings of Angelini, Da Lozzo, Förster and Schneck ([arXiv:2008.09329](https://arxiv.org/abs/2008.09329), Theorem 12). For 2 ≤ q ≤ 5 they proved bounds that are attained for infinitely many n. For q > 5 their upper bound has the constant 1.302, and from the crossing lemma of Lepsveridze and Solé-Pi ([arXiv:2605.16700](https://arxiv.org/abs/2605.16700)) one gets about 0.87.
 
 **Complete bipartite graphs.** For all k ≥ 2 and all a, b ≥ 1 (Theorem 15),
 
@@ -122,7 +132,7 @@ lake comparator
 
 `lake comparator` needs Linux and `bubblewrap`. It builds the library, compares the theorems with `Challenge.lean`, checks the axioms and runs the Lean kernel. `lake build` alone works on every system. Each of them takes a few minutes. The library does not depend on Mathlib. `lake comparator --paranoid` also runs the five other proof checkers that come with Lean (leanchecker-paranoid, lean4lean, nanoda, con-leche and con-ron). It takes about half an hour, and on GitHub it runs in the workflow [All checkers](https://github.com/philipphungerlaender-coder/k-page-crossing-number/actions/workflows/checkers.yml).
 
-To trust the results, it is enough to read `Challenge.lean`: the definitions and thirty-nine statements.
+To trust the results, it is enough to read `Challenge.lean`: the definitions and forty-three statements.
 
 | Theorem in Lean | Statement |
 |---|---|
@@ -160,9 +170,13 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 | `triangle_free` | Theorem 14 |
 | `complete_bipartite` | Theorem 15 |
 | `complete_few_crossings_total`, `complete_few_crossings` | Theorem 26(a) and (b): drawings of K_n in which every edge is crossed at most q times |
-| `complete_few_nestings` | Theorem 26(c): the same for nested edges. In (b) and (c) the number √(2q) is replaced by an arbitrary fraction r/d ≥ √(2q) |
+| `complete_few_nestings` | Theorem 26(c): the same for nested edges |
+| `complete_triangular` | Theorem 26(d): the lower bound n/(ℓ + 2) for q = ℓ(ℓ + 1)/2, with N/(N + 1) instead of 1 − ε |
+| `bipartite_triangular` | Proposition 27(a): the same for K_{m,m} |
+| `few_nestings_edges` | Proposition 27(b): the number of edges of a graph with few nested edges |
+| `bipartite_strips` | Proposition 27(c): the drawing of K_{m,m} for q = ℓ(ℓ + 3)/2 |
 
-`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/check_optimal.py` does the same for Section 7 (about half a minute): for small n and k it lists all optimal drawings and counts them up to symmetry, it compares them with Theorems 20, 22, 24 and 25 and with Proposition 23, and it checks the steps of the proofs. `checks/check_four_pages.py` counts the optimal drawings on four pages for n = 13, 14 and 15 (about a quarter of a minute). `checks/check_outer.py` checks the steps of the proof of Proposition 7(b) (one second). `checks/check_few_crossings.py` checks Theorems 6(d) and 26 and the steps of their proofs on small and random examples (a few seconds). `checks/staircases.py` computes the five sets and the numbers in Table 4, which are used in the proof of Theorem 5 (one second). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer q-planar graphs, and drawings on two pages with slightly fewer crossings.
+`checks/check.py` tests all steps of the proof a second time without Lean: `python3 checks/check.py` (less than half a minute, Python standard library only). `checks/check_optimal.py` does the same for Section 7 (about half a minute): for small n and k it lists all optimal drawings and counts them up to symmetry, it compares them with Theorems 20, 22, 24 and 25 and with Proposition 23, and it checks the steps of the proofs. `checks/check_four_pages.py` counts the optimal drawings on four pages for n = 13, 14 and 15 (about a quarter of a minute). `checks/check_outer.py` checks the steps of the proof of Proposition 7(b) (one second). `checks/check_few_crossings.py` checks Theorems 6(d) and 26(a) to (c), Proposition 27(b) and the main steps of their proofs on small and random examples, and the drawings in Proposition 27(c) and in the rest of Section 7.9 for small parameters (a few seconds). `checks/staircases.py` computes the five sets and the numbers in Table 4, which are used in the proof of Theorem 5 (one second). `checks/outer_search.cpp` and `checks/short_edges.cpp` belong to two remarks in the last section of the paper: a heuristic search for outer q-planar graphs, and drawings on two pages with slightly fewer crossings.
 
 ## How the proof works
 
@@ -182,7 +196,8 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 14. For the upper bound for outer q-planar graphs we take a smallest counterexample. Then every set of vertices touches many edges. In a shortest interval of a certain length that is left by at most q edges, only few pairs of vertices can be non-adjacent, but the choice of the interval and the vertices in its middle give more such pairs (`OuterDelete.lean` to `OuterEdges.lean`).
 15. For the crossing lemma for two pages, every pair of vertices gets a cost from each of its two vertices. The sum of the costs from one vertex does not depend on the positions of its neighbours. For every pair, the two costs together with the number of crossings that belong to this pair are not too small. This gives another inequality for one page, in which the weight of an edge depends only on the distance of its ends (`Steep.lean`).
 16. For crossings and nested pairs together, the vertices are numbered in the order on the line. The numbers of earlier neighbours give a lower bound, and exchanging the numbers of two consecutive vertices shows that this bound is smallest if every number is at most one larger than the one before. Then the inequality for interval graphs from 12 can be used (`Nestings.lean`).
-17. If every edge of K_n is crossed at most q times, we take two classes of consecutive vertices, one after the other, divide them into blocks, and count only the edges between blocks with almost the same position in the two classes. On every page, almost all of these edges join a block of the second class and an interval of the first class, and these intervals have few vertices together. So the bound for two-layer drawings (Proposition 8(b)) limits the number of edges on every page. If the order of the second class is reversed, crossing edges become nested edges (`Defective.lean`).
+17. For two-layer drawings in which every edge is crossed at most q times, we look at the edge from every vertex of the first class to its leftmost neighbour. If two other edges meet at a vertex of the second class, then one of them crosses the leftmost edge that belongs to the other. So only few edges can meet at the vertices of the second class (`TwoLayer.lean`).
+18. If every edge of K_n is crossed at most q times, we take two classes of consecutive vertices, one after the other, divide them into blocks, and count only the edges between blocks with almost the same position in the two classes. On every page, almost all of these edges join a block of the second class and an interval of the first class, and these intervals have few vertices together. So the bound from 17 limits the number of edges on every page. If the order of the second class is reversed, crossing edges become nested edges. For nested edges in arbitrary graphs, every edge is drawn from its left end on one line to its right end on a second line, and then nested edges cross (`Defective.lean`). For the drawing of K_{m,m} in Proposition 27(c), the edge between the x-th vertex of the first class and the y-th vertex of the second class gets the number ℓx + (ℓ + 1)y, and 2q + 1 consecutive numbers form a page (`Strips.lean`).
 
 ## Related work
 
@@ -192,7 +207,7 @@ To trust the results, it is enough to read `Challenge.lean`: the definitions and
 
 ## Use of AI
 
-The author initiated and directed this work and is responsible for all content. The large language model Claude Opus 5.6 (Anthropic) developed most of the mathematical arguments, wrote the programs and the Lean proof, searched the literature and drafted the text. Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) checked earlier versions and drafts in separate sessions. See the section "Tool and computational resource disclosure" of the paper.
+The author initiated and directed this work and is responsible for all content. The large language model Claude Opus 5.6 (Anthropic) developed most of the mathematical arguments, wrote the programs and the Lean proof, searched the literature and drafted the text. Claude Fable 5.2 (Anthropic), GPT-6.3 Astra (OpenAI) and Gemini 4 Neon (Google) checked earlier versions and drafts in separate sessions. The bound (ℓ + 2)n/2 − ℓ − 1 for two-layer drawings, on which Theorem 26(d) and Proposition 27 are based, was first found by GPT-6.3 Astra in one of these checks. See the section "Tool and computational resource disclosure" of the paper.
 
 ## License
 

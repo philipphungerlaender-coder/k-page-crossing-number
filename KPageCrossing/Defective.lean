@@ -45,42 +45,21 @@ theorem layerCross_swap (i j : Nat) : layerCross (fun y x => h x y) Q P b a j i 
   by_cases c : (P i < P x ∧ Q j < Q y) ∨ (P x < P i ∧ Q y < Q j)
   · rw [ite_eq_left c, ite_eq_left (c.imp And.symm And.symm)]
   · rw [ite_eq_right c, ite_eq_right fun c' => c (c'.imp And.symm And.symm)]
-theorem half_root {q R d r : Nat} (hR : 2 * q * (d * d) ≤ R * R) (h : r * r ≤ 2 * q * (a * b)) : 2 * (d * r) ≤ R * (a + b) := by
-  refine Nat.mul_self_le_mul_self_iff.1 ?_
-  have h1 := Nat.mul_le_mul_right (a * b) hR
-  have h0 := Nat.mul_le_mul_left (d * d) h
-  have h2 : 4 * (a * b) ≤ (a + b) * (a + b) := by
-    rcases Nat.le_total a b with c | c <;> obtain ⟨t, rfl⟩ := Nat.le.dest c <;> grind
-  have h3 := Nat.mul_le_mul_left (R * R) h2
-  have e1 : 2 * (d * r) * (2 * (d * r)) = 4 * (d * d * (r * r)) := by grind
-  have e4 : d * d * (2 * q * (a * b)) = 2 * q * (d * d) * (a * b) := by grind
-  have e2 : R * (a + b) * (R * (a + b)) = R * R * ((a + b) * (a + b)) := by grind
-  have e3 : R * R * (4 * (a * b)) = 4 * (R * R * (a * b)) := by grind
-  omega
-/-- Two layers with `a` and `b` vertices: if every edge is crossed at most `q` times and `R / d ≥ √(2 q)`, then there are at most `(R / d + 3) (a + b) / 2` edges. -/
-theorem layer_linear {q R d : Nat} (hR : 2 * q * (d * d) ≤ R * R) (hh : ∀ i j, h i j ≤ 1) (hP : ∀ i j, i < a → j < a → P i = P j → i = j) (hQ : ∀ i j, i < b → j < b → Q i = Q j → i = j)
-    (hq : ∀ i j, i < a → j < b → h i j ≠ 0 → layerCross h P Q a b i j ≤ q) : 2 * (d * sumN a fun i => sumN b fun j => h i j) ≤ (R + 3 * d) * (a + b) := by
-  let e := sumN a fun i => sumN b fun j => h i j
-  have h1 : 2 * (d * (e - (2 * a + b))) ≤ R * (a + b) := by
-    rcases Nat.le_total e (2 * a + b) with c | c
-    · rw [Nat.sub_eq_zero_of_le c, Nat.mul_zero]; exact Nat.zero_le _
-    · exact half_root hR (layer_edges hh hP hQ hq (r := e - (2 * a + b)) (by show e = _; omega))
-  have h2 : 2 * (d * (e - (2 * b + a))) ≤ R * (a + b) := by
-    rcases Nat.le_total e (2 * b + a) with c | c
-    · rw [Nat.sub_eq_zero_of_le c, Nat.mul_zero]; exact Nat.zero_le _
-    · rw [Nat.add_comm a b]
-      refine half_root hR (layer_edges (h := fun y x => h x y) (P := Q) (Q := P) (a := b) (b := a) (fun i j => hh j i) hQ hP (fun j i hj hi h3 => ?_) (r := e - (2 * b + a)) ?_)
-      · rw [layerCross_swap]; exact hq i j hi hj h3
-      · rw [sumN_comm]; show e = _; omega
-  have h3 : 2 * e ≤ (e - (2 * a + b)) + (e - (2 * b + a)) + 3 * (a + b) := by omega
-  have h4 := Nat.mul_le_mul_left d h3
-  have e1 : d * ((e - (2 * a + b)) + (e - (2 * b + a)) + 3 * (a + b)) = d * (e - (2 * a + b)) + d * (e - (2 * b + a)) + 3 * d * (a + b) := by
-    rw [Nat.mul_add, Nat.mul_add]; congr 1; grind
-  have e2 : (R + 3 * d) * (a + b) = R * (a + b) + 3 * d * (a + b) := Nat.add_mul _ _ _
-  have e3 : d * (2 * e) = 2 * (d * e) := by grind
-  show 2 * (d * e) ≤ _
+/-- Two layers with `a` and `b` vertices: if every edge is crossed at most `q` times, then there are at most `c (a + b) / 2` edges with `c = (t + 3) / 2 + q / t`, for every `t ≥ 1`. -/
+theorem layer_linear {q : Nat} (t : Nat) (hh : ∀ i j, h i j ≤ 1) (hP : ∀ i j, i < a → j < a → P i = P j → i = j) (hQ : ∀ i j, i < b → j < b → Q i = Q j → i = j)
+    (hq : ∀ i j, i < a → j < b → h i j ≠ 0 → layerCross h P Q a b i j ≤ q) : 2 * (2 * t * sumN a fun i => sumN b fun j => h i j) ≤ (t * t + 3 * t + 2 * q) * (a + b) := by
+  have h1 := layer_edges hh hP hQ t hq
+  have h2 := layer_edges (h := fun y x => h x y) (P := Q) (Q := P) (a := b) (b := a) (fun i j => hh j i) hQ hP t (fun j i hj hi h3 => by rw [layerCross_swap]; exact hq i j hi hj h3)
+  rw [sumN_comm] at h2
+  have m1 : 2 * q * (a - 1) ≤ 2 * q * a := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have m2 : t * (t + 1) * (b - 1) ≤ t * (t + 1) * b := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have m3 : 2 * q * (b - 1) ≤ 2 * q * b := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have m4 : t * (t + 1) * (a - 1) ≤ t * (t + 1) * a := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have e1 : (t * t + 3 * t + 2 * q) * (a + b) = (2 * t * a + 2 * q * a + t * (t + 1) * b) + (2 * t * b + 2 * q * b + t * (t + 1) * a) := by grind
   omega
 end
+/-- The numbers `C` and `d` are `t² + 3 t + 2 q` and `2 t` for some `t`, so that `C / d` is the number `c` in `layer_linear`. -/
+def Slope (q C d : Nat) : Prop := ∃ t, d = 2 * t ∧ C = t * t + 3 * t + 2 * q
 theorem layerCross_parts (g : Nat → Nat → Nat) {a b x y : Nat} (hx : x < a) (hy : y < b) : layerCross g (fun i => i) (fun j => j) a b x y =
     (sumN x fun x' => sumN y fun y' => g x' y') + sumN (a - x - 1) fun u => sumN (b - y - 1) fun w => g (x + 1 + u) (y + 1 + w) := by
   unfold layerCross
@@ -157,10 +136,11 @@ theorem row_zero {j x : Nat} (hj : (j + 1) * L ≤ M) (hx : x < M) (h : bar g q 
   unfold bar at h
   omega
 /-- the edges between the block `j` and an interval of the first class -/
-theorem piece {R d a w j : Nat} (hR : 2 * q * (d * d) ≤ R * R) (hj : (j + 1) * L ≤ M) (ha : a + w ≤ M) :
-    2 * (d * sumN w fun x => row g L j (a + x)) ≤ (R + 3 * d) * (w + L) := by
+theorem piece {C d a w j : Nat} (hC : Slope q C d) (hj : (j + 1) * L ≤ M) (ha : a + w ≤ M) :
+    2 * (d * sumN w fun x => row g L j (a + x)) ≤ C * (w + L) := by
   rw [Nat.succ_mul] at hj
-  refine layer_linear (h := fun x y => g (a + x) (j * L + y)) (P := fun x => x) (Q := fun y => y) hR (fun _ _ => H.le _ _) (fun _ _ _ _ h1 => h1) (fun _ _ _ _ h1 => h1) fun x y hx hy h1 => ?_
+  obtain ⟨t, rfl, rfl⟩ := hC
+  refine layer_linear (h := fun x y => g (a + x) (j * L + y)) (P := fun x => x) (Q := fun y => y) t (fun _ _ => H.le _ _) (fun _ _ _ _ h1 => h1) (fun _ _ _ _ h1 => h1) fun x y hx hy h1 => ?_
   have h2 := H.few (a + x) (j * L + y) (by omega) (by omega) h1
   rw [layerCross_parts _ hx hy]
   refine Nat.le_trans (Nat.add_le_add ?_ ?_) h2
@@ -194,12 +174,12 @@ theorem win_early (J : Nat) : (sumN (J + 1) fun j => win g L s N j) ≤ early g 
   · rw [Nat.sub_eq_zero_of_le c]; exact Nat.zero_le _
   · exact sumN_part (row g L j) (a := lo L s j) (k := up L s N j - lo L s j) (by omega)
 /-- The number of edges in the strip, for one page: every edge joins a block `j` of the second class and a block `i` of the first class with `|i - j| < s`. -/
-theorem strip (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) {R d : Nat} (hR : 2 * q * (d * d) ≤ R * R) : ∀ J, J ≤ N → ∃ c S,
+theorem strip (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) {C d : Nat} (hC : Slope q C d) : ∀ J, J ≤ N → ∃ c S,
     S + (min (up L s N J) (bar g q L (N * L) J) + s * L - J * L) ≤ 2 * (s * L) + c ∧ c * L + (min (up L s N J) (bar g q L (N * L) J) + s * L - J * L) ≤ 2 * (s * L) ∧ c + 1 ≤ 2 * s ∧
-    2 * (d * sumN J fun j => win g L s N j) ≤ 2 * (d * q) * (1 + c) + (R + 3 * d) * S
+    2 * (d * sumN J fun j => win g L s N j) ≤ 2 * (d * q) * (1 + c) + C * S
   | 0, _ => ⟨0, 0, by unfold up; omega, by unfold up; omega, by omega, by simp [sumN]⟩
   | J + 1, hJ => by
-    obtain ⟨c, S, h1, h2, h3, h4⟩ := strip H hs hL hR J (by omega)
+    obtain ⟨c, S, h1, h2, h3, h4⟩ := strip H hs hL hC J (by omega)
     let B := bar g q L (N * L) J
     let B' := bar g q L (N * L) (J + 1)
     have b1 : B' ≤ B := bar_anti g q L (N * L) J
@@ -238,7 +218,7 @@ theorem strip (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) {R d : Nat} (
             sumN_congr fun i _ => by rw [show lo L s J + (a - lo L s J + i) = a + i by omega]
           unfold win
           omega
-        have k3 := piece H (a := a) (w := b - a) (j := J) hR (by omega) (by omega)
+        have k3 := piece H (a := a) (w := b - a) (j := J) hC (by omega) (by omega)
         refine ⟨c + 1, S + (b - a + L), by omega, ?_, ?_, ?_⟩
         · rw [Nat.succ_mul]; omega
         · have k4 : (c + 1) * L < 2 * s * L := by rw [Nat.succ_mul, Nat.mul_assoc]; omega
@@ -248,8 +228,8 @@ theorem strip (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) {R d : Nat} (
           have k5 := Nat.mul_le_mul_left d k2
           rw [Nat.mul_add] at k5
           have k6 : 2 * (d * ((sumN J fun j => win g L s N j) + win g L s N J)) = 2 * (d * sumN J fun j => win g L s N j) + 2 * (d * win g L s N J) := by rw [Nat.mul_add, Nat.mul_add]
-          have k7 : 2 * (d * q) * (1 + (c + 1)) + (R + 3 * d) * (S + (b - a + L)) = 2 * (d * q) * (1 + c) + 2 * (d * q) + ((R + 3 * d) * S + (R + 3 * d) * (b - a + L)) := by
-            rw [Nat.mul_add (R + 3 * d), ← Nat.add_assoc 1 c 1, Nat.mul_succ]
+          have k7 : 2 * (d * q) * (1 + (c + 1)) + C * (S + (b - a + L)) = 2 * (d * q) * (1 + c) + 2 * (d * q) + (C * S + C * (b - a + L)) := by
+            rw [Nat.mul_add C, ← Nat.add_assoc 1 c 1, Nat.mul_succ]
           rw [k6, k7]
           omega
       · -- the page has not reached the strip
@@ -271,13 +251,13 @@ theorem strip (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) {R d : Nat} (
       rw [e4, k1, Nat.add_zero]
       exact h4
 end
-/-- One page has at most `s ((R / d + 3) (L + 1) + 2 q)` edges in the strip. -/
-theorem page_strip {g : Nat → Nat → Nat} {q L s N R d : Nat} (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) (hR : 2 * q * (d * d) ≤ R * R) :
-    d * (sumN N fun j => win g L s N j) ≤ s * ((R + 3 * d) * (L + 1) + 2 * (d * q)) := by
-  obtain ⟨c, S, h1, _, h3, h4⟩ := strip H hs hL hR N (Nat.le_refl N)
-  have h5 : (R + 3 * d) * S ≤ (R + 3 * d) * (2 * (s * L) + 2 * s) := Nat.mul_le_mul_left _ (by omega)
+/-- One page has at most `s ((C / d) (L + 1) + 2 q)` edges in the strip. -/
+theorem page_strip {g : Nat → Nat → Nat} {q L s N C d : Nat} (H : Thin g (N * L) q) (hs : 1 ≤ s) (hL : 1 ≤ L) (hC : Slope q C d) :
+    d * (sumN N fun j => win g L s N j) ≤ s * (C * (L + 1) + 2 * (d * q)) := by
+  obtain ⟨c, S, h1, _, h3, h4⟩ := strip H hs hL hC N (Nat.le_refl N)
+  have h5 : C * S ≤ C * (2 * (s * L) + 2 * s) := Nat.mul_le_mul_left _ (by omega)
   have h6 : 2 * (d * q) * (1 + c) ≤ 2 * (d * q) * (2 * s) := Nat.mul_le_mul_left _ (by omega)
-  have e1 : 2 * (s * ((R + 3 * d) * (L + 1) + 2 * (d * q))) = (R + 3 * d) * (2 * (s * L) + 2 * s) + 2 * (d * q) * (2 * s) := by grind
+  have e1 : 2 * (s * (C * (L + 1) + 2 * (d * q))) = C * (2 * (s * L) + 2 * s) + 2 * (d * q) * (2 * s) := by grind
   omega
 /-- the sum of the first ends of the intervals -/
 theorem lo_sum (L s : Nat) : ∀ e, 2 * sumN (s + e) (lo L s) = e * (e + 1) * L
@@ -328,12 +308,12 @@ theorem page_once (k c : Nat) (hc : c < k) : (sumN k fun p => if c = p then 1 el
   rw [sumN_split, show (sumN (c + 1) fun p => if c = p then 1 else 0) = (sumN c fun p => if c = p then 1 else 0) + if c = c then 1 else 0 from rfl, ite_eq_left rfl,
     sumN_congr (n := c) (G := fun _ => 0) fun p hp => ite_eq_right (by omega), sumN_zero, sumN_congr (n := t) (G := fun _ => 0) fun p _ => ite_eq_right (by omega), sumN_zero]
 /-- All pages together: `c x y` is the page of the edge between the vertex `x` of the first class and the vertex `y` of the second class. -/
-theorem strip_pages {k q r d s L : Nat} {c : Nat → Nat → Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hc : ∀ x y, x < s * s * L → y < s * s * L → c x y < k)
+theorem strip_pages {k q t s L : Nat} {c : Nat → Nat → Nat} (hs : 1 ≤ s) (hc : ∀ x y, x < s * s * L → y < s * s * L → c x y < k)
     (H : ∀ p, p < k → Thin (fun x y => if c x y = p then 1 else 0) (s * s * L) q) :
-    d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := by
+    2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := by
   rcases Nat.eq_zero_or_pos L with h0 | h0
   · subst h0; simp
-  have h1 := sumN_le (n := k) fun p hp => page_strip (H p hp) hs h0 hr
+  have h1 := sumN_le (n := k) fun p hp => page_strip (H p hp) hs h0 ⟨t, rfl, rfl⟩
   rw [sumN_const, sumN_mul] at h1
   have h2 : (sumN k fun p => sumN (s * s) fun j => win (fun x y => if c x y = p then 1 else 0) L s (s * s) j) = s * ((s * s + (s - 1) * (s - 1)) * L) * L := by
     rw [sumN_comm, ← strip_size hs, ← sumN_mul_right]
@@ -349,8 +329,8 @@ theorem strip_pages {k q r d s L : Nat} {c : Nat → Nat → Nat} (hs : 1 ≤ s)
     exact page_once k _ (hc _ _ (by unfold up at ht; omega) (by omega))
   rw [h2] at h1
   refine Nat.le_of_mul_le_mul_left ?_ (show 0 < s from hs)
-  have e1 : s * (d * ((s * s + (s - 1) * (s - 1)) * (L * L))) = d * (s * ((s * s + (s - 1) * (s - 1)) * L) * L) := by grind
-  have e2 : s * (k * ((r + 3 * d) * (L + 1) + 2 * (d * q))) = k * (s * ((r + 3 * d) * (L + 1) + 2 * (d * q))) := by grind
+  have e1 : s * (2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L))) = 2 * t * (s * ((s * s + (s - 1) * (s - 1)) * L) * L) := by grind
+  have e2 : s * (k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q))) = k * (s * ((t * t + 3 * t + 2 * q) * (L + 1) + 2 * (2 * t * q))) := by grind
   rw [e1, e2]
   exact h1
 
@@ -371,42 +351,74 @@ def GraphDrawing.edgeNestings {n k : Nat} (D : GraphDrawing n k) (u v : Fin n) :
   sumFin n fun a => sumFin n fun b =>
     if ((D.pos u < D.pos a ∧ D.pos a < D.pos b ∧ D.pos b < D.pos v) ∨ (D.pos a < D.pos u ∧ D.pos v < D.pos b)) ∧ D.page u v ≠ none ∧ D.page a b = D.page u v then 1 else 0
 
-/-- Drawings of the complete graph `K_n` on `k` pages in which every edge is crossed at most `q` times. For all numbers `s ≥ 1` and `L` with `2 s² L ≤ n` and every fraction `r / d ≥ √(2 q)` we have
-`(s² + (s - 1)²) L² ≤ k ((r / d + 3) (L + 1) + 2 q)`. If `n` is large compared with `√q`, we can choose `s` and `L` such that this gives `k ≥ (1 - o(1)) n / (√(2 q) + 3)`. -/
-theorem complete_few_crossings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
-    (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := by
-  rcases Nat.eq_zero_or_pos L with h0 | h0
-  · subst h0; simp
-  have hM : 0 < s * s * L := Nat.mul_pos (Nat.mul_pos hs hs) h0
-  obtain ⟨v, h1, h2⟩ := sorted (show 0 < n by omega) D.pos D.pos_inj
+/-- a sum over different vertices -/
+theorem Defect.sum_inj {n M : Nat} {pos : Fin n → Nat} (w : Nat → Fin n) (hw : ∀ i j, i < M → j < M → (pos (w i) < pos (w j) ↔ i < j)) (G : Fin n → Nat) :
+    (sumN M fun i => G (w i)) ≤ sumFin n G := by
+  rcases Nat.eq_zero_or_pos M with h0 | h0
+  · subst h0; exact Nat.zero_le _
+  have hn : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) (w 0).isLt
+  let e : Nat → Fin n := fun j => ⟨j % n, Nat.mod_lt _ hn⟩
+  have e2 : ∀ u : Fin n, e u.val = u := fun u => Fin.ext (Nat.mod_eq_of_lt u.isLt)
+  have e1 : sumFin n G = sumN n fun j => G (e j) := by
+    rw [← sumFin_val]; exact congrArg (sumFin n) (funext fun u => congrArg G (e2 u).symm)
+  have h1 : ∀ i, i < M → G (w i) ≤ sumN n fun j => if (w i).val = j then G (e j) else 0 := by
+    intro i _
+    have h2 := sumN_part (fun j => if (w i).val = j then G (e j) else 0) (a := (w i).val) (k := 1) (n := n) (w i).isLt
+    refine Nat.le_trans ?_ h2
+    show G (w i) ≤ 0 + if (w i).val = (w i).val + 0 then G (e ((w i).val + 0)) else 0
+    rw [ite_eq_left (Nat.add_zero _).symm, Nat.add_zero, e2, Nat.zero_add]
+    exact Nat.le_refl _
+  refine Nat.le_trans (sumN_le h1) ?_
+  rw [sumN_comm, e1]
+  refine sumN_le fun j _ => ?_
+  have h2 := layer_one_term (fun i => if (w i).val = j then 1 else 0) (fun i => by split <;> omega) M fun i i' hi hi' h3 h4 => by
+    have h5 : w i = w i' := Fin.ext ((layer_ite h3).trans (layer_ite h4).symm)
+    have h6 := hw i i' hi hi'
+    have h7 := hw i' i hi' hi
+    rw [h5] at h6 h7
+    omega
+  have h3 := Nat.mul_le_mul_left (G (e j)) h2
+  rw [← sumN_mul, Nat.mul_one] at h3
+  refine Nat.le_trans (sumN_le fun i _ => ?_) h3
+  by_cases h4 : (w i).val = j
+  · rw [ite_eq_left h4, ite_eq_left h4]; omega
+  · rw [ite_eq_right h4]; exact Nat.zero_le _
+
+/-! ## Two sets of vertices, one after the other -/
+section
+variable {n k q s L : Nat} (t : Nat) (hs : 1 ≤ s) (D : GraphDrawing n k) (v : Nat → Fin n)
+  (h2 : ∀ i j, i < 2 * (s * s * L) → j < 2 * (s * s * L) → (D.pos (v i) < D.pos (v j) ↔ i < j))
+include hs h2
+/-- The vertices `v 0, v 1, …` lie in this order on the spine, and the first `s² L` of them are adjacent to the next `s² L`. Every edge between these two sets is crossed at most `q` times. -/
+theorem Defect.window_crossings (hf : ∀ x y, x < s * s * L → y < s * s * L → D.page (v x) (v (s * s * L + y)) ≠ none)
+    (hq : ∀ x y, x < s * s * L → y < s * s * L → D.edgeCrossings (v x) (v (s * s * L + y)) ≤ q) : 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := by
   let M := s * s * L
-  have hne : ∀ a b, a < b → b < n → D.page (v a) (v b) ≠ none := fun a b hab hb => hf _ _ fun h3 => by
-    have := (h2 a b (by omega) hb).2 hab; rw [h3] at this; omega
-  refine strip_pages (c := fun x y => code (D.page (v x) (v (M + y)))) hs hr (fun x y hx hy => (code_lt _).2 (hne _ _ (show x < M + y by omega) (by show M + y < n; omega))) fun p _ => ⟨fun x y => by split <;> omega, fun x y hx hy h3 => ?_⟩
+  change ∀ i j, i < 2 * M → j < 2 * M → _ at h2
+  refine strip_pages (c := fun x y => code (D.page (v x) (v (M + y)))) hs (fun x y hx hy => (code_lt _).2 (hf x y hx hy)) fun p _ => ⟨fun x y => by split <;> omega, fun x y hx hy h3 => ?_⟩
   change x < M at hx
   change y < M at hy
   have h4 : code (D.page (v x) (v (M + y))) = p := Classical.byContradiction fun h => h3 (ite_eq_right h)
-  refine Nat.le_trans ?_ (hq (v x) (v (M + y)) ((h2 x (M + y) (by omega) (by omega)).2 (by omega)))
+  refine Nat.le_trans ?_ (hq x y hx hy)
   let F : Nat → Nat → Nat := fun a b => if (D.pos (v x) < D.pos (v a) ∧ D.pos (v a) < D.pos (v (M + y))) ∧ (D.pos (v b) < D.pos (v x) ∨ D.pos (v (M + y)) < D.pos (v b)) ∧
     D.page (v x) (v (M + y)) ≠ none ∧ D.page (v a) (v b) = D.page (v x) (v (M + y)) then 1 else 0
-  have h5 : D.edgeCrossings (v x) (v (M + y)) = sumN n fun a => sumN n fun b => F a b := by
-    unfold GraphDrawing.edgeCrossings
-    rw [h1]
-    exact sumN_congr fun a _ => h1 _
-  have h6 : ∀ a b, x < a → a < M + y → b < n → (b < x ∨ M + y < b) → (if code (D.page (v a) (v b)) = p then 1 else 0) ≤ F a b := fun a b k1 k2 k3 k4 => by
+  let H : Fin n → Fin n → Nat := fun a b => if (D.pos (v x) < D.pos a ∧ D.pos a < D.pos (v (M + y))) ∧ (D.pos b < D.pos (v x) ∨ D.pos (v (M + y)) < D.pos b) ∧
+    D.page (v x) (v (M + y)) ≠ none ∧ D.page a b = D.page (v x) (v (M + y)) then 1 else 0
+  have h5 : (sumN (2 * M) fun a => sumN (2 * M) fun b => F a b) ≤ D.edgeCrossings (v x) (v (M + y)) :=
+    Nat.le_trans (sumN_le fun a _ => sum_inj v h2 (H (v a))) (sum_inj v h2 fun a => sumFin n (H a))
+  have h6 : ∀ a b, x < a → a < M + y → b < 2 * M → (b < x ∨ M + y < b) → (if code (D.page (v a) (v b)) = p then 1 else 0) ≤ F a b := fun a b k1 k2 k3 k4 => by
     by_cases k5 : code (D.page (v a) (v b)) = p
     · have : F a b = 1 := ite_eq_left ⟨⟨(h2 x a (by omega) (by omega)).2 k1, (h2 a (M + y) (by omega) (by omega)).2 k2⟩,
-        k4.imp (fun k => (h2 b x (by omega) (by omega)).2 k) (fun k => (h2 (M + y) b (by omega) (by omega)).2 k), hne _ _ (by omega) (by omega), code_inj (k5.trans h4.symm)⟩
+        k4.imp (fun k => (h2 b x (by omega) (by omega)).2 k) (fun k => (h2 (M + y) b (by omega) (by omega)).2 k), hf x y hx hy, code_inj (k5.trans h4.symm)⟩
       rw [this]; split <;> omega
     · rw [ite_eq_right k5]; exact Nat.zero_le _
-  rw [h5]
+  refine Nat.le_trans ?_ h5
   -- the crossing edges start between `x` and `M`, or they end between `M` and `M + y`
-  have h7 := sumN_split (fun i => sumN n fun b => F (x + 1 + i) b) (M - x - 1) y
-  have h8 := sumN_part (fun a => sumN n fun b => F a b) (a := x + 1) (k := M - x - 1 + y) (n := n) (by omega)
+  have h7 := sumN_split (fun i => sumN (2 * M) fun b => F (x + 1 + i) b) (M - x - 1) y
+  have h8 := sumN_part (fun a => sumN (2 * M) fun b => F a b) (a := x + 1) (k := M - x - 1 + y) (n := 2 * M) (by omega)
   refine Nat.le_trans (Nat.add_le_add ?_ ?_) (Nat.le_trans (Nat.le_of_eq ((Nat.add_comm _ _).trans h7.symm)) h8)
   · rw [sumN_comm]
     refine sumN_le fun y' hy' => ?_
-    refine Nat.le_trans (sumN_le fun x' hx' => ?_) (sumN_mono _ (show x ≤ n by omega))
+    refine Nat.le_trans (sumN_le fun x' hx' => ?_) (sumN_mono _ (show x ≤ 2 * M by omega))
     rw [show x + 1 + (M - x - 1 + y') = M + y' by omega, D.page_symm]
     exact h6 (M + y') x' (by omega) (by omega) (by omega) (Or.inl hx')
   · refine sumN_le fun u hu => ?_
@@ -414,37 +426,33 @@ theorem complete_few_crossings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q 
     show (if code (D.page (v (x + 1 + u)) (v (M + (y + 1 + w)))) = p then 1 else 0) ≤ _
     rw [show M + (y + 1 + w) = M + (y + 1) + w by omega]
     exact h6 _ _ (by omega) (by omega) (by omega) (Or.inr (by omega))
-
-/-- The same bound for nested edges: the vertices of the complete graph `K_n` lie on a line, its edges are divided into `k` sets, and every edge is nested with at most `q` edges of its own set. -/
-theorem complete_few_nestings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q * (d * d) ≤ r * r) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
-    (hq : ∀ u v, D.pos u < D.pos v → D.edgeNestings u v ≤ q) : d * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((r + 3 * d) * (L + 1) + 2 * (d * q)) := by
-  rcases Nat.eq_zero_or_pos L with h0 | h0
-  · subst h0; simp
-  have hM : 0 < s * s * L := Nat.mul_pos (Nat.mul_pos hs hs) h0
-  obtain ⟨v, h1, h2⟩ := sorted (show 0 < n by omega) D.pos D.pos_inj
+/-- The same for nested edges. -/
+theorem Defect.window_nestings (hf : ∀ x y, x < s * s * L → y < s * s * L → D.page (v x) (v (s * s * L + y)) ≠ none)
+    (hq : ∀ x y, x < s * s * L → y < s * s * L → D.edgeNestings (v x) (v (s * s * L + y)) ≤ q) : 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := by
   let M := s * s * L
   let T := 2 * M - 1
-  have hne : ∀ a b, a < b → b < n → D.page (v a) (v b) ≠ none := fun a b hab hb => hf _ _ fun h3 => by
-    have := (h2 a b (by omega) hb).2 hab; rw [h3] at this; omega
-  refine strip_pages (c := fun x y => code (D.page (v x) (v (T - y)))) hs hr (fun x y hx hy => (code_lt _).2 (hne _ _ (show x < T - y by omega) (by show T - y < n; omega))) fun p _ => ⟨fun x y => by split <;> omega, fun x y hx hy h3 => ?_⟩
+  change ∀ i j, i < 2 * M → j < 2 * M → _ at h2
+  have hT : ∀ y, y < M → T - y = M + (M - 1 - y) := fun y hy => by omega
+  refine strip_pages (c := fun x y => code (D.page (v x) (v (T - y)))) hs (fun x y hx hy => (code_lt _).2 (by show D.page (v x) (v (T - y)) ≠ none; rw [hT y hy]; exact hf x _ hx (by show M - 1 - y < M; change y < M at hy; omega))) fun p _ => ⟨fun x y => by split <;> omega, fun x y hx hy h3 => ?_⟩
   change x < M at hx
   change y < M at hy
+  have hne : D.page (v x) (v (T - y)) ≠ none := by rw [hT y hy]; exact hf x _ hx (by show M - 1 - y < M; omega)
   have h4 : code (D.page (v x) (v (T - y))) = p := Classical.byContradiction fun h => h3 (ite_eq_right h)
-  refine Nat.le_trans ?_ (hq (v x) (v (T - y)) ((h2 x (T - y) (by omega) (by omega)).2 (by omega)))
+  refine Nat.le_trans ?_ (show D.edgeNestings (v x) (v (T - y)) ≤ q by rw [hT y hy]; exact hq x _ hx (by show M - 1 - y < M; omega))
   let F : Nat → Nat → Nat := fun a b => if ((D.pos (v x) < D.pos (v a) ∧ D.pos (v a) < D.pos (v b) ∧ D.pos (v b) < D.pos (v (T - y))) ∨ (D.pos (v a) < D.pos (v x) ∧ D.pos (v (T - y)) < D.pos (v b))) ∧
     D.page (v x) (v (T - y)) ≠ none ∧ D.page (v a) (v b) = D.page (v x) (v (T - y)) then 1 else 0
-  have h5 : D.edgeNestings (v x) (v (T - y)) = sumN n fun a => sumN n fun b => F a b := by
-    unfold GraphDrawing.edgeNestings
-    rw [h1]
-    exact sumN_congr fun a _ => h1 _
-  have h6 : ∀ a b, b < n → ((x < a ∧ a < b ∧ b < T - y) ∨ (a < x ∧ T - y < b)) → (if code (D.page (v a) (v b)) = p then 1 else 0) ≤ F a b := fun a b k3 k4 => by
+  let H : Fin n → Fin n → Nat := fun a b => if ((D.pos (v x) < D.pos a ∧ D.pos a < D.pos b ∧ D.pos b < D.pos (v (T - y))) ∨ (D.pos a < D.pos (v x) ∧ D.pos (v (T - y)) < D.pos b)) ∧
+    D.page (v x) (v (T - y)) ≠ none ∧ D.page a b = D.page (v x) (v (T - y)) then 1 else 0
+  have h5 : (sumN (2 * M) fun a => sumN (2 * M) fun b => F a b) ≤ D.edgeNestings (v x) (v (T - y)) :=
+    Nat.le_trans (sumN_le fun a _ => sum_inj v h2 (H (v a))) (sum_inj v h2 fun a => sumFin n (H a))
+  have h6 : ∀ a b, b < 2 * M → ((x < a ∧ a < b ∧ b < T - y) ∨ (a < x ∧ T - y < b)) → (if code (D.page (v a) (v b)) = p then 1 else 0) ≤ F a b := fun a b k3 k4 => by
     by_cases k5 : code (D.page (v a) (v b)) = p
     · have : F a b = 1 := ite_eq_left ⟨k4.imp (fun k => ⟨(h2 x a (by omega) (by omega)).2 k.1, (h2 a b (by omega) (by omega)).2 k.2.1, (h2 b (T - y) (by omega) (by omega)).2 k.2.2⟩)
-        (fun k => ⟨(h2 a x (by omega) (by omega)).2 k.1, (h2 (T - y) b (by omega) (by omega)).2 k.2⟩), hne _ _ (by omega) (by omega), code_inj (k5.trans h4.symm)⟩
+        (fun k => ⟨(h2 a x (by omega) (by omega)).2 k.1, (h2 (T - y) b (by omega) (by omega)).2 k.2⟩), hne, code_inj (k5.trans h4.symm)⟩
       rw [this]; split <;> omega
     · rw [ite_eq_right k5]; exact Nat.zero_le _
-  rw [h5]
-  refine Nat.le_trans (Nat.add_le_add ?_ ?_) (sum_boxes F (n := n) (x := x) (a := x + 1) (k := M - x - 1) (y := y) (b := M) (l := M - y - 1) (b' := T + 1 - y) (by omega) (by omega) (by omega) (by omega))
+  refine Nat.le_trans ?_ h5
+  refine Nat.le_trans (Nat.add_le_add ?_ ?_) (sum_boxes F (n := 2 * M) (x := x) (a := x + 1) (k := M - x - 1) (y := y) (b := M) (l := M - y - 1) (b' := T + 1 - y) (by omega) (by omega) (by omega) (by omega))
   · refine sumN_le fun x' hx' => ?_
     refine Nat.le_trans (Nat.le_of_eq (sumN_back (fun b => if code (D.page (v x') (v b)) = p then 1 else 0) (by omega))) ?_
     exact sumN_le fun j hj => h6 _ _ (by omega) (Or.inr ⟨hx', by omega⟩)
@@ -456,6 +464,247 @@ theorem complete_few_nestings {n k q r d s L : Nat} (hs : 1 ≤ s) (hr : 2 * q *
     refine sumN_le fun j hj => ?_
     rw [show T - (y + 1) + 1 - (M - y - 1) + j = M + j by omega]
     exact h6 _ _ (by omega) (Or.inl ⟨by omega, by omega, by omega⟩)
+end
+
+/-- Drawings of the complete graph `K_n` on `k` pages in which every edge is crossed at most `q` times. For all numbers `s, t ≥ 1` and `L` with `2 s² L ≤ n` we have
+`(s² + (s - 1)²) L² ≤ k (c (L + 1) + 2 q)` with `c = (t + 3) / 2 + q / t`. If `n` is large compared with `√q`, we can choose `s` and `L` such that this gives `k ≥ (1 - o(1)) n / c`.
+For `q = l (l + 1) / 2` and `t = l + 1` we have `c = l + 2`. -/
+theorem complete_few_crossings {n k q s L : Nat} (t : Nat) (hs : 1 ≤ s) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) : 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := by
+  rcases Nat.eq_zero_or_pos L with h0 | h0
+  · subst h0; simp
+  have hM : 0 < s * s * L := Nat.mul_pos (Nat.mul_pos hs hs) h0
+  obtain ⟨v, _, h2⟩ := sorted (show 0 < n by omega) D.pos D.pos_inj
+  have h3 : ∀ x y, x < s * s * L → y < s * s * L → D.pos (v x) < D.pos (v (s * s * L + y)) := fun x y hx hy => (h2 _ _ (by omega) (by omega)).2 (by omega)
+  exact window_crossings t hs D v (fun i j hi hj => h2 i j (by omega) (by omega)) (fun x y hx hy => hf _ _ fun h4 => by have := h3 x y hx hy; rw [h4] at this; omega) fun x y hx hy => hq _ _ (h3 x y hx hy)
+
+/-- The same bound for nested edges: the vertices of the complete graph `K_n` lie on a line, its edges are divided into `k` sets, and every edge is nested with at most `q` edges of its own set. -/
+theorem complete_few_nestings {n k q s L : Nat} (t : Nat) (hs : 1 ≤ s) (hn : 2 * (s * s * L) ≤ n) (D : GraphDrawing n k) (hf : ∀ u v, u ≠ v → D.page u v ≠ none)
+    (hq : ∀ u v, D.pos u < D.pos v → D.edgeNestings u v ≤ q) : 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := by
+  rcases Nat.eq_zero_or_pos L with h0 | h0
+  · subst h0; simp
+  have hM : 0 < s * s * L := Nat.mul_pos (Nat.mul_pos hs hs) h0
+  obtain ⟨v, _, h2⟩ := sorted (show 0 < n by omega) D.pos D.pos_inj
+  have h3 : ∀ x y, x < s * s * L → y < s * s * L → D.pos (v x) < D.pos (v (s * s * L + y)) := fun x y hx hy => (h2 _ _ (by omega) (by omega)).2 (by omega)
+  exact window_nestings t hs D v (fun i j hi hj => h2 i j (by omega) (by omega)) (fun x y hx hy => hf _ _ fun h4 => by have := h3 x y hx hy; rw [h4] at this; omega) fun x y hx hy => hq _ _ (h3 x y hx hy)
+
+/-! ## Fixed `q` and many vertices -/
+/-- With `s = 2 (N + 1)` and `L = ⌊n / (2 s²)⌋` the inequality in `complete_few_crossings` gives `k ≥ (1 - 1 / (N + 1)) n / c` for large `n`, where `c = C / (2 t)`. -/
+theorem Defect.limit (q t N : Nat) : ∃ m, ∀ n k, m ≤ n →
+    (∀ s L, 1 ≤ s → 2 * (s * s * L) ≤ n → 2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q))) →
+    N * (2 * t * n) ≤ (N + 1) * ((t * t + 3 * t + 2 * q) * k) := by
+  rcases Nat.eq_zero_or_pos t with ht | ht
+  · subst ht
+    exact ⟨0, fun n k _ _ => by simp⟩
+  let C := t * t + 3 * t + 2 * q
+  let B := C + 4 * (t * q)
+  have hC : 1 ≤ C := by show 1 ≤ t * t + 3 * t + 2 * q; omega
+  let r := 2 * N + 1
+  let s := r + 1
+  let l := 2 * N * (C + 2 * B) + 1
+  refine ⟨2 * (s * s * l), fun n k hn h => ?_⟩
+  show N * (2 * t * n) ≤ (N + 1) * (C * k)
+  have hs : 0 < s * s := Nat.mul_pos (Nat.succ_pos r) (Nat.succ_pos r)
+  let L := n / (2 * (s * s))
+  have h1 : 2 * (s * s * L) ≤ n := by
+    have := Nat.div_mul_le_self n (2 * (s * s))
+    have e : 2 * (s * s * L) = n / (2 * (s * s)) * (2 * (s * s)) := by show 2 * (s * s * (n / (2 * (s * s)))) = _; grind
+    omega
+  have h2 : n < 2 * (s * s) * (L + 1) := by
+    have := Nat.lt_div_mul_add (a := n) (show 0 < 2 * (s * s) by omega)
+    have e : 2 * (s * s) * (L + 1) = n / (2 * (s * s)) * (2 * (s * s)) + 2 * (s * s) := by show 2 * (s * s) * (n / (2 * (s * s)) + 1) = _; grind
+    omega
+  have h3 : l ≤ L := (Nat.le_div_iff_mul_le (by omega)).2 (by
+    have e : l * (2 * (s * s)) = 2 * (s * s * l) := by grind
+    omega)
+  have h4 := h s L (Nat.succ_pos r) h1
+  change 2 * t * ((s * s + r * r) * (L * L)) ≤ k * (C * (L + 1) + 4 * (t * q)) at h4
+  have e1 : C * (L + 1) + 4 * (t * q) = C * L + B := by show C * (L + 1) + 4 * (t * q) = C * L + (C + 4 * (t * q)); grind
+  rw [e1] at h4
+  -- the choice of `s`
+  have h5 : (2 * N + 1) * (s * s) ≤ (N + 1) * (s * s + r * r) := by
+    have : (N + 1) * ((2 * N + 1 + 1) * (2 * N + 1 + 1) + (2 * N + 1) * (2 * N + 1)) = (2 * N + 1) * ((2 * N + 1 + 1) * (2 * N + 1 + 1)) + (N + 1) := by grind
+    show (2 * N + 1) * ((2 * N + 1 + 1) * (2 * N + 1 + 1)) ≤ (N + 1) * ((2 * N + 1 + 1) * (2 * N + 1 + 1) + (2 * N + 1) * (2 * N + 1))
+    omega
+  -- the choice of `L`
+  have h6 : 2 * N * ((L + 1) * (C * L + B)) ≤ (2 * N + 1) * (C * (L * L)) := by
+    have a1 : 2 * N * (C + 2 * B) * L ≤ L * L := Nat.mul_le_mul_right L (by omega)
+    have a2 : L * L ≤ C * (L * L) := Nat.le_mul_of_pos_left _ hC
+    have a3 : 2 * N * B ≤ 2 * N * B * L := Nat.le_mul_of_pos_right _ (by omega)
+    have e2 : 2 * N * ((L + 1) * (C * L + B)) = 2 * N * (C * (L * L)) + 2 * N * (C + B) * L + 2 * N * B := by grind
+    have e3 : 2 * N * (C + 2 * B) * L = 2 * N * (C + B) * L + 2 * N * B * L := by grind
+    have e4 : (2 * N + 1) * (C * (L * L)) = 2 * N * (C * (L * L)) + C * (L * L) := by grind
+    omega
+  have hX : 0 < C * L + B := by show 0 < C * L + (C + 4 * (t * q)); omega
+  refine Nat.le_of_mul_le_mul_right ?_ hX
+  have b1 : N * (2 * t * n) * (C * L + B) ≤ N * (2 * t * (2 * (s * s) * (L + 1))) * (C * L + B) :=
+    Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.le_of_lt h2)))
+  have b2 := Nat.mul_le_mul_left (2 * t * (s * s)) h6
+  have b3 := Nat.mul_le_mul_left (2 * t * (C * (L * L))) h5
+  have b4 := Nat.mul_le_mul_left ((N + 1) * C) h4
+  have f1 : N * (2 * t * (2 * (s * s) * (L + 1))) * (C * L + B) = 2 * t * (s * s) * (2 * N * ((L + 1) * (C * L + B))) := by grind
+  have f2 : 2 * t * (s * s) * ((2 * N + 1) * (C * (L * L))) = 2 * t * (C * (L * L)) * ((2 * N + 1) * (s * s)) := by grind
+  have f3 : 2 * t * (C * (L * L)) * ((N + 1) * (s * s + r * r)) = (N + 1) * C * (2 * t * ((s * s + r * r) * (L * L))) := by grind
+  have f4 : (N + 1) * C * (k * (C * L + B)) = (N + 1) * (C * k) * (C * L + B) := by grind
+  omega
+
+theorem Defect.triangular : ∀ l : Nat, ∃ q, l * (l + 1) = 2 * q
+  | 0 => ⟨0, rfl⟩
+  | l + 1 => by
+    obtain ⟨q, h⟩ := Defect.triangular l
+    exact ⟨q + (l + 1), by grind⟩
+theorem Defect.divide {l q N n k : Nat} (hq : l * (l + 1) = 2 * q) (h1 : N * (2 * (l + 1) * n) ≤ (N + 1) * (((l + 1) * (l + 1) + 3 * (l + 1) + 2 * q) * k)) :
+    N * n ≤ (N + 1) * ((l + 2) * k) := by
+  have e1 : (l + 1) * (l + 1) + 3 * (l + 1) + 2 * q = 2 * (l + 1) * (l + 2) := by rw [← hq]; grind
+  rw [e1] at h1
+  refine Nat.le_of_mul_le_mul_left ?_ (show 0 < 2 * (l + 1) by omega)
+  have e2 : 2 * (l + 1) * (N * n) = N * (2 * (l + 1) * n) := by grind
+  have e3 : 2 * (l + 1) * ((N + 1) * ((l + 2) * k)) = (N + 1) * (2 * (l + 1) * (l + 2) * k) := by grind
+  omega
+/-- If `q` is one of the numbers `0, 1, 3, 6, 10, …`, that is, `2 q = l (l + 1)`, then at least `(1 - o(1)) n / (l + 2)` pages are necessary for a drawing of `K_n` in which every edge is crossed at most `q` times,
+and at least `(1 - o(1)) n / (l + 2)` sets are necessary if every edge is nested with at most `q` edges of its own set: for every `N` and all large `n` we have `k ≥ (1 - 1 / (N + 1)) n / (l + 2)`. -/
+theorem complete_triangular (l N : Nat) : ∃ m, ∀ (n k : Nat) (D : GraphDrawing n k), m ≤ n → (∀ u v, u ≠ v → D.page u v ≠ none) →
+    ((∀ u v, D.pos u < D.pos v → 2 * D.edgeCrossings u v ≤ l * (l + 1)) ∨ (∀ u v, D.pos u < D.pos v → 2 * D.edgeNestings u v ≤ l * (l + 1))) →
+    N * n ≤ (N + 1) * ((l + 2) * k) := by
+  obtain ⟨q, hq⟩ := Defect.triangular l
+  obtain ⟨m, hm⟩ := Defect.limit q (l + 1) N
+  refine ⟨m, fun n k D hn hf h => ?_⟩
+  have h1 := hm n k hn (h.elim
+    (fun h s L hs hL => complete_few_crossings (l + 1) hs hL D hf fun u v huv => by have := h u v huv; omega)
+    (fun h s L hs hL => complete_few_nestings (l + 1) hs hL D hf fun u v huv => by have := h u v huv; omega))
+  exact Defect.divide hq h1
+/-- If the vertices of `K_{m,m}` in one class lie before those in the other class, then the inequalities hold for `s² L ≤ m`. -/
+theorem Defect.separated {m k q s L : Nat} (t : Nat) (hs : 1 ≤ s) (hL : 2 * (s * s * L) ≤ 2 * m) (D : GraphDrawing (m + m) k)
+    (h : ∀ u v, u.val < m → m ≤ v.val → D.pos u < D.pos v ∧ D.page u v ≠ none)
+    (hq : (∀ u v, D.pos u < D.pos v → D.edgeCrossings u v ≤ q) ∨ (∀ u v, D.pos u < D.pos v → D.edgeNestings u v ≤ q)) :
+    2 * t * ((s * s + (s - 1) * (s - 1)) * (L * L)) ≤ k * ((t * t + 3 * t + 2 * q) * (L + 1) + 4 * (t * q)) := by
+  rcases Nat.eq_zero_or_pos L with h0 | h0
+  · subst h0; simp
+  have hM : 0 < s * s * L := Nat.mul_pos (Nat.mul_pos hs hs) h0
+  obtain ⟨v, h1, h2⟩ := sorted (show 0 < m + m by omega) D.pos D.pos_inj
+  -- the first `m` vertices on the spine are the first class
+  have c1 : ∀ i, i < m → (v i).val < m := fun i hi => Classical.byContradiction fun h3 => by
+    have a1 : (sumFin (m + m) fun u => if u.val < m then 1 else 0) ≤ sumFin (m + m) fun u => if D.pos u < D.pos (v i) then 1 else 0 := by
+      rw [h1, h1]
+      refine sumN_le fun j _ => ?_
+      by_cases h4 : (v j).val < m
+      · rw [ite_eq_left h4, ite_eq_left (h _ _ h4 (by omega)).1]; exact Nat.le_refl _
+      · rw [ite_eq_right h4]; exact Nat.zero_le _
+    rw [sumFin_val (m + m) fun j => if j < m then 1 else 0, sumN_lt (fun _ => 1) m (m + m) (by omega), sumN_const, h1,
+      sumN_congr (G := fun j => if j < i then 1 else 0) fun j hj => by
+        by_cases h4 : j < i
+        · rw [ite_eq_left h4, ite_eq_left ((h2 j i hj (by omega)).2 h4)]
+        · rw [ite_eq_right h4, ite_eq_right fun h5 => h4 ((h2 j i hj (by omega)).1 h5)],
+      sumN_lt (fun _ => 1) i (m + m) (by omega), sumN_const] at a1
+    omega
+  have c2 : ∀ i, m ≤ i → i < m + m → m ≤ (v i).val := fun i hi hi' => Classical.byContradiction fun h3 => by
+    have a1 : (sumFin (m + m) fun u => if u.val < m then 0 else 1) ≤ sumFin (m + m) fun u => if D.pos (v i) < D.pos u then 1 else 0 := by
+      rw [h1, h1]
+      refine sumN_le fun j _ => ?_
+      by_cases h4 : (v j).val < m
+      · rw [ite_eq_left h4]; exact Nat.zero_le _
+      · rw [ite_eq_right h4, ite_eq_left (h _ _ (by omega) (by omega)).1]; exact Nat.le_refl _
+    have a2 : (sumFin (m + m) fun u => if u.val < m then 0 else 1) + (sumN (m + m) fun j => if j < m then 1 else 0) = m + m := by
+      rw [sumFin_val (m + m) fun j => if j < m then 0 else 1, ← sumN_add]
+      refine Eq.trans (sumN_congr fun j _ => ?_) ((sumN_const (m + m) 1).trans (Nat.mul_one _))
+      by_cases h4 : j < m
+      · rw [ite_eq_left h4, ite_eq_left h4]
+      · rw [ite_eq_right h4, ite_eq_right h4]
+    have a3 : (sumFin (m + m) fun u => if D.pos (v i) < D.pos u then 1 else 0) + (sumN (m + m) fun j => if j < i + 1 then 1 else 0) = m + m := by
+      rw [h1, ← sumN_add]
+      refine Eq.trans (sumN_congr fun j hj => ?_) ((sumN_const (m + m) 1).trans (Nat.mul_one _))
+      by_cases h4 : j < i + 1
+      · rw [ite_eq_left h4, ite_eq_right fun h5 => by have := (h2 i j hi' hj).1 h5; omega]
+      · rw [ite_eq_right h4, ite_eq_left ((h2 i j hi' hj).2 (by omega))]
+    rw [sumN_lt (fun _ => 1) _ (m + m) (by omega), sumN_const] at a2 a3
+    omega
+  let w : Nat → Fin (m + m) := fun i => v (m - s * s * L + i)
+  have h3 : ∀ x y, x < s * s * L → y < s * s * L → D.pos (w x) < D.pos (w (s * s * L + y)) ∧ D.page (w x) (w (s * s * L + y)) ≠ none := fun x y hx hy =>
+    h _ _ (c1 _ (by omega)) (c2 _ (by omega) (by omega))
+  have h4 : ∀ i j, i < 2 * (s * s * L) → j < 2 * (s * s * L) → (D.pos (w i) < D.pos (w j) ↔ i < j) := fun i j hi hj =>
+    (h2 _ _ (by omega) (by omega)).trans ⟨fun h => by omega, fun h => by omega⟩
+  exact hq.elim (fun hq => window_crossings t hs D w h4 (fun x y hx hy => (h3 x y hx hy).2) fun x y hx hy => hq _ _ (h3 x y hx hy).1)
+    fun hq => window_nestings t hs D w h4 (fun x y hx hy => (h3 x y hx hy).2) fun x y hx hy => hq _ _ (h3 x y hx hy).1
+/-- The same for `K_{m,m}` if the vertices of one class lie before those of the other class: for every `N` and all large `m` we have `k ≥ (1 - 1 / (N + 1)) 2 m / (l + 2)`. -/
+theorem bipartite_triangular (l N : Nat) : ∃ m₀, ∀ (m k : Nat) (D : GraphDrawing (m + m) k), m₀ ≤ m → (∀ u v, u.val < m → m ≤ v.val → D.pos u < D.pos v ∧ D.page u v ≠ none) →
+    ((∀ u v, D.pos u < D.pos v → 2 * D.edgeCrossings u v ≤ l * (l + 1)) ∨ (∀ u v, D.pos u < D.pos v → 2 * D.edgeNestings u v ≤ l * (l + 1))) →
+    N * (2 * m) ≤ (N + 1) * ((l + 2) * k) := by
+  obtain ⟨q, hq⟩ := Defect.triangular l
+  obtain ⟨m₀, hm⟩ := Defect.limit q (l + 1) N
+  refine ⟨m₀, fun m k D hn hf h => ?_⟩
+  have h1 := hm (2 * m) k (by omega) fun s L hs hL => Defect.separated (l + 1) hs hL D hf
+    (h.imp (fun h u v huv => by have := h u v huv; omega) (fun h u v huv => by have := h u v huv; omega))
+  exact Defect.divide hq h1
+
+/-- Any graph with `n ≥ 2` vertices: if the vertices lie on a line and the edges are divided into `k` sets such that every edge is nested with at most `q` edges of its own set,
+then there are at most `k (c (n - 2) + 1)` edges with `c = (t + 3) / 2 + q / t`, for every `t ≥ 1`. For `q = l (l + 1) / 2` and `t = l + 1` we have `c = l + 2`. -/
+theorem few_nestings_edges {n k q : Nat} (t : Nat) (D : GraphDrawing n k) (hq : ∀ u v, D.pos u < D.pos v → D.page u v ≠ none → D.edgeNestings u v ≤ q) :
+    2 * t * D.edges ≤ k * ((t * t + 3 * t + 2 * q) * (n - 2) + 2 * t) := by
+  rcases Nat.eq_zero_or_pos n with h0 | h0
+  · subst h0
+    have : D.edges = 0 := by unfold GraphDrawing.edges sumFin; rfl
+    rw [this]; exact Nat.zero_le _
+  obtain ⟨v, h1, h2⟩ := sorted h0 D.pos D.pos_inj
+  let g : Nat → Nat → Nat → Nat := fun p a b => if a < b ∧ b < n ∧ code (D.page (v a) (v b)) = p then 1 else 0
+  -- every edge lies in one set
+  have h3 : D.edges = sumN k fun p => sumN n fun a => sumN n fun b => g p a b := by
+    rw [sumN_comm]
+    unfold GraphDrawing.edges
+    rw [h1]
+    refine sumN_congr fun a ha => ?_
+    rw [h1, sumN_comm]
+    refine sumN_congr fun b hb => ?_
+    by_cases c : D.pos (v a) < D.pos (v b) ∧ D.page (v a) (v b) ≠ none
+    · rw [ite_eq_left c]
+      refine (Eq.trans (sumN_congr fun p _ => ?_) (page_once k _ ((code_lt _).2 c.2))).symm
+      by_cases e : code (D.page (v a) (v b)) = p
+      · rw [ite_eq_left e]; exact ite_eq_left ⟨(h2 a b ha hb).1 c.1, hb, e⟩
+      · rw [ite_eq_right e]; exact ite_eq_right fun h => e h.2.2
+    · rw [ite_eq_right c]
+      refine (Eq.trans (sumN_congr fun p hp => ?_) (sumN_zero k)).symm
+      exact ite_eq_right fun h => c ⟨(h2 a b ha hb).2 h.1, (code_lt _).1 (by rw [h.2.2]; exact hp)⟩
+  -- one set
+  have h4 : ∀ p, p < k → 2 * t * (sumN n fun a => sumN n fun b => g p a b) ≤ (t * t + 3 * t + 2 * q) * (n - 2) + 2 * t := by
+    intro p hp
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    -- the last vertex is no left end, and the first vertex is no right end
+    have k1 : (sumN (m + 1) fun a => sumN (m + 1) fun b => g p a b) = sumN m fun a => sumN m fun b => g p a (b + 1) := by
+      have k2 : ∀ a, (sumN (m + 1) fun b => g p a b) = sumN m fun b => g p a (b + 1) := fun a => by
+        rw [sumN_first, show g p a 0 = 0 from ite_eq_right fun h => by omega, Nat.zero_add]
+      rw [sumN_congr fun a _ => k2 a]
+      show (sumN m fun a => sumN m fun b => g p a (b + 1)) + (sumN m fun b => g p m (b + 1)) = _
+      rw [(sumN_congr fun b hb => ite_eq_right fun h => by omega).trans (sumN_zero m), Nat.add_zero]
+    rw [k1]
+    have h5 := layer_edges (h := fun x y => g p x (y + 1)) (P := fun i => i) (Q := fun j => m - j) (a := m) (b := m) (q := q) (fun _ _ => by show (if _ then 1 else 0) ≤ 1; split <;> omega)
+      (fun _ _ _ _ h => h) (fun i j hi hj h => by change m - i = m - j at h; omega) t (fun x y hx hy h5 => ?_)
+    · rcases Nat.eq_zero_or_pos m with hm | hm
+      · subst hm; exact Nat.zero_le _
+      · obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+        have e : (t * t + 3 * t + 2 * q) * (m + 1 + 1 - 2) + 2 * t = 2 * t * (m + 1) + 2 * q * (m + 1 - 1) + t * (t + 1) * (m + 1 - 1) := by
+          rw [show m + 1 + 1 - 2 = m by omega, show m + 1 - 1 = m by omega]; grind
+        exact Nat.le_trans h5 (Nat.le_of_eq e.symm)
+    · have h6 := layer_ite h5
+      have h7 : D.page (v x) (v (y + 1)) ≠ none := (code_lt _).1 (by rw [h6.2.2]; exact hp)
+      refine Nat.le_trans ?_ (hq (v x) (v (y + 1)) ((h2 x (y + 1) (by omega) (by omega)).2 h6.1) h7)
+      unfold layerCross GraphDrawing.edgeNestings
+      rw [h1]
+      refine Nat.le_trans (sumN_le fun a ha => ?_) (sumN_mono _ (Nat.le_succ m))
+      rw [h1, sumN_first]
+      refine Nat.le_trans (sumN_le fun b hb => ?_) (Nat.le_add_left _ _)
+      by_cases c : (x < a ∧ m - y < m - b) ∨ (a < x ∧ m - b < m - y)
+      · rw [ite_eq_left c]
+        show g p a (b + 1) ≤ _
+        by_cases c1 : a < b + 1 ∧ b + 1 < m + 1 ∧ code (D.page (v a) (v (b + 1))) = p
+        · have c2 : D.page (v a) (v (b + 1)) = D.page (v x) (v (y + 1)) := code_inj (c1.2.2.trans h6.2.2.symm)
+          rw [ite_eq_left ⟨c.imp (fun h => ⟨(h2 x a (by omega) (by omega)).2 h.1, (h2 a (b + 1) (by omega) (by omega)).2 c1.1, (h2 (b + 1) (y + 1) (by omega) (by omega)).2 (by omega)⟩)
+            (fun h => ⟨(h2 a x (by omega) (by omega)).2 h.1, (h2 (y + 1) (b + 1) (by omega) (by omega)).2 (by omega)⟩), h7, c2⟩]
+          show (if _ then 1 else 0) ≤ 1
+          split <;> omega
+        · rw [show g p a (b + 1) = 0 from ite_eq_right c1]; exact Nat.zero_le _
+      · rw [ite_eq_right c]; exact Nat.zero_le _
+  have h5 := sumN_le h4
+  rw [sumN_mul, sumN_const, ← h3] at h5
+  exact h5
 
 /-! ## All numbers of vertices -/
 theorem sumN_null {n : Nat} {F : Nat → Nat} (h : ∀ i, i < n → F i = 0) : sumN n F = 0 := (sumN_congr h).trans (sumN_zero n)
